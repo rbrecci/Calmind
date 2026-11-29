@@ -25,6 +25,7 @@ export default function Notifications() {
       const target = await openNotification(item, psychologistApi).finally(() => list.reload());
       if (target?.kind === 'requests') router.push('/(psychologist)/requests');
       if (target?.kind === 'chat') router.push(`/(psychologist)/patients/${target.patientId}/chat`);
+      if (target?.kind === 'medication') router.push(`/(psychologist)/patients/${target.patientId}/medications`);
     } catch (cause) { setError(cause); } finally { setBusy(false); }
   }
   async function readAll() {

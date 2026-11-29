@@ -87,3 +87,28 @@ test('multipart converte falha de rede e validação em ApiError', async () => {
     if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
   }
 });
+
+test('medicação e resumos com IA usam as rotas e os corpos do contrato', async () => {
+  const calls: unknown[][] = [];
+  const api = createPsychologistHttp(async <T>(method: string, path: string, body?: unknown) => { calls.push([method, path, body]); return {} as T; });
+  const medication = { bond_id: 8, name: 'Fictícia', prescription_source: 'Médico fictício', schedules: [{ weekday: 1, time_of_day: '08:00' }] };
+  const period = { bond_id: 8, period_start: '2026-11-23', period_end: '2026-11-29' };
+  await api.medications({ bond_id: 8, page: 2 });
+  await api.medication(3);
+  await api.createMedication(medication);
+  await api.analyses({ bond_id: 8 });
+  await api.requestAnalysis(period);
+  await api.confirmAnalysis(5, 'Texto');
+  await api.discardAnalysis(5);
+  await api.editAnalysis(5, 'Novo texto');
+  assert.deepEqual(calls, [
+    ['GET', '/psychologist/medications?bond_id=8&page=2', undefined],
+    ['GET', '/psychologist/medications/3', undefined],
+    ['POST', '/psychologist/medications', medication],
+    ['GET', '/psychologist/analyses?bond_id=8', undefined],
+    ['POST', '/psychologist/analyses', period],
+    ['POST', '/psychologist/analyses/5/confirm', { body: 'Texto' }],
+    ['POST', '/psychologist/analyses/5/discard', undefined],
+    ['PUT', '/psychologist/analyses/5', { body: 'Novo texto' }],
+  ]);
+});

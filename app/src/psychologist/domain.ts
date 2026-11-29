@@ -132,6 +132,9 @@ export function notificationText(type: string, actorName?: string | null): strin
   if (type === 'bond.requested') return actorName ? `${actorName} pediu vínculo com você` : 'Um paciente pediu vínculo com você';
   if (type === 'appointment.upcoming') return 'Você tem uma consulta nas próximas 24 horas';
   if (type === 'bond.ended') return 'Um vínculo foi encerrado';
+  if (type === 'medication.confirmed') return 'Um paciente confirmou um registro de medicação';
+  if (type === 'medication.refused') return 'Um paciente recusou um registro de medicação';
+  if (type === 'medication.suspended') return 'Um paciente suspendeu uma medicação em uso';
   return 'Você recebeu uma notificação';
 }
 

@@ -52,6 +52,9 @@ export default function PatientSettings() {
           <ListItem tone="patient" icon="search" title="Encontrar um profissional" onPress={() => router.push('/catalog')} />
           <ListItem tone="patient" icon="key" title="Tenho um código" onPress={() => router.push('/invitation')} />
         </>}
+        {/* Fora da condição: com o vínculo encerrado o histórico e a revogação continuam à mão. */}
+        <ListItem tone="patient" icon="pill" title="Medicação" onPress={() => router.push('/(patient)/medications')} />
+        <ListItem tone="patient" icon="sparkle" title="Uso de IA" onPress={() => router.push('/(patient)/ai-consent')} />
       </Section>
       <AccountInfo tone="patient" term={term?.body} />
       <Button tone="patient" variant="secondary" icon="sign-out" label="Sair da conta" onPress={() => void signOut()} />

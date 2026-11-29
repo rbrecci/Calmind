@@ -42,6 +42,14 @@ export async function submitRegistration(input: RegistrationInput, fetcher: type
 
 export function createPsychologistHttp(request: Request): PsychologistApi {
   return {
+    medications: (params) => request('GET', query('/psychologist/medications', params)),
+    medication: (id) => request('GET', `/psychologist/medications/${id}`),
+    createMedication: (input) => request('POST', '/psychologist/medications', input),
+    analyses: (params) => request('GET', query('/psychologist/analyses', params)),
+    requestAnalysis: (input) => request('POST', '/psychologist/analyses', input),
+    confirmAnalysis: (id, body) => request('POST', `/psychologist/analyses/${id}/confirm`, { body }),
+    discardAnalysis: (id) => request('POST', `/psychologist/analyses/${id}/discard`),
+    editAnalysis: (id, body) => request('PUT', `/psychologist/analyses/${id}`, { body }),
     profile: () => request('GET', '/psychologist/profile'),
     updateProfile: (input) => request('PUT', '/psychologist/profile', input),
     publishProfile: () => request('POST', '/psychologist/profile/publish'),

@@ -1,16 +1,15 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
 
 import { patientApi } from '@/api/patient';
 import type { Message } from '@/api/patient/types';
-import { Button, EmptyState, formatDate, formatDateTime, formatTime, formatUnread, groupMessagesByDay, ListItem, MessageBubble, MessageComposer, MessageDay, OlderMessages, SkipInitialAppear, Spacing, Text, useOlderMessages } from '@/design-system';
+import { Button, ConversationList, EmptyState, formatDate, formatDateTime, formatTime, formatUnread, ListItem, MessageBubble, MessageComposer, Screen, Skeleton, Text, type ConversationListHandle } from '@/design-system';
 import { bondsWithConversation, selectBond } from '@/patient/bonds';
 import { deliverMessage, historyFor, lastOwnMessageId, watchConversation, type ConversationHistory } from '@/patient/conversation';
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
-import { Card, Feedback, PatientPage } from '@/patient/ui';
+import { Card, Feedback } from '@/patient/ui';
 import { usePatientData } from '@/patient/use-patient-data';
 
 const loadBonds = () => loadPatientPages(patientApi.bonds);
@@ -34,6 +33,7 @@ export default function Chat() {
   const lifecycle = useRef({ active: false, generation: 0, bondId: 0 });
   const watcher = useRef<ReturnType<typeof watchConversation> | null>(null);
   const history = useRef<ConversationHistory | null>(null);
+  const list = useRef<ConversationListHandle>(null);
   useFocusEffect(useCallback(() => {
     if (!id) return;
     const scope = lifecycle.current;
@@ -58,6 +58,8 @@ export default function Chat() {
     if (!id || sending) return;
     const generation = lifecycle.current.generation;
     setSending(true); setSendError(null);
+    // Quem envia quer ver o que enviou, mesmo estando lá em cima.
+    list.current?.showLatest();
     const result = await deliverMessage(patientApi, id, body);
     if (generation !== lifecycle.current.generation) return;
     setSending(false);
@@ -69,7 +71,6 @@ export default function Chat() {
   const shown = view && view.bondId === id ? view : null;
   const messages = shown?.messages ?? [];
   const loading = !shown && !error;
-  const older = useOlderMessages(() => watcher.current?.older(), String(messages.at(-1)?.id ?? 0));
   const conversations = bondsWithConversation(bonds.data ?? []);
   const statusId = lastOwnMessageId(messages);
   const composer = bond?.status === 'active' ? failed !== null ? <Card>
@@ -81,38 +82,37 @@ export default function Chat() {
     onSend={() => void send(draft)} /> : undefined;
   // Pedido que nunca virou vínculo não tem conversa: para a tela, é o mesmo que não ter vínculo.
   const noBond = bonds.data !== null && !bonds.error && (!bond || (!bondId && !conversations.length));
-  return <PatientPage footer={composer} stickToEnd={!noBond && older.follows}>
-    <Tabs.Screen options={headerOptions} />
-    <Feedback loading={bonds.loading && bonds.data === null} error={bonds.error} retry={() => void bonds.reload()} initial skeleton="chat" />
-    {noBond ? <NoBond illustration="conversa" title="Nenhuma conversa ainda" description="A conversa abre quando um psicólogo aceitar o vínculo." /> : null}
-    {/* A aba abre a conversa do vínculo atual; as anteriores continuam alcançáveis daqui. */}
-    {conversations.length > 1 ? conversations.map((b) => {
+  const readOnly = Boolean(bond) && !noBond && bond?.status !== 'active';
+  // A aba abre a conversa do vínculo atual; as anteriores continuam alcançáveis acima dela.
+  const others = conversations.length > 1;
+  const notices = bonds.error || others || readOnly || error && bond && !noBond ? <>
+    <Feedback loading={false} error={bonds.error} retry={() => void bonds.reload()} />
+    {others ? conversations.map((b) => {
       const title = `${b.status === 'active' ? 'Conversa' : 'Conversa anterior'} com ${b.psychologist.name}`;
       const since = b.status === 'active' ? undefined : formatDate(b.requested_at);
       return <ListItem key={b.id} tone="patient" icon="chat" title={title} description={since} badge={b.unread_messages || undefined}
         accessibilityLabel={[title, formatUnread(b.unread_messages), since].filter(Boolean).join(', ')}
         onPress={() => router.setParams({ bondId: String(b.id) })} />;
     }) : null}
-    {bond && !noBond ? <>
-      {bond.status !== 'active' ? <Text>Este vínculo não está ativo. Conversa somente para leitura.</Text> : null}
-      <Feedback loading={loading} error={error} retry={() => void watcher.current?.refresh()} initial skeleton="chat" />
-      {!loading && !messages.length && !error ? <EmptyState illustration="conversa" title="Nenhuma mensagem ainda" /> : null}
-      {shown?.hasOlder ? <OlderMessages tone="patient" busy={older.busy} failed={older.failed} onPress={older.press} /> : null}
-      {/* O histórico monta junto com a primeira leva: o que já estava na conversa aparece parado,
-          e só a mensagem que chega ou é enviada depois entra animada. */}
-      {!loading || messages.length ? <SkipInitialAppear><View accessibilityLiveRegion="polite" style={{ gap: Spacing.three }}>
-        {groupMessagesByDay(messages).map((day) => <MessageDay key={day.key} label={day.label}>
-          {day.messages.map((message) => {
-            // A hora vai no balão e o dia no separador; o "Lida" só na última minha.
-            const status = message.id === statusId ? (message.read_at ? 'Lida' : 'Enviada') : null;
-            const meta = [formatTime(message.sent_at), status].filter(Boolean).join(' · ');
-            // Numa conversa a dois o lado e a cor já dizem quem falou; o nome fica só para o leitor de tela.
-            return <MessageBubble key={message.id} tone="patient" mine={message.mine} body={message.body} meta={meta}
-              accessibilityLabel={`${message.mine ? 'Você' : bond.psychologist.name}: ${message.body}. ${[formatDateTime(message.sent_at), status].filter(Boolean).join(' · ')}`} />;
-          })}
-        </MessageDay>)}
-      </View></SkipInitialAppear> : null}
-    </> : null}
-  </PatientPage>;
+    {readOnly ? <Text>Este vínculo não está ativo. Conversa somente para leitura.</Text> : null}
+    {bond && !noBond ? <Feedback loading={false} error={error} retry={() => void watcher.current?.refresh()} /> : null}
+  </> : undefined;
+  const waiting = bonds.loading && bonds.data === null || Boolean(bond) && !noBond && loading;
+  const placeholder = waiting ? <Skeleton variant="chat" />
+    : noBond ? <NoBond illustration="conversa" title="Nenhuma conversa ainda" description="A conversa abre quando um psicólogo aceitar o vínculo." />
+      : bond && !error ? <EmptyState illustration="conversa" title="Nenhuma mensagem ainda" /> : null;
+  // A hora vai no balão e o dia no separador; o "Lida" só na última minha.
+  const statusOf = (message: Message) => message.id === statusId ? (message.read_at ? 'Lida' : 'Enviada') : null;
+  // Numa conversa a dois o lado e a cor já dizem quem falou; o nome fica só para o leitor de tela.
+  const spoken = (message: Message) =>
+    `${message.mine ? 'Você' : bond?.psychologist.name}: ${message.body}. ${[formatDateTime(message.sent_at), statusOf(message)].filter(Boolean).join(' · ')}`;
+  return <Screen footer={composer} edgeToEdge>
+    <Tabs.Screen options={headerOptions} />
+    <ConversationList key={id ?? 0} ref={list} tone="patient" messages={noBond ? [] : messages} ready={shown !== null}
+      hasOlder={shown?.hasOlder ?? false} loadOlder={() => watcher.current?.older()} announceArrival={spoken}
+      notices={notices} placeholder={placeholder}
+      renderMessage={(message, entering) => <MessageBubble tone="patient" mine={message.mine} body={message.body} animate={entering}
+        meta={[formatTime(message.sent_at), statusOf(message)].filter(Boolean).join(' · ')} accessibilityLabel={spoken(message)} />} />
+  </Screen>;
 }
 

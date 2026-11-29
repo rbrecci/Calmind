@@ -12,7 +12,7 @@ import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
 import { errorMessage } from '@/patient/presentation';
 import { reportStatus, unpublishWarning, type ReportStatus } from '@/patient/reports';
-import { Confirmation, Feedback, PatientPage } from '@/patient/ui';
+import { ConfirmationDialog, Feedback, PatientPage } from '@/patient/ui';
 import { usePatientData } from '@/patient/use-patient-data';
 
 const reportLabel: Record<ReportStatus, string> = { private: 'Privado', shared: 'Compartilhado', unpublished: 'Compartilhamento retirado' };
@@ -43,15 +43,18 @@ export default function Reports() {
   const [removing, setRemoving] = useState<PatientReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // O erro da retirada fica no pop-up; o do humor, na tela.
+  const [removeError, setRemoveError] = useState<string | null>(null);
   // A escolha aparece na hora; o servidor confirma em seguida.
   const [picked, setPicked] = useState<Mood | null>(null);
 
   async function unpublish() {
     if (!removing) return;
-    setBusy(true); setActionError(null);
+    setBusy(true); setRemoveError(null);
     try { await patientApi.unpublishReport(removing.id); setRemoving(null); await reload(); }
-    catch (e) { setActionError(errorMessage(e)); } finally { setBusy(false); }
+    catch (e) { setRemoveError(errorMessage(e)); } finally { setBusy(false); }
   }
+  function closeRemoval() { setRemoving(null); setRemoveError(null); }
   async function markMood(mood: Mood) {
     setPicked(mood); setActionError(null);
     try { await patientApi.markMood(mood); await reload(); }
@@ -88,8 +91,8 @@ export default function Reports() {
       {actionError ? <Text accessibilityRole="alert" color="error">{actionError}</Text> : null}
       <MonthCalendar tone="patient" month={month} onMonthChange={changeMonth} selected={selected} onSelect={setSelected} marks={marks} />
       {data.active ? <Button tone="patient" icon="pencil" label="Novo relato" onPress={() => router.push('/new-report')} /> : null}
-      {removing ? <Confirmation message={unpublishWarning(removing.used_in_analysis)} busy={busy} kind="destructive"
-        confirm={() => void unpublish()} cancel={() => setRemoving(null)} /> : null}
+      {removing ? <ConfirmationDialog title="Parar de compartilhar" message={unpublishWarning(removing.used_in_analysis)}
+        error={removeError} busy={busy} kind="destructive" confirm={() => void unpublish()} cancel={closeRemoval} /> : null}
       {!current ? <Skeleton /> : <>
         <Text variant="h5" accessibilityRole="header">{selected ? capitalizeFirst(formatDayKey(selected)) : `Relatos de ${monthKey}`}</Text>
         {selected ? <Button tone="patient" variant="secondary" icon="calendar" label="Ver o mês todo" onPress={() => setSelected(null)} /> : null}

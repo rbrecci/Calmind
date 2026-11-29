@@ -311,3 +311,85 @@ test('campos extras não alteram aprovação, publicação ou identidade dos rec
   assert.equal(profile.approval_status, 'pending');
   assert.equal(profile.profile_published_at, null);
 });
+
+const slots = [{ weekday: 1, time_of_day: '08:00' }];
+const medicationInput = { bond_id: 8, name: 'Fictícia nova', dosage: '5 mg', prescription_source: 'Médico fictício', schedules: [...slots, ...slots] };
+const period = (bondId: number) => ({ bond_id: bondId, period_start: '2026-10-23', period_end: '2026-10-29' });
+
+test('medicação fictícia mostra os quatro estados, com motivo e aviso', async () => {
+  const api = createPsychologistMock(options);
+  const list = await api.medications({ bond_id: 8 });
+  assert.deepEqual(list.data.map((item) => item.status), ['awaiting_confirmation', 'active', 'suspended', 'refused']);
+  assert.ok(list.data.every((item) => item.notice.startsWith('A plataforma não prescreve')));
+  assert.ok(list.data.at(-1)?.refusal_reason);
+  assert.equal(list.data[2].suspended_by, 'patient');
+  assert.equal((await api.medication(list.data[0].id)).bond_id, 8);
+  await assert.rejects(api.medication(999), status(404));
+  await assert.rejects(api.medications({ bond_id: 999 }), status(404));
+});
+
+test('registrar medicação em uso valida, nasce aguardando e não repete horário', async () => {
+  const api = createPsychologistMock(options);
+  await assert.rejects(api.createMedication({ ...medicationInput, prescription_source: ' ' }), status(422, 'prescription_source'));
+  await assert.rejects(api.createMedication({ ...medicationInput, name: '' }), status(422, 'name'));
+  await assert.rejects(api.createMedication({ ...medicationInput, schedules: [] }), status(422, 'schedules'));
+  await assert.rejects(api.createMedication({ ...medicationInput, schedules: [{ weekday: 1, time_of_day: '8h' }] }), status(422, 'schedules.0.time_of_day'));
+  await assert.rejects(api.createMedication({ ...medicationInput, bond_id: 999 }), status(404));
+  await assert.rejects(api.createMedication({ ...medicationInput, bond_id: 11 }), status(409));
+  await assert.rejects(api.createMedication({ ...medicationInput, bond_id: 10 }), status(403));
+  const created = await api.createMedication(medicationInput);
+  assert.equal(created.status, 'awaiting_confirmation');
+  assert.deepEqual(created.schedules, slots);
+  assert.equal((await api.medications({ bond_id: 8 })).meta.total, 5);
+});
+
+test('o pedido de resumo recusa sem consentimento, sem relato e com vínculo encerrado', async () => {
+  const api = createPsychologistMock(options);
+  await assert.rejects(api.requestAnalysis(period(10)), status(403));
+  await assert.rejects(api.requestAnalysis(period(9)), (error) => error instanceof ApiError && error.status === 422 && !error.errors);
+  await assert.rejects(api.requestAnalysis(period(11)), status(409));
+  await assert.rejects(api.requestAnalysis(period(999)), status(404));
+  await assert.rejects(api.requestAnalysis({ ...period(8), period_end: '2026-10-30' }), status(422, 'period_end'));
+});
+
+test('sugestão só entra no histórico depois de confirmada, e a edição guarda as versões', async () => {
+  const api = createPsychologistMock(options);
+  const before = (await api.analyses({ bond_id: 8 })).meta.total;
+  const suggestion = await api.requestAnalysis(period(8));
+  assert.deepEqual([suggestion.status, suggestion.origin, suggestion.versions.length], ['generated', 'ai_suggestion', 0]);
+  assert.ok(suggestion.label.includes('relatos compartilhados'));
+  assert.equal((await api.analyses({ bond_id: 8 })).meta.total, before);
+  const confirmed = await api.confirmAnalysis(suggestion.id, 'Texto revisado');
+  assert.deepEqual([confirmed.status, confirmed.summary, confirmed.versions.length], ['confirmed', 'Texto revisado', 1]);
+  await assert.rejects(api.confirmAnalysis(suggestion.id, 'De novo'), status(404));
+  await assert.rejects(api.editAnalysis(suggestion.id, '  '), status(422, 'body'));
+  const edited = await api.editAnalysis(suggestion.id, 'Segunda versão');
+  assert.deepEqual(edited.versions.map((version) => version.body), ['Texto revisado', 'Segunda versão']);
+  assert.equal(edited.summary, 'Segunda versão');
+  assert.equal((await api.analyses({ bond_id: 8 })).data[0].id, suggestion.id);
+});
+
+test('sugestão descartada ou parada por mais de 60 minutos vira 404', async () => {
+  let time = now().getTime();
+  const api = createPsychologistMock({ now: () => new Date(time) });
+  const discarded = await api.requestAnalysis(period(8));
+  await api.discardAnalysis(discarded.id);
+  await assert.rejects(api.confirmAnalysis(discarded.id, 'Texto'), status(404));
+  const stale = await api.requestAnalysis(period(8));
+  time += 61 * 60 * 1000;
+  await assert.rejects(api.confirmAnalysis(stale.id, 'Texto'), status(404));
+  await assert.rejects(api.discardAnalysis(stale.id), status(404));
+});
+
+test('com vínculo encerrado o resumo confirmado é somente leitura', async () => {
+  const api = createPsychologistMock(options);
+  const [past] = (await api.analyses({ bond_id: 11 })).data;
+  assert.equal(past.status, 'confirmed');
+  await assert.rejects(api.editAnalysis(past.id, 'Mudança'), status(409));
+});
+
+test('humores aceitam 100 por página, que é o que o prontuário pede', async () => {
+  const api = createPsychologistMock(options);
+  assert.equal((await api.moods(21, { per_page: 100 })).meta.per_page, 100);
+  await assert.rejects(api.moods(21, { per_page: 101 }), status(422, 'per_page'));
+});

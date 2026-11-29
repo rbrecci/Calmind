@@ -6,15 +6,15 @@ import type { TextFieldProps } from '@/design-system/text-field';
 import { createResource, type ResourceState } from './resource';
 
 // O título fica no cabeçalho, nas abas e nas telas empilhadas: repetir aqui seria dizer a mesma coisa duas vezes.
-export function Page({ children, footer, stickToEnd, onRefresh }: {
-  children: ReactNode; footer?: ReactNode; stickToEnd?: boolean; onRefresh?: () => Promise<void>;
+export function Page({ children, header, footer, onRefresh }: {
+  children: ReactNode; header?: ReactNode; footer?: ReactNode; onRefresh?: () => Promise<void>;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh ? () => {
     setRefreshing(true);
     void onRefresh().finally(() => setRefreshing(false));
   } : undefined;
-  return <Screen scroll footer={footer} stickToEnd={stickToEnd} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
+  return <Screen scroll header={header} footer={footer} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
 }
 
 export function Card({ children }: { children: ReactNode }) {

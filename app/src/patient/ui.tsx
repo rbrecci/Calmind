@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 
-import { Appear, Button, Colors, confirmationVariants, Radius, Screen, Skeleton, Spacing, Text, type ConfirmationKind, type SkeletonVariant } from '@/design-system';
+import { Appear, Button, Colors, confirmationVariants, MaxContentWidth, Radius, Screen, Skeleton, Spacing, Text, type ConfirmationKind, type SkeletonVariant } from '@/design-system';
 
 // Tela empilhada já mostra o título no cabeçalho: repetir aqui seria dizer a mesma coisa duas vezes.
-export function PatientPage({ title, children, onRefresh, footer, stickToEnd, onScrollOffset, scrollExtraSpace }: {
-  title?: string; children: ReactNode; onRefresh?: () => Promise<void>; footer?: ReactNode; stickToEnd?: boolean;
+export function PatientPage({ title, children, onRefresh, header, footer, onScrollOffset, scrollExtraSpace }: {
+  title?: string; children: ReactNode; onRefresh?: () => Promise<void>; header?: ReactNode; footer?: ReactNode;
   onScrollOffset?: (offset: number) => void; scrollExtraSpace?: number;
 }) {
   // O indicador acompanha só o gesto: o recarregamento de quando a aba ganha foco já aparece no
@@ -15,7 +15,7 @@ export function PatientPage({ title, children, onRefresh, footer, stickToEnd, on
     setRefreshing(true);
     void onRefresh().finally(() => setRefreshing(false));
   } : undefined;
-  return <Screen scroll refreshing={refreshing} onRefresh={refresh} footer={footer} stickToEnd={stickToEnd}
+  return <Screen scroll refreshing={refreshing} onRefresh={refresh} header={header} footer={footer}
     onScrollOffset={onScrollOffset} scrollExtraSpace={scrollExtraSpace}>
     {title ? <Text variant="h4">{title}</Text> : null}
     {children}
@@ -49,6 +49,30 @@ export function Confirmation({ message, confirm, cancel, busy = false, kind }: {
   </Card>;
 }
 
+// Confirmação em pop-up, para o pedido aparecer onde se olha e não longe do botão tocado numa
+// lista longa. O voltar do Android desiste, menos enquanto o pedido está indo.
+export function ConfirmationDialog({ title, message, error, confirm, cancel, busy = false, kind }: {
+  title: string; message: string; error?: string | null; confirm: () => void; cancel: () => void;
+  busy?: boolean; kind?: ConfirmationKind;
+}) {
+  const variants = confirmationVariants(kind);
+  return <Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType="fade"
+    onRequestClose={() => { if (!busy) cancel(); }}>
+    <View style={styles.backdrop}>
+      <View style={styles.dialog} accessibilityViewIsModal>
+        <Text variant="h4" accessibilityRole="header">{title}</Text>
+        <Text>{message}</Text>
+        {error ? <Text color="error" accessibilityRole="alert">{error}</Text> : null}
+        <Button tone="patient" variant={variants.confirm} icon="check" label={busy ? 'Aguarde...' : 'Confirmar'} disabled={busy} onPress={confirm} />
+        <Button tone="patient" variant={variants.cancel} icon="x" label="Cancelar" disabled={busy} onPress={cancel} />
+      </View>
+    </View>
+  </Modal>;
+}
+
 const styles = StyleSheet.create({
   card: { padding: Spacing.three, gap: Spacing.two, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md },
+  // O Dark da identidade a 60%, para a tela de trás recuar.
+  backdrop: { flex: 1, justifyContent: 'center', padding: Spacing.four, backgroundColor: `${Colors.text}99` },
+  dialog: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.four, backgroundColor: Colors.background, borderRadius: Radius.md, gap: Spacing.three },
 });

@@ -174,3 +174,80 @@ test('catálogo sem resultado devolve lista vazia e modalidade desconhecida é r
   const invalid = { modality: 'hibrido' } as unknown as CatalogQuery;
   await assert.rejects(api.catalogPsychologists(invalid), (e: unknown) => e instanceof ApiError && e.status === 422 && !!e.errors?.modality);
 });
+
+const clock = () => new Date('2026-11-29T12:00:00-03:00');
+const fails = (expected: number, field?: string) => (error: unknown) => error instanceof ApiError
+  && error.status === expected && (!field || !!error.errors?.[field]?.length);
+
+test('medicação fictícia tem estados variados, com a que aguarda primeiro e o aviso', async () => {
+  const api = createPatientMock({ clock });
+  const list = await api.medications();
+  assert.deepEqual(list.data.map((item) => item.status), ['awaiting_confirmation', 'active', 'suspended']);
+  assert.ok(list.data.every((item) => item.notice === 'A plataforma não prescreve nem altera prescrição médica.'));
+  assert.equal((await createPatientMock({ scenario: 'sem-vinculo' }).medications()).meta.total, 0);
+});
+
+test('confirmar e suspender seguem os estados do contrato', async () => {
+  const api = createPatientMock({ clock });
+  assert.equal((await api.confirmMedication(1)).status, 'active');
+  await assert.rejects(api.confirmMedication(1), fails(409));
+  await assert.rejects(api.refuseMedication(1, 'Motivo'), fails(409));
+  const suspended = await api.suspendMedication(1);
+  assert.equal(suspended.status, 'suspended');
+  assert.equal(suspended.suspended_by, 'patient');
+  assert.ok(suspended.suspended_at);
+  await assert.rejects(api.suspendMedication(1), fails(409));
+  await assert.rejects(api.confirmMedication(999), fails(404));
+});
+
+test('recusa grava o motivo e sem motivo não grava', async () => {
+  const api = createPatientMock({ clock });
+  await assert.rejects(api.refuseMedication(1, '  '), fails(422, 'reason'));
+  assert.equal((await api.medications()).data[0].status, 'awaiting_confirmation');
+  const refused = await api.refuseMedication(1, 'Não uso mais');
+  assert.deepEqual([refused.status, refused.refusal_reason], ['refused', 'Não uso mais']);
+});
+
+test('doses começam sem marcação e só o horário previsto e passado pode ser marcado', async () => {
+  const api = createPatientMock({ clock });
+  const today = { from: '2026-11-29', to: '2026-11-29' };
+  const before = (await api.medicationDoses(today)).data;
+  assert.deepEqual(before.map((dose) => [dose.medication_id, dose.scheduled_for, dose.taken]), [
+    [2, '2026-11-29T08:00:00-03:00', false], [2, '2026-11-29T22:00:00-03:00', false],
+  ]);
+  const intake = await api.markIntake(2, '2026-11-29 08:00');
+  assert.deepEqual(await api.markIntake(2, '2026-11-29 08:00'), intake);
+  assert.deepEqual((await api.medicationDoses(today)).data.map((dose) => dose.taken), [true, false]);
+  await assert.rejects(api.markIntake(2, '2026-11-29 22:00'), fails(422));
+  await assert.rejects(api.markIntake(2, '2026-11-29 09:00'), fails(422));
+  await assert.rejects(api.markIntake(2, '29/11 08:00'), fails(422, 'scheduled_for'));
+  await assert.rejects(api.markIntake(1, '2026-11-29 08:00'), fails(409));
+});
+
+test('com vínculo encerrado a medicação é somente leitura', async () => {
+  const api = createPatientMock({ clock });
+  await api.endBond(8);
+  assert.equal((await api.medications()).meta.total, 3);
+  await assert.rejects(api.confirmMedication(1), fails(409));
+  await assert.rejects(api.suspendMedication(2), fails(409));
+  await assert.rejects(api.markIntake(2, '2026-11-29 08:00'), fails(409));
+});
+
+test('consentimento de IA aceita e revoga sem mexer no consentimento geral', async () => {
+  const api = createPatientMock({ clock });
+  const term = await api.aiConsent();
+  assert.deepEqual([term.type, term.accepted], ['ai_analysis', false]);
+  const acceptance = await api.acceptConsent(term.id);
+  assert.equal(acceptance.type, 'ai_analysis');
+  assert.deepEqual(await api.acceptConsent(term.id), acceptance);
+  assert.equal((await api.aiConsent()).accepted, true);
+  assert.equal((await api.currentConsent()).accepted, false);
+  const revoked = await api.revokeConsent(acceptance.id);
+  assert.ok(revoked.revoked_at);
+  assert.deepEqual(await api.revokeConsent(acceptance.id), revoked);
+  assert.equal((await api.aiConsent()).accepted, false);
+  assert.equal((await api.acceptConsent(term.id)).revoked_at, null);
+  await assert.rejects(api.revokeConsent(999), fails(404));
+  setAuthToken('mock-token-4');
+  assert.equal((await api.aiConsent()).accepted, false);
+});

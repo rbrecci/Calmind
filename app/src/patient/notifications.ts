@@ -13,6 +13,9 @@ const NOTIFICATIONS = {
   'bond.accepted': { text: 'Seu pedido de vínculo foi aceito', destination: '/home' },
   'bond.rejected': { text: 'Seu pedido de vínculo não foi aceito', destination: '/home' },
   'bond.ended': { text: 'Um vínculo foi encerrado', destination: '/home' },
+  // CA-16.1: nem o nome do remédio entra no texto.
+  'medication.registered': { text: 'Há um registro de medicação para confirmar', destination: '/medications' },
+  'medication.reminder': { text: 'Lembrete de adesão: confira os horários de hoje', destination: '/medications' },
 } as const;
 
 function known(type: string) {

@@ -28,11 +28,14 @@ function page<T>(data: T[], total = data.length, current = 1, perPage = 50): Pag
   return { data, meta: { total, page: current, per_page: perPage } };
 }
 
-type TargetApi = Pick<PsychologistApi, 'patients' | 'messages'>;
+type TargetApi = Pick<PsychologistApi, 'patients' | 'messages' | 'medication'>;
+
+const medication: TargetApi['medication'] = async () => { throw new Error('Consulta desnecessária.'); };
 
 describe('notificationTarget', () => {
   test('solicitação leva à lista sem buscar pacientes ou mensagens', async () => {
     const api: TargetApi = {
+      medication,
       patients: async () => { throw new Error('Consulta desnecessária.'); },
       messages: async () => { throw new Error('Consulta desnecessária.'); },
     };
@@ -43,6 +46,7 @@ describe('notificationTarget', () => {
   test('identificador da notificação é da mensagem e o destino usa users.id', async () => {
     const queriedBonds: number[] = [];
     const api: TargetApi = {
+      medication,
       patients: async (params) => page(params?.status === 'active' ? [patient(21, 8)] : []),
       messages: async (bondId) => {
         queriedBonds.push(bondId);
@@ -58,6 +62,7 @@ describe('notificationTarget', () => {
     const patientCalls: { status?: string; page?: number }[] = [];
     const cursors: number[] = [];
     const api: TargetApi = {
+      medication,
       patients: async (params) => {
         patientCalls.push({ status: params?.status, page: params?.page });
         if (params?.status === 'active') return page([]);
@@ -82,6 +87,7 @@ describe('notificationTarget', () => {
   test('recurso indisponível não inventa destino e não fica preso no cursor', async () => {
     let calls = 0;
     const api: TargetApi = {
+      medication,
       patients: async (params) => page(params?.status === 'active' ? [patient(21, 8)] : []),
       messages: async () => {
         calls++;
@@ -95,6 +101,7 @@ describe('notificationTarget', () => {
   test('erro de consulta é propagado para permitir nova tentativa na tela', async () => {
     const error = new ApiError(0, 'Sem conexão com o servidor.');
     const api: TargetApi = {
+      medication,
       patients: async (params) => page(params?.status === 'active' ? [patient(21, 8)] : []),
       messages: async () => { throw error; },
     };
@@ -123,7 +130,38 @@ describe('lista e abertura de notificações', () => {
       readNotification: async (id) => { read.push(id); return { ...notification, read_at: notification.created_at }; },
       patients: async () => { throw error; },
       messages: async () => page([]),
+      medication,
     }), (caught) => caught === error);
     assert.deepEqual(read, [5]);
+  });
+});
+
+describe('notificação de medicação', () => {
+  const refused: Notification = { ...notification, type: 'medication.refused', resource_id: 3 };
+  function medicationApi(asked: unknown[]): TargetApi {
+    return {
+      medication: async (id) => { asked.push(['medication', id]); return { id, bond_id: 8 } as Awaited<ReturnType<TargetApi['medication']>>; },
+      patients: async (params) => {
+        asked.push(['patients', params?.status]);
+        return page(params?.status === 'active' ? [patient(21, 8)] : []);
+      },
+      messages: async () => { throw new Error('Consulta desnecessária.'); },
+    };
+  }
+
+  test('resource_id é a medicação, e o paciente vem do vínculo dela', async () => {
+    for (const type of ['medication.confirmed', 'medication.refused', 'medication.suspended']) {
+      const asked: unknown[] = [];
+      assert.deepEqual(await notificationTarget({ ...refused, type }, medicationApi(asked)), { kind: 'medication', patientId: 21 });
+      assert.deepEqual(asked, [['medication', 3], ['patients', 'active']]);
+    }
+  });
+
+  test('procura nos encerrados quando não está entre os ativos, e sem paciente não inventa destino', async () => {
+    const api = medicationApi([]);
+    api.patients = async (params) => page(params?.status === 'ended' ? [patient(24, 8, 'ended')] : []);
+    assert.deepEqual(await notificationTarget(refused, api), { kind: 'medication', patientId: 24 });
+    api.patients = async () => page([]);
+    assert.equal(await notificationTarget(refused, api), null);
   });
 });

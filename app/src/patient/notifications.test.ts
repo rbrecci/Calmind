@@ -66,3 +66,10 @@ test('notificação é marcada como lida mesmo quando o destino falha', async ()
   }, { id: 5, type: 'message.received', resource_id: 40, created_at: '', read_at: null }), (e: unknown) => e instanceof ApiError && e.status === 404);
   assert.deepEqual(read, [5]);
 });
+
+test('medicação leva à tela de medicação, sem nome de remédio no texto', () => {
+  assert.equal(notificationText('medication.registered'), 'Há um registro de medicação para confirmar');
+  assert.equal(notificationText('medication.reminder'), 'Lembrete de adesão: confira os horários de hoje');
+  assert.equal(notificationDestination('medication.registered'), '/medications');
+  assert.equal(notificationDestination('medication.reminder'), '/medications');
+});

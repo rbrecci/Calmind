@@ -13,12 +13,14 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `text.tsx`, `button.tsx`, `text-field.tsx`, `screen.tsx`, `list-item.tsx` | Componentes base |
 | `choice-group.tsx` | Escolha de uma opção entre poucas, em chips, em trilho segmentado (`segmented`) ou em abas de conteúdo (`tabs`); a escolhida fica cheia na cor do lado |
 | `message-composer.tsx` | Rodapé das conversas: campo branco e botão quadrado com a seta na mesma linha |
-| `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`), grupo de um dia com o separador (`MessageDay`) e o agrupamento das mensagens por dia (`groupMessagesByDay`) |
+| `conversation-list.tsx`, `conversation-items.ts` | A conversa em lista invertida (`ConversationList`): abre na mensagem mais recente, carrega as anteriores ao rolar para cima e anima só o que chega; as regras sem tela ficam no `.ts` |
+| `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`, com `children` para o que vai acima do texto), separador de dia e o agrupamento das mensagens por dia |
 | `expandable-card.tsx` | Cartão compacto que abre no lugar (`ExpandableCard`): título e etiqueta fechado, o resto aberto |
 | `check-card.tsx` | Aceite em cartão tocável inteiro (`CheckCard`), com caixa de marcar e etiqueta opcional |
 | `choice-card.tsx` | Cartão grande tocável para escolher um caminho (`ChoiceCard`), do branco ao tom claro do lado |
 | `back-header.tsx` | Seta de voltar e título numa linha (`BackHeader`), nas etapas do cadastro antes do login |
 | `error-banner.tsx` | Erro do formulário inteiro em bloco no topo dele (`ErrorBanner`), como a falha do login |
+| `notice.tsx` | Aviso permanente com ícone de informação (`Notice`), sem botão de fechar: não prescrição na medicação e o rótulo da sugestão de IA. Vai no `header` do `Screen` |
 | `format-date.ts` | Formatação de data e hora para tela, na hora local do aparelho, a linha de prazo da tarefa (`formatTaskDate`) e a etiqueta de prazo (`taskDeadlineTag`) |
 | `counts.ts` | Contagem de não lidas em texto (`formatUnread`) e contador de aba (`tabBadge`) |
 | `confirmation.ts` | Variante dos botões de uma confirmação, comum ou destrutiva |
@@ -31,11 +33,10 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `mood.tsx` | Os três humores e a escolha do dia (`MoodPicker`) |
 | `report-feed.tsx` | Relatos agrupados por dia em cartões compactos (`ReportFeed`), com "Ler mais" e "Mostrar mais" |
 | `show-more.tsx`, `pagination.ts` | Lista longa de 20 em 20 (`PagedList`), o botão "Mostrar mais" (`ShowMore`) e as contas das duas coisas |
-| `older-messages.tsx` | "Carregar mensagens anteriores" das conversas (`OlderMessages`, `useOlderMessages`) |
 | `skeleton.tsx` | Esqueleto de carregamento (`Skeleton`), um desenho por tipo de tela |
 | `action-sheet.tsx` | Folha que sobe do rodapé (`ActionSheet`), como o editar do perfil |
 | `section.tsx` | Grupo com título (`Section`), como na tela de conta |
-| `appear.tsx` | `Appear`, caixa que esmaece ao montar (cartões; `rise` sobe 8 pontos, nas mensagens), e `SkipInitialAppear`, que deixa parado o que já estava ali |
+| `appear.tsx` | `Appear`, caixa que esmaece ao montar (cartões; `rise` sobe 8 pontos, nas mensagens) |
 | `motion.ts` | Curvas de movimento (ease-out e ease-in-out) nos dois formatos que o Reanimated pede |
 | `app-header.tsx` | Cabeçalho das telas depois do login (`AppHeader`): barra na cor do lado com a base arredondada, ícone e título no centro, avatar ou voltar à esquerda, sino e engrenagem à direita |
 | `tab-bar.tsx` | Barra de abas flutuante (`TabBar`), que entra no `tabBar` dos layouts de abas |
@@ -117,11 +118,13 @@ As outras props valem com `scroll`:
 | Prop | O que faz | Quem usa |
 |------|-----------|----------|
 | `refreshing`, `onRefresh` | Arrastar para baixo recarrega a tela (`RefreshControl`). Substitui botão de "Atualizar"; o "Tentar de novo" do erro continua na tela | Início, tarefas e agenda do paciente |
+| `header` | Fica fixo no topo, fora da rolagem | Aviso das telas de medicação e rótulo da revisão do resumo de IA |
 | `footer` | Fica fixo embaixo, fora da rolagem e acima do teclado (`KeyboardAvoidingView`), sem faixa nem borda, sobre o fundo da tela. Numa aba ele para acima da barra de abas | Campo de mensagem das duas conversas; botão principal dos formulários (cadastro, CRP, consentimento, novo relato) |
-| `stickToEnd` | Rolagem abre no fim e volta para ele quando o conteúdo cresce ou o teclado abre; as conversas desligam enquanto entram mensagens anteriores | As duas conversas |
 
 ```tsx
-<Screen scroll stickToEnd footer={<MessageComposer tone="patient" value={draft} onChangeText={setDraft} onSend={send} />}>{mensagens}</Screen>
+<Screen edgeToEdge footer={<MessageComposer tone="patient" value={draft} onChangeText={setDraft} onSend={send} />}>
+  <ConversationList tone="patient" messages={messages} ready hasOlder={hasOlder} loadOlder={older} renderMessage={balao} />
+</Screen>
 ```
 
 ## Qual botão usar
@@ -187,6 +190,11 @@ servidor) vai em `ErrorBanner`, no topo do formulário: fundo no tom claro do Da
 - Separador de dia centralizado entre os grupos, "Segunda, 17/11" (`formatDayHeading`).
   `groupMessagesByDay` junta as mensagens seguidas do mesmo dia local, na ordem que a conversa já
   tem.
+- A lista (`ConversationList`) é invertida e vai num `Screen` com `edgeToEdge`: abre já no fim,
+  acompanha o que chega só quando a pessoa está perto do fim e carrega as anteriores sozinha. Erro
+  nas anteriores só repete pelo "Tentar de novo".
+- Avisos, erros e as outras conversas (`notices`) ficam acima da lista, fora da rolagem dela.
+  Esqueleto e estado vazio (`placeholder`) ocupam o lugar da lista, que invertida os viraria.
 - No balão (`MessageBubble`) a hora fica pequena no canto, sem a data. "Lida" ou "Enviada" só na
   última mensagem minha. A data completa e o estado vão no nome lido pelo leitor de tela.
 - A hora no meu balão é Dark: o cinza de apoio reprova sobre o rosa (2,7:1).
@@ -224,7 +232,8 @@ comemorativo**: sem confete, quique, overshoot, pulo, brilho ou chacoalhar.
 | `Illustration` | entrada de opacidade e 8 pontos para cima em 400 ms; depois translateY de 0 a -4 e volta, 4 s por ida, sem fim | ease-out na entrada, ease-in-out no respiro | O respiro é o que tira a tela vazia do "morto" sem chamar atenção |
 | `Loading` | opacidade do logo entre 1 e 0,4, 1,2 s por ida, sem fim | ease-in-out | Mostra que algo anda; o texto "Carregando" segue para o leitor de tela |
 | `Card` (os de lista do paciente e do psicólogo) | opacidade de 0 a 1 em 220 ms ao montar | ease-out | O conteúdo que chega não aparece de estalo. Só na montagem: recarregar a mesma lista com as mesmas keys não repete |
-| Mensagem nova na conversa | opacidade e 8 pontos para cima em 200 ms | ease-out | Marca o que acabou de chegar. As que já estavam na conversa ao abrir não animam (`SkipInitialAppear`) |
+| Mensagem nova na conversa | opacidade e 8 pontos para cima em 200 ms | ease-out | Marca o que acabou de chegar. As que já estavam ao abrir e as que montam ao rolar não animam |
+| Topo do início ao rolar | barra compacta desce e o destaque esmaece, no passo do dedo; ao soltar no meio, a rolagem encaixa | a da própria rolagem | Nada muda de tamanho no caminho. Com "reduzir movimento" fica só o esmaecimento, sem encaixe |
 
 | O que não anima | Por quê |
 |-----------------|---------|

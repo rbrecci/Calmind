@@ -90,6 +90,8 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
       <Text>Parentesco: {patient.guardian.relationship}</Text></Card> : null}
     {/* A conversa e o vínculo não pertencem a nenhuma aba: ficam acima delas, no mesmo lugar em todas. */}
     <ListItem tone="psychologist" icon="chat" title="Conversa" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/chat`)} />
+    <ListItem tone="psychologist" icon="pill" title="Medicação em uso" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/medications`)} />
+    <ListItem tone="psychologist" icon="sparkle" title="Resumos com IA" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/analyses`)} />
     {bondAction}
     <ChoiceGroup variant="tabs" tone="psychologist" label="Seção do prontuário" value={section} onChange={setSection} options={SECTIONS} />
     {section === 'reports' ? <ReportsSection patientId={patient.patient.id} month={month} onMonthChange={onMonthChange}

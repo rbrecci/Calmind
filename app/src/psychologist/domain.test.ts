@@ -303,3 +303,11 @@ describe('recordAppointments', () => {
     assert.deepEqual(recordAppointments(list, Date.parse('2026-11-28T00:00:00-03:00')).map((item) => item.id), [4, 3, 2, 1]);
   });
 });
+
+describe('notificationText de medicação', () => {
+  test('diz o que o paciente fez, sem nome de pessoa ou de remédio', () => {
+    assert.equal(notificationText('medication.confirmed'), 'Um paciente confirmou um registro de medicação');
+    assert.equal(notificationText('medication.refused'), 'Um paciente recusou um registro de medicação');
+    assert.equal(notificationText('medication.suspended'), 'Um paciente suspendeu uma medicação em uso');
+  });
+});

@@ -12,7 +12,8 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `fonts.ts` | Carrega as fontes empacotadas no app |
 | `text.tsx`, `button.tsx`, `text-field.tsx`, `screen.tsx`, `list-item.tsx` | Componentes base |
 | `choice-group.tsx` | Escolha de uma opção entre poucas, em chips, em trilho segmentado (`segmented`) ou em abas de conteúdo (`tabs`); a escolhida fica cheia na cor do lado |
-| `message-composer.tsx` | Rodapé das conversas: campo branco e botão quadrado com a seta na mesma linha |
+| `message-composer.tsx` | Rodapé das conversas: anexo, campo branco e botão quadrado na mesma linha (grava áudio com o campo vazio, envia com texto ou anexo), a conferência do anexo e o gravador |
+| `attachment.tsx` | Anexos da conversa: miniatura que abre em tela cheia, áudio com tocar e pausar, cartão de PDF com "Abrir" e os estados de carregando e de erro |
 | `conversation-list.tsx`, `conversation-items.ts` | A conversa em lista invertida (`ConversationList`): abre na mensagem mais recente, carrega as anteriores ao rolar para cima e anima só o que chega; as regras sem tela ficam no `.ts` |
 | `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`, com `children` para o que vai acima do texto), separador de dia e o agrupamento das mensagens por dia |
 | `expandable-card.tsx` | Cartão compacto que abre no lugar (`ExpandableCard`): título e etiqueta fechado, o resto aberto |

@@ -11,7 +11,8 @@ export function MessageDay({ label }: { label: string }) {
 }
 
 export type MessageBubbleProps = {
-  body: string;
+  // null em mensagem que é só anexo.
+  body: string | null;
   // Hora curta ("15:00") e, só na última minha, o estado: "15:00 · Lida".
   meta: string;
   mine: boolean;
@@ -29,16 +30,22 @@ export type MessageBubbleProps = {
 // vai pequena no canto do balão: em Dark na minha, porque o cinza de apoio reprova sobre o rosa
 // (2,7:1), e em cinza na outra, onde passa.
 export function MessageBubble({ body, meta, mine, tone, accessibilityLabel, selectable, animate = false, children }: MessageBubbleProps) {
+  // Com anexo, o balão não pode ser um elemento só para o leitor de tela, senão os botões de
+  // tocar e abrir ficam inalcançáveis: o rótulo passa para o texto e a hora.
+  const attached = Boolean(children);
   const box = {
-    accessible: true,
-    accessibilityLabel,
+    accessible: !attached,
+    accessibilityLabel: attached ? undefined : accessibilityLabel,
     style: [styles.bubble, mine ? { alignSelf: 'flex-end' as const, backgroundColor: RoleColors[tone].accent } : styles.theirs],
   };
-  const content = <>
-    {children}
-    <Text selectable={selectable}>{body}</Text>
+  const text = <>
+    {body ? <Text selectable={selectable}>{body}</Text> : null}
     <Text variant="small" color={mine ? 'text' : 'textSecondary'} style={styles.meta}>{meta}</Text>
   </>;
+  const content = attached ? <>
+    {children}
+    <View accessible accessibilityLabel={accessibilityLabel}>{text}</View>
+  </> : text;
   return animate ? <Appear rise {...box}>{content}</Appear> : <View {...box}>{content}</View>;
 }
 

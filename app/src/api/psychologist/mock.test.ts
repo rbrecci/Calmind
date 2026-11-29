@@ -393,3 +393,15 @@ test('humores aceitam 100 por página, que é o que o prontuário pede', async (
   assert.equal((await api.moods(21, { per_page: 100 })).meta.per_page, 100);
   await assert.rejects(api.moods(21, { per_page: 101 }), status(422, 'per_page'));
 });
+
+test('a conversa de mentira tem os três anexos, e o envio com anexo dispensa texto', async () => {
+  const api = createPsychologistMock(options);
+  const kinds = (await api.messages(8)).data.flatMap((row) => row.attachment ? [row.attachment.kind] : []);
+  assert.deepEqual(kinds.sort(), ['audio', 'document', 'image']);
+  const audio = { kind: 'audio' as const, uri: 'file:///cache/anexos/envio-2.m4a', name: 'anexo.m4a', mimeType: 'audio/mp4', size: 10 };
+  const sent = await api.sendMessage(8, '', audio);
+  assert.equal(sent.body, null);
+  assert.equal(sent.attachment?.kind, 'audio');
+  await assert.rejects(api.sendMessage(8, '', { ...audio, mimeType: 'video/mp4' }), status(422, 'attachment'));
+  await assert.rejects(api.sendMessage(11, '', audio), status(409));
+});

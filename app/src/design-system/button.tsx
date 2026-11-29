@@ -24,6 +24,8 @@ export type ButtonProps = {
   tone?: ButtonTone;
   variant?: ButtonVariant;
   disabled?: boolean;
+  // Botão que liga e desliga: o leitor de tela fala se está ligado.
+  selected?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   minHeight?: number;
@@ -37,6 +39,7 @@ export function Button({
   tone = 'neutral',
   variant = 'primary',
   disabled = false,
+  selected,
   accessibilityLabel,
   style,
   minHeight = MinTouchTarget,
@@ -48,7 +51,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
       style={[styles.pressable, { minHeight }, style]}>

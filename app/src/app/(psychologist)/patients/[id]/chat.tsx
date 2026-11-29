@@ -2,9 +2,14 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
+import type { AttachmentUpload } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
 import type { Message } from '@/api/psychologist/types';
-import { Colors, ConversationList, EmptyState, formatDateTime, formatTime, MessageBubble, MessageComposer, Radius, RoleColors, Screen, Skeleton, Spacing, Text, type ConversationListHandle } from '@/design-system';
+import { Colors, ConversationList, EmptyState, formatDateTime, formatTime, MessageBubble, Radius, RoleColors, Screen, Skeleton, Spacing, Text, type ConversationListHandle } from '@/design-system';
+import { messageDescription } from '@/conversation/attachment';
+import { useStopAudioOnLeave } from '@/conversation/audio';
+import { ChatComposer } from '@/conversation/chat-composer';
+import { MessageAttachmentView, UploadPreview } from '@/conversation/message-attachment';
 import { createChatController, type ChatState } from '@/psychologist/chat-state';
 import { lastOwnMessageId } from '@/psychologist/domain';
 import { Action, ErrorNotice, useResource } from '@/psychologist/ui';
@@ -14,6 +19,7 @@ export default function PatientChat() {
   const patientId = Number(id);
   const patient = useResource(useCallback(() => psychologistApi.patient(patientId), [patientId]), patientId);
   const [body, setBody] = useState('');
+  const [attachment, setAttachment] = useState<AttachmentUpload | null>(null);
   const [state, setState] = useState<ChatState>({ messages: [], outbox: [], loading: true, error: null, hasOlder: false });
   const bondId = patient.data?.bond_id;
   const controller = useMemo(() => bondId === undefined ? null : createChatController(psychologistApi, bondId, setState), [bondId]);
@@ -23,6 +29,7 @@ export default function PatientChat() {
     controller.start();
     return () => controller.stop();
   }, [controller]));
+  useStopAudioOnLeave(bondId);
 
   const list = useRef<ConversationListHandle>(null);
 
@@ -30,13 +37,15 @@ export default function PatientChat() {
   const statusId = lastOwnMessageId(state.messages);
   const composer = !patient.data ? undefined : readOnly
     ? <Text>Vínculo encerrado. O chat está disponível somente para leitura.</Text>
-    : <MessageComposer tone="psychologist" value={body} onChangeText={setBody} onSend={() => {
-      const draft = body;
-      setBody('');
-      // Quem envia quer ver o que enviou, mesmo estando lá em cima.
-      list.current?.showLatest();
-      void controller?.send(draft);
-    }} />;
+    : <ChatComposer tone="psychologist" value={body} onChangeText={setBody}
+      attachment={attachment} onChangeAttachment={setAttachment} onSend={(file) => {
+        const draft = body;
+        setBody('');
+        setAttachment(null);
+        // Quem envia quer ver o que enviou, mesmo estando lá em cima.
+        list.current?.showLatest();
+        void controller?.send(draft, file);
+      }} />;
   const name = patient.data?.patient.name;
   const headerOptions = useMemo(() => ({ title: name }), [name]);
   // Na volta à tela as mensagens continuam aí: o esqueleto só entra quando não há nenhuma.
@@ -60,10 +69,14 @@ export default function PatientChat() {
         const meta = [formatTime(message.sent_at), status].filter(Boolean).join(' · ');
         // Numa conversa a dois o lado e a cor já dizem quem falou; o nome fica só para o leitor de tela.
         return <MessageBubble tone="psychologist" mine={message.mine} body={message.body} meta={meta} selectable animate={entering}
-          accessibilityLabel={`${message.mine ? 'Você' : patient.data?.patient.name}: ${message.body}. ${[formatDateTime(message.sent_at), status].filter(Boolean).join(' · ')}`} />;
+          accessibilityLabel={messageDescription(message.mine ? 'Você' : patient.data?.patient.name, message,
+            [formatDateTime(message.sent_at), status].filter(Boolean).join(' · '))}>
+          {message.attachment ? <MessageAttachmentView tone="psychologist" messageId={message.id} attachment={message.attachment} /> : null}
+        </MessageBubble>;
       }}
       renderDraft={(draft) => <View style={styles.draft}>
-        <Text>{draft.body}</Text>
+        {draft.attachment ? <UploadPreview tone="psychologist" upload={draft.attachment} /> : null}
+        {draft.body ? <Text>{draft.body}</Text> : null}
         <Text color={draft.status === 'failed' ? 'error' : 'textSecondary'} accessibilityLiveRegion="polite">
           {draft.status === 'failed' ? `Não enviada. ${draft.error ?? ''}` : 'Enviando...'}
         </Text>

@@ -268,3 +268,27 @@ test('a mesma falha repetida no polling avisa a tela uma vez', async () => {
   assert.equal(updates, before);
   controller.stop();
 });
+
+const photo = { kind: 'image' as const, uri: 'file:///cache/anexos/envio-1.jpg', name: 'anexo.jpg', mimeType: 'image/jpeg', size: 10 };
+
+test('anexo entra na fila, e reenviar manda o mesmo arquivo', async () => {
+  const sent: unknown[] = [];
+  const controller = createChatController({
+    messages: async () => page([]), readMessages: async () => ({ read: 0 }),
+    sendMessage: async (_bond, body, attachment) => {
+      sent.push([body, attachment]);
+      if (sent.length === 1) throw new ApiError(422, 'Dados inválidos.', { attachment: ['O anexo deve ter no máximo 1 MB.'] });
+      return { ...message(10, true), body: null, attachment: { kind: 'image', mime: 'image/jpeg', size: 10, url: 'u' } };
+    },
+  }, 8, () => {}, quiet);
+  controller.start();
+  await tick();
+  await controller.send('', photo);
+  assert.equal(controller.snapshot().outbox[0].attachment, photo);
+  assert.equal(controller.snapshot().outbox[0].error, 'O anexo deve ter no máximo 1 MB.');
+  await controller.retry(controller.snapshot().outbox[0].id);
+  assert.deepEqual(sent, [['', photo], ['', photo]]);
+  assert.deepEqual(controller.snapshot().outbox, []);
+  assert.equal(controller.snapshot().messages[0].attachment?.kind, 'image');
+  controller.stop();
+});

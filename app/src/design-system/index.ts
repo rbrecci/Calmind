@@ -1,6 +1,7 @@
 // Todo componente visual do app mora aqui, e as telas importam só deste arquivo (RNF-34).
 // Componente criado fora do design system é divergência a corrigir antes de fechar a sprint.
 export { AppHeader, type AppHeaderProps } from './app-header';
+export { AttachmentNote, AudioAttachment, DocumentAttachment, ImageAttachment } from './attachment';
 export { Appear, type AppearProps } from './appear';
 export { Avatar, type AvatarProps } from './avatar';
 export { BackHeader, type BackHeaderProps } from './back-header';

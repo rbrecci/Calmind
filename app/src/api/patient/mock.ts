@@ -1,3 +1,5 @@
+import { validateAttachment } from '../../conversation/attachment.ts';
+import { SAMPLE_ATTACHMENTS, sentAttachment } from '../../conversation/mock-attachments.ts';
 import { MEDICATION_NOTICE, orderMedications } from '../../medication/medication.ts';
 import { getAuthToken } from '../auth-token.ts';
 import { ApiError, type CatalogPsychologist, type FieldErrors, type Medication, type Mood, type PatientTask } from '../types.ts';
@@ -88,6 +90,9 @@ function seed(scenario: PatientScenario, userId: number) {
   const messages: Message[] = active ? [
     { id: 1, bond_id: 8, sender_user_id: userId, mine: true, body: 'Bom dia, consegui fazer a atividade.', sent_at: CREATED, read_at: null },
     { id: 2, bond_id: 8, sender_user_id: 2, mine: false, body: 'Vamos conversar sobre isso no próximo encontro.', sent_at: '2026-10-29T08:15:00-03:00', read_at: null },
+    { id: 3, bond_id: 8, sender_user_id: userId, mine: true, body: 'Fiz esta foto na caminhada.', attachment: SAMPLE_ATTACHMENTS.image, sent_at: '2026-10-29T08:20:00-03:00', read_at: null },
+    { id: 4, bond_id: 8, sender_user_id: 2, mine: false, body: null, attachment: SAMPLE_ATTACHMENTS.document, sent_at: '2026-10-29T08:25:00-03:00', read_at: '2026-10-29T08:30:00-03:00' },
+    { id: 5, bond_id: 8, sender_user_id: 2, mine: false, body: null, attachment: SAMPLE_ATTACHMENTS.audio, sent_at: '2026-10-29T08:26:00-03:00', read_at: '2026-10-29T08:30:00-03:00' },
   ] : [];
   const appointments: Appointment[] = active ? [
     { id: 1, bond_id: 8, scheduled_at: '2026-11-03T15:00:00-03:00', status: 'scheduled', modality: 'online', notes: 'Trazer o diário da semana', created_at: CREATED, psychologist: { id: 1, name: 'Hermione Granger' } },
@@ -320,12 +325,14 @@ export function createPatientMock({ scenario = 'com-vinculo', clock = () => new 
       const s = state(); find(s.bonds, id);
       return page(s.messages.filter((m) => m.bond_id === id && m.id > (query?.after_id ?? 0)).sort((a, b) => a.id - b.id), query, 50, 100);
     },
-    async sendMessage(id, body) {
+    async sendMessage(id, body, attachment) {
       const s = state(); const bond = find(s.bonds, id);
-      if (!body.trim() || body.trim().length > 2000) validation({ body: ['Escreva uma mensagem de até 2000 caracteres.'] });
+      const text = body.trim();
+      if (attachment) validateAttachment(attachment);
+      if ((!text && !attachment) || text.length > 2000) validation({ body: ['Escreva uma mensagem de até 2000 caracteres.'] });
       if (bond.status !== 'active') throw new ApiError(409, 'O vínculo não está ativo. A conversa é somente leitura.');
       if (!s.acceptance) throw new ApiError(403, 'É preciso aceitar o termo de uso antes de enviar mensagens.');
-      const message: Message = { id: Math.max(0, ...s.messages.map((m) => m.id)) + 1, bond_id: id, sender_user_id: s.userId, mine: true, body: body.trim(), sent_at: now(), read_at: null };
+      const message: Message = { id: Math.max(0, ...s.messages.map((m) => m.id)) + 1, bond_id: id, sender_user_id: s.userId, mine: true, body: text || null, attachment: sentAttachment(attachment), sent_at: now(), read_at: null };
       s.messages.push(message);
       return { ...message };
     },

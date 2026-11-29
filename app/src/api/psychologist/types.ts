@@ -1,4 +1,4 @@
-import type { Medication, MedicationSchedule, MoodEntry, ProfileImages } from '../types.ts';
+import type { AttachmentUpload, Medication, MedicationSchedule, MessageAttachment, MoodEntry, ProfileImages } from '../types.ts';
 
 export type PageParams = { page?: number; per_page?: number };
 export type Page<T> = { data: T[]; meta: { total: number; page: number; per_page: number } };
@@ -18,7 +18,7 @@ export type Profile = {
   active_bonds?: number;
 };
 export type ProfileInput = Partial<Pick<Profile, 'profile_approach' | 'profile_specialty' | 'profile_modality' | 'profile_region' | 'profile_bio'>>;
-export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File };
+export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File; bytes?: () => Promise<Uint8Array> };
 export type RegistrationInput = { crp_region: string; crp_number: string; document: DocumentUpload };
 export type PatientSummary = {
   bond_id: number;
@@ -64,7 +64,8 @@ export type Task = {
 };
 export type TaskInput = { bond_id: number; title: string; description?: string | null; due_date: string };
 export type TaskUpdate = Partial<Omit<TaskInput, 'bond_id'>>;
-export type Message = { id: number; bond_id: number; sender_user_id: number; mine: boolean; body: string; sent_at: string; read_at: string | null };
+// `body` vem null quando a mensagem é só anexo. `attachment` falta em servidor sem anexo.
+export type Message = { id: number; bond_id: number; sender_user_id: number; mine: boolean; body: string | null; attachment?: MessageAttachment | null; sent_at: string; read_at: string | null };
 export type Appointment = {
   id: number;
   bond_id: number;
@@ -131,7 +132,7 @@ export type PsychologistApi = {
   updateTask(id: number, input: TaskUpdate): Promise<Task>;
   archiveTask(id: number): Promise<{ message: string }>;
   messages(bondId: number, params?: PageParams & { after_id?: number }): Promise<Page<Message>>;
-  sendMessage(bondId: number, body: string): Promise<Message>;
+  sendMessage(bondId: number, body: string, attachment?: AttachmentUpload): Promise<Message>;
   readMessages(bondId: number): Promise<{ read: number }>;
   appointments(params?: AppointmentParams): Promise<Page<Appointment>>;
   createAppointment(input: AppointmentInput): Promise<Appointment>;

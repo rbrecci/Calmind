@@ -2,10 +2,18 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { setAuthToken, setUnauthorizedHandler } from './auth-token.ts';
-import { httpApi, imageHeaders } from './http.ts';
+import { httpApi, imageHeaders, request } from './http.ts';
+import { createPatientHttp } from './patient/http.ts';
+import { createPsychologistHttp } from './psychologist/http.ts';
 import { ApiError } from './types.ts';
 
 type Call = { url: string; method: string; headers: Record<string, string> };
+
+// FormData de mentira: o do Node converteria a parte do celular em texto.
+class FakeForm {
+  parts: unknown[][] = [];
+  append(...args: unknown[]) { this.parts.push(args); }
+}
 
 describe('cliente HTTP', () => {
   const realFetch = globalThis.fetch;
@@ -107,6 +115,23 @@ describe('foto e capa', () => {
     assert.equal(user.avatar_url, USER.avatar_url);
   });
 
+  test('uploadProfileImage no celular manda a parte com bytes, que é o que o fetch do Expo lê', async () => {
+    respondWith(200, USER);
+    const realForm = globalThis.FormData;
+    globalThis.FormData = FakeForm as unknown as typeof FormData;
+    try {
+      const bytes = async () => new Uint8Array([1, 2, 3]);
+      await httpApi.uploadProfileImage('avatar', { uri: 'file:///cache/foto.jpg', name: 'foto.jpg', mimeType: 'image/jpeg', bytes });
+    } finally {
+      globalThis.FormData = realForm;
+    }
+    const [name, part] = (sent[0].body as FakeForm).parts[0] as [string, { uri: string; name: string; type: string; bytes?: () => Promise<Uint8Array> }];
+    assert.equal(name, 'image');
+    assert.deepEqual([part.uri, part.name, part.type], ['file:///cache/foto.jpg', 'foto.jpg', 'image/jpeg']);
+    assert.equal(typeof part.bytes, 'function');
+    assert.deepEqual(await part.bytes!(), new Uint8Array([1, 2, 3]));
+  });
+
   test('uploadProfileImage vai para /me/cover quando é a capa', async () => {
     respondWith(200, { ...USER, cover_url: 'http://api.teste/api/v1/users/7/cover?v=def' });
     await httpApi.uploadProfileImage('cover', { uri: 'blob:teste', name: 'capa.jpg', mimeType: 'image/jpeg', file: new File([new Uint8Array([1])], 'capa.jpg') });
@@ -151,4 +176,47 @@ describe('foto e capa', () => {
     setAuthToken(null);
     assert.deepEqual(imageHeaders(), { 'ngrok-skip-browser-warning': '1' });
   });
+});
+
+describe('envio de mensagem', () => {
+  const realFetch = globalThis.fetch;
+  let inits: RequestInit[];
+
+  beforeEach(() => {
+    inits = [];
+    process.env.EXPO_PUBLIC_API_URL = 'http://api.teste/api/v1';
+    setAuthToken('token-de-teste');
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      inits.push(init);
+      return new Response(JSON.stringify({}), { status: 201 });
+    }) as typeof fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    setAuthToken(null);
+  });
+
+  const file = new Blob(['%PDF-1.4'], { type: 'application/pdf' });
+  const upload = { kind: 'document' as const, uri: 'blob:1', name: 'anexo.pdf', mimeType: 'application/pdf', size: 8, file };
+
+  for (const [side, api] of [['paciente', createPatientHttp(request)], ['psicólogo', createPsychologistHttp(request)]] as const) {
+    test(`${side}: com anexo vai multipart sem Content-Type montado à mão`, async () => {
+      await api.sendMessage(8, 'Segue', upload);
+      const headers = inits[0].headers as Record<string, string>;
+      assert.equal(headers['Content-Type'], undefined);
+      assert.equal(headers.Accept, 'application/json');
+      assert.equal(headers.Authorization, 'Bearer token-de-teste');
+      const form = inits[0].body as FormData;
+      assert.ok(form instanceof FormData);
+      assert.equal(form.get('body'), 'Segue');
+      assert.equal((form.get('attachment') as File).name, 'anexo.pdf');
+    });
+
+    test(`${side}: só texto continua em JSON`, async () => {
+      await api.sendMessage(8, 'Bom dia');
+      assert.equal((inits[0].headers as Record<string, string>)['Content-Type'], 'application/json');
+      assert.equal(inits[0].body, JSON.stringify({ body: 'Bom dia' }));
+    });
+  }
 });

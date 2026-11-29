@@ -1,3 +1,5 @@
+import { validateAttachment } from '../../conversation/attachment.ts';
+import { SAMPLE_ATTACHMENTS, sentAttachment } from '../../conversation/mock-attachments.ts';
 import { MEDICATION_NOTICE, orderMedications } from '../../medication/medication.ts';
 import { getAuthToken } from '../auth-token.ts';
 import { ApiError, type FieldErrors, type Medication } from '../types.ts';
@@ -98,6 +100,9 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
   const messages: Message[] = scenario === 'sem-pacientes' ? [] : [
     { id: 40, bond_id: 8, sender_user_id: 21, mine: false, body: 'Bom dia, consegui fazer a atividade.', sent_at: '2026-10-29T08:15:00-03:00', read_at: null },
     { id: 41, bond_id: 8, sender_user_id: 2, mine: true, body: 'Bom dia. Podemos conversar na próxima consulta.', sent_at: '2026-10-29T08:20:00-03:00', read_at: null },
+    { id: 42, bond_id: 8, sender_user_id: 21, mine: false, body: 'Fiz esta foto na caminhada.', attachment: SAMPLE_ATTACHMENTS.image, sent_at: '2026-10-29T08:25:00-03:00', read_at: '2026-10-29T08:30:00-03:00' },
+    { id: 43, bond_id: 8, sender_user_id: 2, mine: true, body: null, attachment: SAMPLE_ATTACHMENTS.document, sent_at: '2026-10-29T08:31:00-03:00', read_at: null },
+    { id: 44, bond_id: 8, sender_user_id: 21, mine: false, body: null, attachment: SAMPLE_ATTACHMENTS.audio, sent_at: '2026-10-29T08:32:00-03:00', read_at: '2026-10-29T08:33:00-03:00' },
   ];
   const appointments: Appointment[] = scenario === 'sem-pacientes' ? [] : [
     { id: 1, bond_id: 8, scheduled_at: future, status: 'scheduled', modality: 'online', notes: null, created_at: stamp(), patient: { id: 21, name: 'Elizabeth Bennet' } },
@@ -464,12 +469,13 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
       if (params.after_id !== undefined && (!Number.isInteger(params.after_id) || params.after_id < 0)) invalid({ after_id: ['Informe um identificador válido.'] });
       return page(messages.filter((message) => message.bond_id === id && message.id > (params.after_id ?? 0)).sort((a, b) => a.id - b.id), params, 50, 100);
     },
-    async sendMessage(id, body) {
+    async sendMessage(id, body, attachment) {
       const bond = activeBond(id);
       const text = body.trim();
-      if (!text || text.length > 2000) invalid({ body: ['Escreva uma mensagem de 1 a 2000 caracteres.'] });
+      if (attachment) validateAttachment(attachment);
+      if ((!text && !attachment) || text.length > 2000) invalid({ body: ['Escreva uma mensagem de 1 a 2000 caracteres.'] });
       if (!bond.patientConsented) throw new ApiError(403, 'É preciso aceitar o termo de uso antes de enviar mensagens.');
-      const message: Message = { id: nextId++, bond_id: id, sender_user_id: 2, mine: true, body: text, sent_at: stamp(), read_at: null };
+      const message: Message = { id: nextId++, bond_id: id, sender_user_id: 2, mine: true, body: text || null, attachment: sentAttachment(attachment), sent_at: stamp(), read_at: null };
       messages.push(message);
       return copy(message);
     },

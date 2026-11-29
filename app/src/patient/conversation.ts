@@ -1,4 +1,5 @@
 import type { Message, PatientApi } from '../api/patient/types.ts';
+import type { AttachmentUpload } from '../api/types.ts';
 import { loadRecentMessages, MESSAGE_PAGE_SIZE, mergeMessages } from '../conversation/message-window.ts';
 import { errorMessage } from './presentation.ts';
 
@@ -19,11 +20,11 @@ export function lastOwnMessageId(messages: Message[]): number | null {
   return [...messages].reverse().find((message) => message.mine)?.id ?? null;
 }
 
-export async function deliverMessage(api: Pick<PatientApi, 'sendMessage'>, bondId: number, body: string) {
+export async function deliverMessage(api: Pick<PatientApi, 'sendMessage'>, bondId: number, body: string, attachment?: AttachmentUpload) {
   try {
-    return { status: 'sent' as const, message: await api.sendMessage(bondId, body) };
+    return { status: 'sent' as const, message: await api.sendMessage(bondId, body, attachment) };
   } catch (e) {
-    return { status: 'failed' as const, body, error: errorMessage(e) };
+    return { status: 'failed' as const, body, ...(attachment && { attachment }), error: errorMessage(e) };
   }
 }
 

@@ -26,6 +26,17 @@ export function notificationText(type: string): string {
 export function notificationDestination(type: string) {
   return known(type)?.destination ?? '/notifications';
 }
+
+export function loadUnreadNotifications(api: Pick<PatientApi, 'notifications'>) {
+  return loadPatientPages((query) => api.notifications({ ...query, unread: true }));
+}
+
+// Marca como lida antes de procurar o destino: se a busca falhar, ela não volta para a lista.
+export async function openNotification(api: Pick<PatientApi, 'bonds' | 'messages' | 'readNotification'>, notification: PatientNotification) {
+  await api.readNotification(notification.id);
+  return notificationRoute(api, notification);
+}
+
 export async function notificationRoute(api: Pick<PatientApi, 'bonds' | 'messages'>, notification: PatientNotification) {
   if (notification.type !== 'message.received') return notificationDestination(notification.type);
   const bonds = await loadPatientPages(api.bonds);

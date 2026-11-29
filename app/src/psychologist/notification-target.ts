@@ -27,3 +27,16 @@ export async function notificationTarget(
   }
   return null;
 }
+
+export function loadUnreadNotifications(api: Pick<PsychologistApi, 'notifications'>) {
+  return collectPages((page) => api.notifications({ unread: 1, page, per_page: 50 }));
+}
+
+// Marca como lida antes de procurar o destino: se a busca falhar, ela não volta para a lista.
+export async function openNotification(
+  notification: Notification,
+  api: Pick<PsychologistApi, 'patients' | 'messages' | 'readNotification'>,
+) {
+  await api.readNotification(notification.id);
+  return notificationTarget(notification, api);
+}

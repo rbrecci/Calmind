@@ -200,11 +200,11 @@ export default function Agenda() {
           </View>
           <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'online' ? 'Online' : appointment.modality === 'presencial' ? 'Presencial' : null].filter(Boolean).join(' · ')}</Text>
           {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
-          {activeBonds.has(appointment.bond_id) && (appointment.status === 'scheduled' || appointment.status === 'rescheduled') ? <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+          {activeBonds.has(appointment.bond_id) && (appointment.status === 'scheduled' || appointment.status === 'rescheduled') ? <View style={{ gap: Spacing.two }}>
               <Action variant="secondary" icon="calendar" label="Reagendar" accessibilityLabel={`Reagendar consulta de ${appointment.patient.name}`}
-                disabled={busy || conflict !== null} onPress={() => edit(appointment)} style={{ flex: 1 }} />
+                disabled={busy || conflict !== null} onPress={() => edit(appointment)} />
               <Action variant="destructive" icon="x" label="Cancelar" accessibilityLabel={`Cancelar consulta de ${appointment.patient.name}`}
-                disabled={busy || conflict !== null} style={{ flex: 1 }} onPress={() => {
+                disabled={busy || conflict !== null} onPress={() => {
                   ask('Cancelar consulta?', `Consulta de ${appointment.patient.name}, ${formatDateTime(appointment.scheduled_at)}.`,
                     () => { void cancel(appointment.id); }, 'destructive');
                 }} />

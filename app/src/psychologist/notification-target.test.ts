@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 
 import { ApiError } from '../api/types.ts';
 import type { Message, Notification, Page, PatientSummary, PsychologistApi } from '../api/psychologist/types.ts';
-import { notificationTarget } from './notification-target.ts';
+import { loadUnreadNotifications, notificationTarget, openNotification } from './notification-target.ts';
 
 const notification: Notification = {
   id: 5, type: 'message.received', resource_id: 140,
@@ -99,5 +99,30 @@ describe('notificationTarget', () => {
       messages: async () => { throw error; },
     };
     await assert.rejects(() => notificationTarget(notification, api), (caught) => caught === error);
+  });
+});
+
+describe('lista e abertura de notificações', () => {
+  test('a lista pede só as não lidas, em todas as páginas', async () => {
+    const queries: unknown[] = [];
+    const result = await loadUnreadNotifications({
+      notifications: async (params) => {
+        queries.push(params);
+        return page([{ ...notification, id: params!.page! }], 2, params!.page, 1);
+      },
+    });
+    assert.deepEqual(result.map((item) => item.id), [1, 2]);
+    assert.deepEqual(queries, [{ unread: 1, page: 1, per_page: 50 }, { unread: 1, page: 2, per_page: 50 }]);
+  });
+
+  test('marca como lida mesmo quando o destino falha', async () => {
+    const read: number[] = [];
+    const error = new ApiError(404, 'Recurso não encontrado.');
+    await assert.rejects(() => openNotification(notification, {
+      readNotification: async (id) => { read.push(id); return { ...notification, read_at: notification.created_at }; },
+      patients: async () => { throw error; },
+      messages: async () => page([]),
+    }), (caught) => caught === error);
+    assert.deepEqual(read, [5]);
   });
 });

@@ -5,13 +5,12 @@ import { psychologistApi } from '@/api/psychologist';
 import type { Notification } from '@/api/psychologist/types';
 import { EmptyState, formatDateTime, ListItem, Skeleton } from '@/design-system';
 import { notificationText } from '@/psychologist/domain';
-import { notificationTarget } from '@/psychologist/notification-target';
-import { collectPages } from '@/psychologist/resource';
+import { loadUnreadNotifications, openNotification } from '@/psychologist/notification-target';
 import { Action, ErrorNotice, Page, useResource } from '@/psychologist/ui';
 
 export default function Notifications() {
   const router = useRouter();
-  const list = useResource(() => collectPages((page) => psychologistApi.notifications({ page, per_page: 50 })));
+  const list = useResource(() => loadUnreadNotifications(psychologistApi));
   // Ao voltar da conversa ou das solicitações, a lista recarrega para mostrar o que foi lido.
   const reload = list.reload;
   useFocusEffect(useCallback(() => { void reload(); }, [reload]));
@@ -20,9 +19,8 @@ export default function Notifications() {
   async function open(item: Notification) {
     setBusy(true); setError(null);
     try {
-      const target = await notificationTarget(item, psychologistApi);
-      await psychologistApi.readNotification(item.id);
-      await list.reload();
+      // Recarrega mesmo com erro no destino: a notificação já foi lida e precisa sair da lista.
+      const target = await openNotification(item, psychologistApi).finally(() => list.reload());
       if (target?.kind === 'requests') router.push('/(psychologist)/requests');
       if (target?.kind === 'chat') router.push(`/(psychologist)/patients/${target.patientId}/chat`);
     } catch (cause) { setError(cause); } finally { setBusy(false); }
@@ -36,7 +34,7 @@ export default function Notifications() {
     {list.data?.some((item) => !item.read_at) ? <Action variant="secondary" icon="checks" label="Marcar todas como lidas" loading={busy} onPress={() => { void readAll(); }} /> : null}
     {list.loading && !list.data ? <Skeleton /> : null}
     <ErrorNotice error={list.error} retry={list.reload} /><ErrorNotice error={error} />
-    {list.data?.length === 0 ? <EmptyState illustration="notificacoes" title="Nenhuma notificação" /> : null}
+    {list.data?.length === 0 ? <EmptyState illustration="notificacoes" title="Nenhuma notificação nova" /> : null}
     {list.data?.map((item) => {
       const title = notificationText(item.type, item.actor_name);
       const date = formatDateTime(item.created_at);

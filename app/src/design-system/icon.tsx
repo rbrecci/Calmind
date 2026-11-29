@@ -43,6 +43,8 @@ import { UploadSimpleIcon } from 'phosphor-react-native/src/icons/UploadSimple';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { ArchiveIcon } from 'phosphor-react-native/src/icons/Archive';
 import { CalendarPlusIcon } from 'phosphor-react-native/src/icons/CalendarPlus';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { View, type ColorValue } from 'react-native';
 
 import { Colors } from './tokens';
@@ -79,6 +81,8 @@ const icons = {
   x: XIcon,
   archive: ArchiveIcon,
   'calendar-plus': CalendarPlusIcon,
+  eye: EyeIcon,
+  'eye-slash': EyeSlashIcon,
 } as const;
 
 export type IconName = keyof typeof icons;

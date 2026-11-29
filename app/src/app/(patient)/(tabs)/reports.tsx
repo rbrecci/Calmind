@@ -6,7 +6,7 @@ import { patientApi } from '@/api/patient';
 import type { PatientReport } from '@/api/patient/types';
 import {
   Button, capitalizeFirst, dayKey, EmptyState, formatDayKey, formatMonth, MonthCalendar, monthRange, MoodPicker, ReportFeed, Skeleton, StatusTag,
-  statusTagKind, Text, type DayMark,
+  statusTagKind, Text, type DayMark, type IconName,
 } from '@/design-system';
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
@@ -16,6 +16,7 @@ import { Confirmation, Feedback, PatientPage } from '@/patient/ui';
 import { usePatientData } from '@/patient/use-patient-data';
 
 const reportLabel: Record<ReportStatus, string> = { private: 'Privado', shared: 'Compartilhado', unpublished: 'Compartilhamento retirado' };
+const reportIcon: Record<ReportStatus, IconName> = { private: 'eye-slash', shared: 'eye', unpublished: 'eye-slash' };
 
 export default function Reports() {
   const router = useRouter();
@@ -81,21 +82,21 @@ export default function Reports() {
     {data && !error && !data.active && data.total === 0 ? <NoBond illustration="relatos" title="Nenhum relato por aqui"
       description="Os relatos são liberados quando você tem vínculo com um psicólogo." /> : null}
     {data && !error && (data.active || data.total > 0) ? <>
-      {data.active ? <>
-        <MoodPicker value={picked ?? data.todayMood} disabled={picked !== null} onChange={(mood) => void markMood(mood)} />
-        <Button tone="patient" icon="pencil" label="Novo relato" onPress={() => router.push('/new-report')} />
-      </> : <Text color="textSecondary">Sem vínculo ativo. Histórico somente para leitura.</Text>}
+      {data.active
+        ? <MoodPicker value={picked ?? data.todayMood} disabled={picked !== null} onChange={(mood) => void markMood(mood)} />
+        : <Text color="textSecondary">Sem vínculo ativo. Histórico somente para leitura.</Text>}
       {actionError ? <Text accessibilityRole="alert" color="error">{actionError}</Text> : null}
       <MonthCalendar tone="patient" month={month} onMonthChange={changeMonth} selected={selected} onSelect={setSelected} marks={marks} />
+      {data.active ? <Button tone="patient" icon="pencil" label="Novo relato" onPress={() => router.push('/new-report')} /> : null}
       {removing ? <Confirmation message={unpublishWarning(removing.used_in_analysis)} busy={busy} kind="destructive"
         confirm={() => void unpublish()} cancel={() => setRemoving(null)} /> : null}
       {!current ? <Skeleton /> : <>
         <Text variant="h5" accessibilityRole="header">{selected ? capitalizeFirst(formatDayKey(selected)) : `Relatos de ${monthKey}`}</Text>
         {selected ? <Button tone="patient" variant="secondary" icon="calendar" label="Ver o mês todo" onPress={() => setSelected(null)} /> : null}
         {visible.length ? <ReportFeed key={`${monthKey}-${selected}`} tone="patient" reports={visible} moods={moods}
-          renderTag={(report) => <StatusTag kind={statusTagKind(reportStatus(report))} label={reportLabel[reportStatus(report)]} />}
+          renderTag={(report) => <StatusTag kind={statusTagKind(reportStatus(report))} label={reportLabel[reportStatus(report)]} icon={reportIcon[reportStatus(report)]} />}
           renderActions={(report) => data.active && report.visibility === 'shared' && !report.unpublished_at
-            ? <Button tone="patient" variant="destructive" icon="link-break" label="Parar de compartilhar" disabled={busy} onPress={() => setRemoving(report)} /> : null} />
+            ? <Button tone="patient" variant="destructive" icon="eye" label="Parar de compartilhar" disabled={busy} onPress={() => setRemoving(report)} /> : null} />
           : data.total === 0 ? <EmptyState illustration="relatos" title="Você ainda não escreveu relatos" />
             : <Text color="textSecondary">{selected ? 'Nenhum relato neste dia.' : 'Nenhum relato neste mês.'}</Text>}
       </>}

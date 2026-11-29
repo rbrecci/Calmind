@@ -1,4 +1,5 @@
 import type { Notification, PsychologistApi } from '../api/psychologist/types.ts';
+import { loadFirstItems } from '../patient/load-pages.ts';
 import { collectPages } from './resource.ts';
 
 export type NotificationTarget = { kind: 'chat'; patientId: number } | { kind: 'requests' } | null;
@@ -28,8 +29,8 @@ export async function notificationTarget(
   return null;
 }
 
-export function loadUnreadNotifications(api: Pick<PsychologistApi, 'notifications'>) {
-  return collectPages((page) => api.notifications({ unread: 1, page, per_page: 50 }));
+export function loadUnreadNotifications(api: Pick<PsychologistApi, 'notifications'>, limit: number) {
+  return loadFirstItems((query) => api.notifications({ unread: 1, ...query }), limit);
 }
 
 // Marca como lida antes de procurar o destino: se a busca falhar, ela não volta para a lista.

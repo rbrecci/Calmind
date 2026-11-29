@@ -55,13 +55,15 @@ export function useResource<T>(loader: () => Promise<T>, resourceKey?: string | 
   const resourceRef = useRef<ReturnType<typeof createResource<T>> | null>(null);
   const [state, setState] = useState<ResourceState<T>>({ data: null, error: null, loading: true });
   const reload = useCallback(() => resourceRef.current?.load(() => loaderRef.current()), []);
+  // O que o foco da tela chama: não dobra a carga da montagem (e a auditoria do prontuário).
+  const revalidate = useCallback(() => resourceRef.current?.revalidate(() => loaderRef.current()), []);
   useEffect(() => {
     const resource = createResource<T>(setState);
     resourceRef.current = resource;
     void resource.load(() => loaderRef.current());
     return () => { resource.dispose(); resourceRef.current = null; };
   }, [resourceKey]);
-  return { ...state, reload };
+  return { ...state, reload, revalidate };
 }
 
 export function useConfirmation() {

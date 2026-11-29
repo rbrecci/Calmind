@@ -73,6 +73,13 @@ export function splitAppointments(appointments: Appointment[], now = Date.now())
   };
 }
 
+// No prontuário a lista é paginada: o que está por vir primeiro, depois o passado do mais recente ao
+// mais antigo. Em ordem de data, as 20 primeiras seriam as mais velhas.
+export function recordAppointments(appointments: Appointment[], now = Date.now()): Appointment[] {
+  const { upcoming, previous } = splitAppointments(appointments, now);
+  return [...upcoming, ...previous];
+}
+
 // O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
 export function lastOwnMessageId(messages: Message[]): number | null {
   return [...messages].reverse().find((message) => message.mine)?.id ?? null;

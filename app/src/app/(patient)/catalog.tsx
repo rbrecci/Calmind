@@ -7,8 +7,8 @@ import { patientApi } from '@/api/patient';
 import type { CatalogFilters, CatalogQuery } from '@/api/patient/types';
 import { catalogQuery, countCatalogFilters, hasCatalogFilters } from '@/catalog/catalog-filters';
 import { modalityLabel } from '@/catalog/load-catalog';
-import { Button, Chip, EmptyState, PersonCard, Spacing, Text, TextField } from '@/design-system';
-import { loadPatientPages } from '@/patient/load-pages';
+import { Button, Chip, EmptyState, PAGE_SIZE, PersonCard, ShowMore, Spacing, Text, TextField } from '@/design-system';
+import { loadFirstItems } from '@/patient/load-pages';
 import { Card, Feedback, PatientPage } from '@/patient/ui';
 import { usePatientData } from '@/patient/use-patient-data';
 
@@ -26,12 +26,14 @@ export default function PatientCatalog() {
   const [showFilters, setShowFilters] = useState(false);
   // A abordagem e a modalidade já aparecem na tela; o contador do chip é só do que está escondido.
   const hiddenFilters = countCatalogFilters({ specialty: applied.specialty, region: applied.region });
-  const loadCatalog = useMemo(() => () => loadPatientPages((page) => {
+  // Quantos a tela mostra; o servidor só manda esses.
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const loadCatalog = useMemo(() => () => loadFirstItems((page) => {
     const query: CatalogQuery = { ...page, ...applied };
     return patientApi.catalogPsychologists(query);
-  }), [applied]);
+  }, limit), [applied, limit]);
   const { data, loading, error, reload } = usePatientData(loadCatalog);
-  const apply = (filters: CatalogFilters) => { setForm(filters); setApplied(catalogQuery(filters)); };
+  const apply = (filters: CatalogFilters) => { setForm(filters); setApplied(catalogQuery(filters)); setLimit(PAGE_SIZE); };
   const headers = imageHeaders();
   return <PatientPage>
     {!error ? <>
@@ -57,14 +59,15 @@ export default function PatientCatalog() {
         onPress={() => apply(EMPTY_FILTERS)} /> : null}
     </Card> : null}
     <Feedback loading={loading && data === null} error={error} retry={() => void reload()} initial />
-    {data?.length === 0 && !loading && !error ? <EmptyState illustration="pacientes"
+    {data?.items.length === 0 && !loading && !error ? <EmptyState illustration="pacientes"
       title={hasCatalogFilters(applied) ? 'Nenhum profissional encontrado' : 'Nenhum profissional disponível'}
       description={hasCatalogFilters(applied) ? 'Ajuste os filtros e busque de novo.' : undefined} /> : null}
-    {!error ? data?.map((p) => <PersonCard key={p.id} tone="patient" name={p.name} avatarUri={p.avatar_url} headers={headers}
+    {!error ? data?.items.map((p) => <PersonCard key={p.id} tone="patient" name={p.name} avatarUri={p.avatar_url} headers={headers}
       tag={{ kind: 'neutral', label: `CRP ${p.crp}` }}
       description={[p.approach, modalityLabel(p.modality)].filter(Boolean).join(' · ') || undefined}
       onPress={() => router.push({ pathname: '/(patient)/psychologist/[id]', params: { id: String(p.id) } })} />) : null}
-    {data && data.length > 0 && !error ? <Text variant="small" color="textSecondary">
+    {data && !error ? <ShowMore tone="patient" hidden={data.total - data.items.length} disabled={loading} onPress={() => setLimit(limit + PAGE_SIZE)} /> : null}
+    {data && data.items.length > 0 && !error ? <Text variant="small" color="textSecondary">
       Sem preço, nota ou ordenação por reputação, conforme o art. 20 do Código de Ética.
     </Text> : null}
   </PatientPage>;

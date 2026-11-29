@@ -47,3 +47,19 @@ test('listas percorrem as páginas sem perder itens', async () => {
   assert.deepEqual(items, ['a', 'b', 'c']);
   assert.deepEqual(pages, [1, 2]);
 });
+
+test('foco durante a primeira carga não repete o pedido; depois dela, recarrega', async () => {
+  const resource = createResource<number>(() => {});
+  let calls = 0;
+  let finish!: (value: number) => void;
+  const loader = () => { calls++; return new Promise<number>((resolve) => { finish = resolve; }); };
+  const opening = resource.load(loader);
+  await resource.revalidate(loader);
+  assert.equal(calls, 1);
+  finish(1);
+  await opening;
+  const focus = resource.revalidate(loader);
+  assert.equal(calls, 2);
+  finish(2);
+  await focus;
+});

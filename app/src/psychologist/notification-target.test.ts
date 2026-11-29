@@ -103,16 +103,17 @@ describe('notificationTarget', () => {
 });
 
 describe('lista e abertura de notificações', () => {
-  test('a lista pede só as não lidas, em todas as páginas', async () => {
+  test('a lista pede só as não lidas, o bastante para o que está na tela', async () => {
     const queries: unknown[] = [];
     const result = await loadUnreadNotifications({
       notifications: async (params) => {
         queries.push(params);
-        return page([{ ...notification, id: params!.page! }], 2, params!.page, 1);
+        return page([{ ...notification, id: params!.page! }], 60, params!.page, 20);
       },
-    });
-    assert.deepEqual(result.map((item) => item.id), [1, 2]);
-    assert.deepEqual(queries, [{ unread: 1, page: 1, per_page: 50 }, { unread: 1, page: 2, per_page: 50 }]);
+    }, 1);
+    assert.deepEqual(result.items.map((item) => item.id), [1]);
+    assert.equal(result.total, 60);
+    assert.deepEqual(queries, [{ unread: 1, page: 1, per_page: 1 }]);
   });
 
   test('marca como lida mesmo quando o destino falha', async () => {

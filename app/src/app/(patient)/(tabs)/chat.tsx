@@ -5,9 +5,9 @@ import { View } from 'react-native';
 
 import { patientApi } from '@/api/patient';
 import type { Message } from '@/api/patient/types';
-import { Button, EmptyState, formatDate, formatDateTime, formatTime, formatUnread, groupMessagesByDay, ListItem, MessageBubble, MessageComposer, MessageDay, SkipInitialAppear, Spacing, Text } from '@/design-system';
+import { Button, EmptyState, formatDate, formatDateTime, formatTime, formatUnread, groupMessagesByDay, ListItem, MessageBubble, MessageComposer, MessageDay, OlderMessages, SkipInitialAppear, Spacing, Text, useOlderMessages } from '@/design-system';
 import { bondsWithConversation, selectBond } from '@/patient/bonds';
-import { deliverMessage, lastOwnMessageId, mergeMessages, watchConversation } from '@/patient/conversation';
+import { deliverMessage, historyFor, lastOwnMessageId, watchConversation, type ConversationHistory } from '@/patient/conversation';
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
 import { Card, Feedback, PatientPage } from '@/patient/ui';
@@ -24,8 +24,8 @@ export default function Chat() {
   // R1: um título só, no cabeçalho. O nome da profissional entra no lugar de "Conversa" quando há
   // vínculo; a aba continua "Conversa" pelo `tabBarLabel` do layout.
   const headerOptions = useMemo(() => ({ title: name ?? 'Conversa' }), [name]);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [loading, setLoading] = useState(true);
+  // A lista da tela leva o vínculo a que pertence: nunca aparece sob outra conversa.
+  const [view, setView] = useState<{ bondId: number; messages: Message[]; hasOlder: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [failed, setFailed] = useState<string | null>(null);
@@ -33,6 +33,7 @@ export default function Chat() {
   const [sending, setSending] = useState(false);
   const lifecycle = useRef({ active: false, generation: 0, bondId: 0 });
   const watcher = useRef<ReturnType<typeof watchConversation> | null>(null);
+  const history = useRef<ConversationHistory | null>(null);
   useFocusEffect(useCallback(() => {
     if (!id) return;
     const scope = lifecycle.current;
@@ -40,10 +41,16 @@ export default function Chat() {
     scope.generation++;
     scope.active = true;
     setSending(false);
-    setMessages([]); setLoading(true); setError(null);
-    const conversation = watchConversation(patientApi, id, (incoming) => {
-      setMessages((current) => mergeMessages(current, incoming)); setLoading(false); setError(null);
-    }, (message) => { setError(message); setLoading(false); });
+    setError(null);
+    // Voltar ao foco não apaga a conversa nem baixa o histórico de novo.
+    const known = historyFor(history.current, id);
+    history.current = known;
+    const conversation = watchConversation(patientApi, id, (messages) => {
+      const hasOlder = known.firstPage > 1;
+      setView((current) => current?.bondId === id && current.messages === messages && current.hasOlder === hasOlder
+        ? current : { bondId: id, messages, hasOlder });
+      setError(null);
+    }, setError, known);
     watcher.current = conversation;
     return () => { scope.active = false; conversation.stop(); watcher.current = null; };
   }, [id]));
@@ -56,9 +63,13 @@ export default function Chat() {
     setSending(false);
     if (!lifecycle.current.active) return;
     if (result.status === 'sent') {
-      setMessages((current) => mergeMessages(current, [result.message])); setDraft(''); setFailed(null);
+      watcher.current?.add(result.message); setDraft(''); setFailed(null);
     } else { setFailed(result.body); setSendError(result.error); }
   }
+  const shown = view && view.bondId === id ? view : null;
+  const messages = shown?.messages ?? [];
+  const loading = !shown && !error;
+  const older = useOlderMessages(() => watcher.current?.older(), String(messages.at(-1)?.id ?? 0));
   const conversations = bondsWithConversation(bonds.data ?? []);
   const statusId = lastOwnMessageId(messages);
   const composer = bond?.status === 'active' ? failed !== null ? <Card>
@@ -70,7 +81,7 @@ export default function Chat() {
     onSend={() => void send(draft)} /> : undefined;
   // Pedido que nunca virou vínculo não tem conversa: para a tela, é o mesmo que não ter vínculo.
   const noBond = bonds.data !== null && !bonds.error && (!bond || (!bondId && !conversations.length));
-  return <PatientPage footer={composer} stickToEnd={!noBond}>
+  return <PatientPage footer={composer} stickToEnd={!noBond && older.follows}>
     <Tabs.Screen options={headerOptions} />
     <Feedback loading={bonds.loading && bonds.data === null} error={bonds.error} retry={() => void bonds.reload()} initial skeleton="chat" />
     {noBond ? <NoBond illustration="conversa" title="Nenhuma conversa ainda" description="A conversa abre quando um psicólogo aceitar o vínculo." /> : null}
@@ -84,8 +95,9 @@ export default function Chat() {
     }) : null}
     {bond && !noBond ? <>
       {bond.status !== 'active' ? <Text>Este vínculo não está ativo. Conversa somente para leitura.</Text> : null}
-      <Feedback loading={loading && !messages.length} error={error} retry={() => void watcher.current?.refresh()} initial skeleton="chat" />
+      <Feedback loading={loading} error={error} retry={() => void watcher.current?.refresh()} initial skeleton="chat" />
       {!loading && !messages.length && !error ? <EmptyState illustration="conversa" title="Nenhuma mensagem ainda" /> : null}
+      {shown?.hasOlder ? <OlderMessages tone="patient" busy={older.busy} failed={older.failed} onPress={older.press} /> : null}
       {/* O histórico monta junto com a primeira leva: o que já estava na conversa aparece parado,
           e só a mensagem que chega ou é enviada depois entra animada. */}
       {!loading || messages.length ? <SkipInitialAppear><View accessibilityLiveRegion="polite" style={{ gap: Spacing.three }}>

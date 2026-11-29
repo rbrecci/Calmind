@@ -43,17 +43,18 @@ test('notificação sem mensagem acessível mostra erro, sem abrir outra convers
   }, { id: 5, type: 'message.received', resource_id: 40, created_at: '', read_at: null }), (e: unknown) => e instanceof ApiError && e.status === 404);
 });
 
-test('a lista pede só as não lidas, em todas as páginas', async () => {
+test('a lista pede só as não lidas, o bastante para o que está na tela', async () => {
   const queries: unknown[] = [];
   const result = await loadUnreadNotifications({
     notifications: async (query) => {
       queries.push(query);
       const id = query!.page!;
-      return { data: [{ id, type: 'task.assigned', resource_id: 1, created_at: '', read_at: null }], meta: { total: 2, page: id, per_page: 1 } };
+      return { data: [{ id, type: 'task.assigned', resource_id: 1, created_at: '', read_at: null }], meta: { total: 60, page: id, per_page: 20 } };
     },
-  });
-  assert.deepEqual(result.map((n) => n.id), [1, 2]);
-  assert.deepEqual(queries, [{ page: 1, per_page: 50, unread: true }, { page: 2, per_page: 50, unread: true }]);
+  }, 1);
+  assert.deepEqual(result.items.map((n) => n.id), [1]);
+  assert.equal(result.total, 60);
+  assert.deepEqual(queries, [{ page: 1, per_page: 1, unread: true }]);
 });
 
 test('notificação é marcada como lida mesmo quando o destino falha', async () => {

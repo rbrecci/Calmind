@@ -50,3 +50,8 @@ export function nextAppointment(appointments: Appointment[], now = new Date()): 
     .filter((a) => (a.status === 'scheduled' || a.status === 'rescheduled') && Date.parse(a.scheduled_at) >= now.getTime())
     .reduce<Appointment | null>((next, a) => !next || Date.parse(a.scheduled_at) < Date.parse(next.scheduled_at) ? a : next, null);
 }
+
+// Lista paginável da agenda: o dia vai junto só da primeira consulta dele.
+export function agendaRows(days: DayGroup[]) {
+  return days.flatMap(({ day, appointments }) => appointments.map((appointment, index) => ({ appointment, header: index === 0 ? day : null })));
+}

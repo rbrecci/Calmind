@@ -1,7 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useScreenContentOpacity } from './motion';
+import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { HeaderShownContext } from 'expo-router/react-navigation';
 // O expo-router não reexporta este contexto num caminho público; é o mesmo módulo que a barra de abas usa.
@@ -50,7 +49,6 @@ export function Screen({
   scrollExtraSpace = 0,
 }: ScreenProps) {
   const { height } = useWindowDimensions();
-  const contentOpacity = useScreenContentOpacity();
   const contextTone = useContext(ScreenToneContext);
   const gradient = ScreenGradients[tone ?? contextTone];
   // O cabeçalho já desconta a barra de status e a barra de abas já desconta a borda de baixo.
@@ -100,7 +98,7 @@ export function Screen({
   return (
     <SafeAreaView style={styles.root} edges={edges}>
       <LinearGradient colors={gradient.colors} locations={gradient.locations} style={StyleSheet.absoluteFill} />
-      <Animated.View style={[styles.fill, { opacity: contentOpacity }]}>{footer ? (
+      <View style={styles.fill}>{footer ? (
         // O KeyboardAvoidingView compara a própria posição, relativa ao pai, com o topo do teclado,
         // que vem em coordenada da janela. Sem somar onde a tela começa, numa tela empilhada o
         // teclado cobre do rodapé a altura do cabeçalho. Numa aba a tela já termina acima da barra.
@@ -113,7 +111,7 @@ export function Screen({
             </View>
           </KeyboardAvoidingView>
         </View>
-      ) : body}</Animated.View>
+      ) : body}</View>
     </SafeAreaView>
   );
 }

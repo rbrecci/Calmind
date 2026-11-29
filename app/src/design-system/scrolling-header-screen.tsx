@@ -1,12 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { BottomTabBarHeightContext } from 'expo-router/build/react-navigation/bottom-tabs';
 import Reanimated, { useReducedMotion } from 'react-native-reanimated';
 
 import { nextHeaderState, shouldCompleteHeaderScroll } from './header-transition';
 import { Colors, MaxContentWidth, Radius, ScreenGradients, Spacing } from './tokens';
-import { EaseOut, useScreenContentOpacity } from './motion';
+import { EaseOut } from './motion';
 
 type Props = {
   expandedHeader: ReactNode;
@@ -32,7 +32,6 @@ export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children,
   const scrollingDown = useRef(false);
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const reduced = useReducedMotion();
-  const contentOpacity = useScreenContentOpacity();
 
   useEffect(() => () => {
     if (settleTimer.current) clearTimeout(settleTimer.current);
@@ -55,7 +54,7 @@ export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children,
 
   return <View style={styles.root} onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
     <LinearGradient colors={ScreenGradients[tone].colors} locations={ScreenGradients[tone].locations} style={StyleSheet.absoluteFill} />
-    <Animated.View style={[styles.scroll, { opacity: contentOpacity }]}><ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+    <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       onScrollBeginDrag={() => {
@@ -82,7 +81,7 @@ export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children,
           <View style={[styles.body, compact && { paddingTop: Spacing.page + headerHeight + Radius.lg }]}>{children}</View>
         </View>
       </View>
-    </ScrollView></Animated.View>
+    </ScrollView>
     {/* A barra fica sempre montada e medida, só deslocada para fora da tela, e desce por
         translação. Animar a altura a partir de zero não funcionava na build de release. Vem depois
         da rolagem para desenhar por cima dela. */}

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ApiError } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
 import type { Task } from '@/api/psychologist/types';
-import { formatTaskDate, Icon, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
+import { formatTaskDate, Icon, PagedList, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
 import { formatDueDate } from '@/psychologist/domain';
 import { Action, Card, ErrorNotice, Field, useConfirmation } from '@/psychologist/ui';
 
@@ -72,7 +72,7 @@ export function TaskForm({ bondId, readonly, tasks, onChanged }: TaskFormProps) 
 
   return <View style={{ gap: Spacing.three }}>
     {tasks.length === 0 ? <Text>Nenhuma tarefa neste vínculo.</Text> : null}
-    {tasks.map((task) => <Card key={task.id}>
+    <PagedList tone="psychologist" items={tasks} renderItem={(task) => <Card key={task.id}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
         <Icon name={task.status === 'completed' ? 'check-circle' : 'list-checks'} size={22} />
         <Text variant="h5" style={{ flex: 1 }}>{task.title}</Text>
@@ -92,7 +92,7 @@ export function TaskForm({ bondId, readonly, tasks, onChanged }: TaskFormProps) 
           ask('Arquivar tarefa?', `A tarefa "${task.title}" sairá da lista.`, () => archive(task), 'destructive');
         }} />
       </View> : null}
-    </Card>)}
+    </Card>} />
     <ErrorNotice error={error} />
     {!readonly ? <Card>
       <Text variant="h5">{editing === null ? 'Nova tarefa' : 'Editar tarefa'}</Text>

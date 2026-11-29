@@ -6,9 +6,9 @@ import { psychologistApi } from '@/api/psychologist';
 import type { Appointment, PatientDetail, SharedReport, Task } from '@/api/psychologist/types';
 import {
   ChoiceGroup, capitalizeFirst, dayKey, EmptyState, formatDateTime, formatDayKey, formatMonth, formatShortDate, Icon, ListItem, MonthCalendar, monthRange,
-  ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
+  PagedList, ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
 } from '@/design-system';
-import { composeRecord } from '@/psychologist/domain';
+import { composeRecord, recordAppointments } from '@/psychologist/domain';
 import { GuardianConsentSection } from '@/psychologist/guardian-consent';
 import { collectPages } from '@/psychologist/resource';
 import { TaskForm } from '@/psychologist/task-form';
@@ -99,7 +99,7 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
     {section === 'appointments' ? <>
       {!record.readOnly ? <ListItem tone="psychologist" icon="calendar-plus" title="Agendar consulta" onPress={() => router.dismissTo({ pathname: '/(psychologist)/(tabs)/agenda', params: { bond_id: patient.bond_id } })} /> : null}
       {record.appointments.length === 0 ? <Text color="textSecondary">Nenhuma consulta.</Text> : null}
-      {record.appointments.map((appointment) => <Card key={appointment.id}>
+      <PagedList tone="psychologist" items={recordAppointments(record.appointments)} renderItem={(appointment) => <Card key={appointment.id}>
         <View style={row}>
           <Icon name="calendar" size={20} />
           <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'presencial' ? 'Presencial' : appointment.modality === 'online' ? 'Online' : null].filter(Boolean).join(' · ')}</Text>
@@ -107,7 +107,7 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
             label={({ scheduled: 'Agendada', rescheduled: 'Reagendada', cancelled: 'Cancelada', done: 'Realizada' })[appointment.status]} />
         </View>
         {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
-      </Card>)}
+      </Card>} />
     </> : null}
     {patient.is_minor && !record.readOnly ? <GuardianConsentSection patientId={patient.patient.id} guardianName={patient.guardian?.name ?? ''} /> : null}
   </>;
@@ -145,8 +145,9 @@ export default function PatientRecord() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const { ask, confirmation } = useConfirmation();
-  const reload = record.reload;
-  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
+  const { reload, revalidate } = record;
+  // Cada leitura do prontuário vira registro de auditoria: na abertura, uma só.
+  useFocusEffect(useCallback(() => { void revalidate(); }, [revalidate]));
   const refresh = () => { void reload(); setAttempt((value) => value + 1); };
   async function endBond() {
     if (!record.data) return;

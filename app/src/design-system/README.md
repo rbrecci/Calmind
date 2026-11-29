@@ -30,6 +30,8 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `calendar.ts`, `month-calendar.tsx` | Contas de dia e mês e o calendário de um mês (`MonthCalendar`), com o fundo pelo humor e o ponto de relato |
 | `mood.tsx` | Os três humores e a escolha do dia (`MoodPicker`) |
 | `report-feed.tsx` | Relatos agrupados por dia em cartões compactos (`ReportFeed`), com "Ler mais" e "Mostrar mais" |
+| `show-more.tsx`, `pagination.ts` | Lista longa de 20 em 20 (`PagedList`), o botão "Mostrar mais" (`ShowMore`) e as contas das duas coisas |
+| `older-messages.tsx` | "Carregar mensagens anteriores" das conversas (`OlderMessages`, `useOlderMessages`) |
 | `skeleton.tsx` | Esqueleto de carregamento (`Skeleton`), um desenho por tipo de tela |
 | `action-sheet.tsx` | Folha que sobe do rodapé (`ActionSheet`), como o editar do perfil |
 | `section.tsx` | Grupo com título (`Section`), como na tela de conta |
@@ -116,7 +118,7 @@ As outras props valem com `scroll`:
 |------|-----------|----------|
 | `refreshing`, `onRefresh` | Arrastar para baixo recarrega a tela (`RefreshControl`). Substitui botão de "Atualizar"; o "Tentar de novo" do erro continua na tela | Início, tarefas e agenda do paciente |
 | `footer` | Fica fixo embaixo, fora da rolagem e acima do teclado (`KeyboardAvoidingView`), sem faixa nem borda, sobre o fundo da tela. Numa aba ele para acima da barra de abas | Campo de mensagem das duas conversas; botão principal dos formulários (cadastro, CRP, consentimento, novo relato) |
-| `stickToEnd` | Rolagem abre no fim e volta para ele quando o conteúdo cresce ou o teclado abre | As duas conversas |
+| `stickToEnd` | Rolagem abre no fim e volta para ele quando o conteúdo cresce ou o teclado abre; as conversas desligam enquanto entram mensagens anteriores | As duas conversas |
 
 ```tsx
 <Screen scroll stickToEnd footer={<MessageComposer tone="patient" value={draft} onChangeText={setDraft} onSend={send} />}>{mensagens}</Screen>
@@ -164,10 +166,10 @@ Duas props opcionais cobrem o item que resume algo:
 |-----------|--------|----------------|----------|
 | `chips` (padrão) | Chips soltos com contorno Dark +1 | `radiogroup` e `radio` com `checked` | Modalidade da agenda |
 | `segmented` | Opções coladas num trilho cinza; a solta sem borda, texto de apoio | `radiogroup` e `radio` com `checked` | "Compartilhado \| Só para mim" do novo relato |
-| `tabs` | Chips em pílula, sem rótulo visível: o `label` vira o nome do grupo | `tablist` e `tab` com `selected` | Relatos, Tarefas e Consultas no prontuário |
+| `tabs` | Chips em pílula, sem rótulo visível: o `label` vira o nome do grupo | `tablist` e `tab` com `selected` | Seções do prontuário, tarefas do paciente, as duas agendas e os vínculos do psicólogo |
 
-`tabs` troca o conteúdo na mesma tela, sem navegar: as três listas do prontuário carregam juntas,
-e a aba só escolhe qual aparece.
+`tabs` troca o conteúdo na mesma tela, sem navegar: as listas carregam juntas, e a aba só escolhe
+qual aparece.
 
 ## Campo de texto
 
@@ -193,7 +195,7 @@ servidor) vai em `ErrorBanner`, no topo do formulário: fundo no tom claro do Da
 
 ## Tarefas do paciente
 
-Seções "Pendentes" e "Concluídas", sem contador no título (R2). Cada tarefa é um `ExpandableCard`:
+Abas "Pendentes" e "Concluídas", sem contador no rótulo (R2). Cada tarefa é um `ExpandableCard`:
 fechado, o título e a etiqueta de prazo; aberto, a descrição e "Marcar como concluída". A primeira
 pendente começa aberta, tocar em outra abre aquela e tocar na aberta fecha. A concluída tem o título
 em cinza, e não transparência, que derrubaria o contraste.
@@ -228,7 +230,7 @@ comemorativo**: sem confete, quique, overshoot, pulo, brilho ou chacoalhar.
 |-----------------|---------|
 | Troca de aba | Acontece dezenas de vezes por dia e precisa ser imediata |
 | Tela inteira, entrada e saída de tela | Mesma razão; a navegação já tem a transição do sistema |
-| Cartão que muda de seção (tarefa concluída) | As seções são listas separadas, então o cartão remonta e já esmaece no lugar novo. Transição de layout faria todos os cartões deslizarem a cada "Carregando..." do topo |
+| Cartão que muda de aba (tarefa concluída) | As abas são listas separadas, então o cartão remonta e já esmaece no lugar novo. Transição de layout faria todos os cartões deslizarem a cada "Carregando..." do topo |
 
 **Reduzir movimento.** Com o ajuste ligado no aparelho, fica só o esmaecimento (opacity). Saem o
 deslocamento, a escala e o loop: o botão não encolhe, a ilustração só esmaece e não respira, o

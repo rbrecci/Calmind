@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { psychologistApi } from '@/api/psychologist';
-import { Colors, EmptyState, formatDateTime, formatTime, groupMessagesByDay, MessageBubble, MessageComposer, MessageDay, Radius, RoleColors, Skeleton, SkipInitialAppear, Spacing, Text } from '@/design-system';
+import { Colors, EmptyState, formatDateTime, formatTime, groupMessagesByDay, MessageBubble, MessageComposer, MessageDay, OlderMessages, Radius, RoleColors, Skeleton, SkipInitialAppear, Spacing, Text, useOlderMessages } from '@/design-system';
 import { createChatController, type ChatState } from '@/psychologist/chat-state';
 import { lastOwnMessageId } from '@/psychologist/domain';
 import { Action, ErrorNotice, Page, useResource } from '@/psychologist/ui';
@@ -13,7 +13,7 @@ export default function PatientChat() {
   const patientId = Number(id);
   const patient = useResource(useCallback(() => psychologistApi.patient(patientId), [patientId]), patientId);
   const [body, setBody] = useState('');
-  const [state, setState] = useState<ChatState>({ messages: [], outbox: [], loading: true, error: null });
+  const [state, setState] = useState<ChatState>({ messages: [], outbox: [], loading: true, error: null, hasOlder: false });
   const bondId = patient.data?.bond_id;
   const controller = useMemo(() => bondId === undefined ? null : createChatController(psychologistApi, bondId, setState), [bondId]);
 
@@ -22,6 +22,9 @@ export default function PatientChat() {
     controller.start();
     return () => controller.stop();
   }, [controller]));
+
+  // O rascunho na fila também muda o fim da conversa.
+  const older = useOlderMessages(() => controller?.older(), `${state.messages.at(-1)?.id ?? 0}:${state.outbox.length}`);
 
   const readOnly = patient.data?.bond_status !== 'active';
   const statusId = lastOwnMessageId(state.messages);
@@ -36,7 +39,7 @@ export default function PatientChat() {
   const headerOptions = useMemo(() => ({ title: name }), [name]);
   // O nome do paciente vai no cabeçalho, que diz "Chat" enquanto carrega; repetir na página
   // quebrava o título em duas linhas.
-  return <Page footer={composer} stickToEnd>
+  return <Page footer={composer} stickToEnd={older.follows}>
     {name ? <Stack.Screen options={headerOptions} /> : null}
     {patient.loading && !patient.data ? <Skeleton variant="chat" /> : null}
     <ErrorNotice error={patient.error} retry={patient.reload} />
@@ -45,6 +48,7 @@ export default function PatientChat() {
       {state.loading && !state.messages.length ? <Skeleton variant="chat" /> : null}
       <ErrorNotice error={state.error} retry={() => { void controller?.reload(); }} />
       {!state.loading && !state.error && state.messages.length === 0 ? <EmptyState illustration="conversa" title="Nenhuma mensagem ainda" /> : null}
+      {state.hasOlder ? <OlderMessages tone="psychologist" busy={older.busy} failed={older.failed} onPress={older.press} /> : null}
       {/* O histórico monta junto com a primeira leva: o que já estava na conversa aparece parado,
           e só a mensagem que chega ou é enviada depois entra animada. */}
       {!state.loading || state.messages.length ? <SkipInitialAppear><View style={styles.history}>

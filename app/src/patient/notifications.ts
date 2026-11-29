@@ -1,6 +1,6 @@
 import { ApiError } from '../api/types.ts';
 import type { PatientApi, PatientNotification } from '../api/patient/types.ts';
-import { loadPatientPages } from './load-pages.ts';
+import { loadFirstItems, loadPatientPages } from './load-pages.ts';
 
 const NOTIFICATIONS = {
   'message.received': { text: 'Você recebeu uma mensagem', destination: '/chat' },
@@ -27,8 +27,8 @@ export function notificationDestination(type: string) {
   return known(type)?.destination ?? '/notifications';
 }
 
-export function loadUnreadNotifications(api: Pick<PatientApi, 'notifications'>) {
-  return loadPatientPages((query) => api.notifications({ ...query, unread: true }));
+export function loadUnreadNotifications(api: Pick<PatientApi, 'notifications'>, limit: number) {
+  return loadFirstItems((query) => api.notifications({ ...query, unread: true }), limit);
 }
 
 // Marca como lida antes de procurar o destino: se a busca falhar, ela não volta para a lista.

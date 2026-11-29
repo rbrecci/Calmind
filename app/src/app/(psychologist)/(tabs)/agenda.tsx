@@ -1,11 +1,11 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { ApiError } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
 import type { Appointment, AppointmentInput } from '@/api/psychologist/types';
-import { ChoiceGroup, Colors, EmptyState, formatDateTime, Icon, Radius, RoleColors, Skeleton, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
+import { ChoiceGroup, Colors, EmptyState, formatDateTime, Icon, PagedList, Radius, RoleColors, Skeleton, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
 import { calendarDays } from '@/patient/agenda';
 import { isAppointmentConflict, localAppointmentIso, splitAppointments } from '@/psychologist/domain';
 import { collectPages } from '@/psychologist/resource';
@@ -15,8 +15,14 @@ const statusText: Record<Appointment['status'], string> = {
   scheduled: 'Agendada', rescheduled: 'Reagendada', cancelled: 'Cancelada', done: 'Realizada',
 };
 
+const TABS = [
+  { value: 'upcoming', label: 'Próximas' },
+  { value: 'previous', label: 'Anteriores' },
+] as const;
+
 export default function Agenda() {
   const [month, setMonth] = useState(() => new Date());
+  const [tab, setTab] = useState<'upcoming' | 'previous'>('upcoming');
   const params = useLocalSearchParams<{ bond_id?: string }>();
   const [bondId, setBondId] = useState<number | null>(params.bond_id ? Number(params.bond_id) : null);
   // O formulário abre no modal para uma consulta por vez.
@@ -41,8 +47,8 @@ export default function Agenda() {
     return { appointments, patients };
   }, []));
   // A aba fica montada entre uma visita e outra: sem recarregar no foco, a agenda envelhece.
-  const reload = resource.reload;
-  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
+  const revalidate = resource.revalidate;
+  useFocusEffect(useCallback(() => { void revalidate(); }, [revalidate]));
   const patients = resource.data?.patients ?? [];
   const activeBonds = new Set(patients.map((item) => item.bond_id));
   // Com um paciente só não há o que escolher: ele já vem marcado.
@@ -81,6 +87,8 @@ export default function Agenda() {
         notes: input.notes, confirm_conflict: input.confirm_conflict,
       });
       reset();
+      // A consulta salva está no futuro: a aba onde ela aparece é a que fica aberta.
+      setTab('upcoming');
       await resource.reload();
     } catch (failure) {
       setError(failure);
@@ -163,6 +171,29 @@ export default function Agenda() {
     </>;
   }
 
+  function renderAppointment(appointment: Appointment) {
+    return <Card key={appointment.id}>
+      {/* A etiqueta fica ao lado do nome, que é curto: ao lado de "data · Presencial" ela quebrava sozinha para baixo. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
+        <Icon name="calendar" size={20} />
+        <Text variant="h5">{appointment.patient.name}</Text>
+        <StatusTag kind={statusTagKind(appointment.status)} label={statusText[appointment.status]} />
+      </View>
+      <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'online' ? 'Online' : appointment.modality === 'presencial' ? 'Presencial' : null].filter(Boolean).join(' · ')}</Text>
+      {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
+      {activeBonds.has(appointment.bond_id) && (appointment.status === 'scheduled' || appointment.status === 'rescheduled') ? <View style={{ gap: Spacing.two }}>
+          <Action variant="secondary" icon="calendar" label="Reagendar" accessibilityLabel={`Reagendar consulta de ${appointment.patient.name}`}
+            disabled={busy || conflict !== null} onPress={() => edit(appointment)} />
+          <Action variant="destructive" icon="x" label="Cancelar" accessibilityLabel={`Cancelar consulta de ${appointment.patient.name}`}
+            disabled={busy || conflict !== null} onPress={() => {
+              ask('Cancelar consulta?', `Consulta de ${appointment.patient.name}, ${formatDateTime(appointment.scheduled_at)}.`,
+                () => { void cancel(appointment.id); }, 'destructive');
+            }} />
+        </View> : null}
+      {!activeBonds.has(appointment.bond_id) ? <Text>Vínculo encerrado. Somente leitura.</Text> : null}
+    </Card>;
+  }
+
   return <Page>
     {resource.loading && !resource.data ? <Skeleton variant="calendar" /> : null}
     <ErrorNotice error={resource.error} retry={resource.reload} />
@@ -189,29 +220,9 @@ export default function Agenda() {
       </View>
       {patients.length === 0 ? <Text>É preciso ter um vínculo ativo para agendar uma consulta.</Text>
         : <Action icon="calendar-plus" label="Agendar consulta" disabled={busy} onPress={openNew} />}
-      {([['Próximas', appointments.upcoming], ['Anteriores', appointments.previous]] as const).map(([title, items]) => items.length ? <Fragment key={title}>
-        <Text variant="h4" accessibilityRole="header">{title}</Text>
-        {items.map((appointment) => <Card key={appointment.id}>
-          {/* A etiqueta fica ao lado do nome, que é curto: ao lado de "data · Presencial" ela quebrava sozinha para baixo. */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
-            <Icon name="calendar" size={20} />
-            <Text variant="h5">{appointment.patient.name}</Text>
-            <StatusTag kind={statusTagKind(appointment.status)} label={statusText[appointment.status]} />
-          </View>
-          <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'online' ? 'Online' : appointment.modality === 'presencial' ? 'Presencial' : null].filter(Boolean).join(' · ')}</Text>
-          {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
-          {activeBonds.has(appointment.bond_id) && (appointment.status === 'scheduled' || appointment.status === 'rescheduled') ? <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-              <Action variant="secondary" icon="calendar" label="Reagendar" accessibilityLabel={`Reagendar consulta de ${appointment.patient.name}`}
-                disabled={busy || conflict !== null} onPress={() => edit(appointment)} style={{ flex: 1 }} />
-              <Action variant="destructive" icon="x" label="Cancelar" accessibilityLabel={`Cancelar consulta de ${appointment.patient.name}`}
-                disabled={busy || conflict !== null} style={{ flex: 1 }} onPress={() => {
-                  ask('Cancelar consulta?', `Consulta de ${appointment.patient.name}, ${formatDateTime(appointment.scheduled_at)}.`,
-                    () => { void cancel(appointment.id); }, 'destructive');
-                }} />
-            </View> : null}
-          {!activeBonds.has(appointment.bond_id) ? <Text>Vínculo encerrado. Somente leitura.</Text> : null}
-        </Card>)}
-      </Fragment> : null)}
+      <ChoiceGroup variant="tabs" tone="psychologist" label="Consultas" value={tab} onChange={setTab} options={TABS} />
+      {appointments[tab].length ? <PagedList key={tab} tone="psychologist" items={appointments[tab]} renderItem={renderAppointment} />
+        : <Text color="textSecondary">{tab === 'upcoming' ? 'Nenhuma consulta próxima.' : 'Nenhuma consulta anterior.'}</Text>}
     </> : null}
     <Modal visible={form !== null} transparent animationType="fade" onRequestClose={() => { if (!busy) reset(); }}>
       <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

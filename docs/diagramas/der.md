@@ -271,7 +271,10 @@ erDiagram
         INT_UNSIGNED id PK
         INT_UNSIGNED bond_id FK "NOT NULL"
         INT_UNSIGNED sender_user_id FK "NOT NULL"
-        TEXT body "NOT NULL"
+        TEXT body "NULL quando a mensagem é só anexo"
+        VARCHAR_255 attachment_path "NULL, disco privado, arquivo cifrado"
+        VARCHAR_50 attachment_mime "NULL"
+        INT_UNSIGNED attachment_size "NULL, bytes"
         DATETIME sent_at "default CURRENT_TIMESTAMP"
         DATETIME read_at "NULL"
     }

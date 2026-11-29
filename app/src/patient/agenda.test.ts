@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Appointment } from '../api/patient/types.ts';
-import { appointmentStatus, calendarDays, groupAppointments, nextAppointment } from './agenda.ts';
+import { agendaRows, appointmentStatus, calendarDays, groupAppointments, nextAppointment } from './agenda.ts';
 
 process.env.TZ = 'America/Sao_Paulo';
 const appointment: Appointment = { id: 1, bond_id: 8, scheduled_at: '2026-11-03T10:00:00-03:00', status: 'scheduled', modality: 'online', notes: null, created_at: '', psychologist: { id: 1, name: 'Profissional fictício' } };
@@ -49,4 +49,12 @@ test('sem consulta agendada no futuro não há próxima', () => {
   const now = new Date('2026-11-24T12:00:00-03:00');
   assert.equal(nextAppointment([], now), null);
   assert.equal(nextAppointment([{ ...appointment, scheduled_at: '2026-11-24T11:59:00-03:00' }], now), null);
+});
+
+test('a lista paginável leva o dia só na primeira consulta de cada dia', () => {
+  const rows = agendaRows([
+    { day: '2026-11-03', appointments: [appointment, { ...appointment, id: 2 }] },
+    { day: '2026-11-04', appointments: [{ ...appointment, id: 3 }] },
+  ]);
+  assert.deepEqual(rows.map((row) => [row.appointment.id, row.header]), [[1, '2026-11-03'], [2, null], [3, '2026-11-04']]);
 });

@@ -13,6 +13,7 @@ import {
   mergeMessages,
   notificationText,
   patientSummaryView,
+  recordAppointments,
   registrationGate,
   sortAppointments,
   splitAppointments,
@@ -289,5 +290,24 @@ describe('patientSummaryView', () => {
     assert.deepEqual(view.tag, { kind: 'attention', label: '3 não lidas' });
     assert.equal(view.summary, '1 tarefa vencida · consulta qui, 15:00');
     assert.equal(view.accessibilityLabel, 'Luna Lovegood, 3 mensagens não lidas, 1 tarefa vencida, consulta qui, 15:00');
+  });
+});
+
+describe('recordAppointments', () => {
+  test('o que está por vir vem antes, e o passado do mais recente ao mais antigo', () => {
+    const at = (id: number, scheduled_at: string, status: Appointment['status'] = 'scheduled'): Appointment => ({
+      id, bond_id: 8, scheduled_at, status, modality: null, notes: null, created_at: '', patient: { id: 21, name: 'Paciente' },
+    });
+    const list = [at(1, '2026-10-01T10:00:00-03:00', 'done'), at(2, '2026-11-01T10:00:00-03:00', 'done'),
+      at(3, '2026-12-10T10:00:00-03:00'), at(4, '2026-12-01T10:00:00-03:00')];
+    assert.deepEqual(recordAppointments(list, Date.parse('2026-11-28T00:00:00-03:00')).map((item) => item.id), [4, 3, 2, 1]);
+  });
+});
+
+describe('notificationText de medicação', () => {
+  test('diz o que o paciente fez, sem nome de pessoa ou de remédio', () => {
+    assert.equal(notificationText('medication.confirmed'), 'Um paciente confirmou um registro de medicação');
+    assert.equal(notificationText('medication.refused'), 'Um paciente recusou um registro de medicação');
+    assert.equal(notificationText('medication.suspended'), 'Um paciente suspendeu uma medicação em uso');
   });
 });

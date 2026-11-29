@@ -9,6 +9,7 @@ use App\Http\Resources\MessageResource;
 use App\Services\MessageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class MessageController extends Controller
 {
@@ -26,8 +27,19 @@ class MessageController extends Controller
 
     public function store(StoreMessageRequest $request, int $id): JsonResponse
     {
-        return (new MessageResource($this->messages->send($request->user(), $id, $request->validated('body'))))
+        return (new MessageResource($this->messages->send($request->user(), $id, $request->validated('body'), $request->file('attachment'))))
             ->response()->setStatusCode(201);
+    }
+
+    public function attachment(Request $request, int $id, int $messageId): Response
+    {
+        $file = $this->messages->attachment($request->user(), $id, $messageId);
+
+        return response($file['content'], 200, [
+            'Content-Type' => $file['mime'],
+            'Cache-Control' => 'private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function read(Request $request, int $id): JsonResponse

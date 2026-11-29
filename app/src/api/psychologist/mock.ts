@@ -1,7 +1,8 @@
+import { MEDICATION_NOTICE, orderMedications } from '../../medication/medication.ts';
 import { getAuthToken } from '../auth-token.ts';
-import { ApiError, type FieldErrors } from '../types.ts';
+import { ApiError, type FieldErrors, type Medication } from '../types.ts';
 import type {
-  Appointment, AppointmentInput, AppointmentUpdate, Bond, ConsentAcceptance, ConsentTerm,
+  Analysis, Appointment, AppointmentInput, AppointmentUpdate, Bond, ConsentAcceptance, ConsentTerm,
   GuardianConsent, GuardianConsentInput, Invitation, Message, Notification, Page,
   PageParams, PatientDetail, Person, Profile, ProfileInput, PsychologistApi, SharedReport,
   Task, TaskInput, TaskUpdate,
@@ -9,6 +10,8 @@ import type {
 
 const INVITATION_DAYS = 7;
 const CONFLICT_MINUTES = 60;
+const REVIEW_MINUTES = 60;
+const ANALYSIS_LABEL = 'Resumo baseado apenas nos relatos compartilhados pelo paciente. Sugestão gerada por IA: revise antes de confirmar.';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const NOT_FOUND = 'Recurso não encontrado.';
 const FORBIDDEN = 'Você não tem permissão para realizar esta ação.';
@@ -42,7 +45,7 @@ function page<T>(items: T[], params: PageParams = {}, defaultSize = 20, maxSize 
   return copy({ data: items.slice((pageNumber - 1) * perPage, pageNumber * perPage), meta: { total: items.length, page: pageNumber, per_page: perPage } });
 }
 
-type StoredBond = Bond & { patient: Person; is_minor: boolean; guardian: PatientDetail['guardian']; patientConsented: boolean };
+type StoredBond = Bond & { patient: Person; is_minor: boolean; guardian: PatientDetail['guardian']; patientConsented: boolean; aiConsented?: boolean };
 
 export function createPsychologistMock({ scenario = 'com-pacientes', now = () => new Date(), conflictMinutes = CONFLICT_MINUTES }: {
   scenario?: string; now?: () => Date; conflictMinutes?: number;
@@ -70,8 +73,8 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
   if (scenario === 'cadastro-recusado') profile = { ...profile, approval_status: 'rejected', approval_note: 'O documento está ilegível. Envie uma nova cópia.', profile_published_at: null };
 
   const bonds: StoredBond[] = scenario === 'sem-pacientes' ? [] : [
-    { id: 8, status: 'active', patient: { id: 21, name: 'Elizabeth Bennet' }, is_minor: false, guardian: null, patientConsented: true },
-    { id: 9, status: 'active', patient: { id: 22, name: 'Harry Potter' }, is_minor: true, guardian: { name: 'Lílian Potter', phone: '(11) 99999-0000', relationship: 'Mãe' }, patientConsented: true },
+    { id: 8, status: 'active', patient: { id: 21, name: 'Elizabeth Bennet' }, is_minor: false, guardian: null, patientConsented: true, aiConsented: true },
+    { id: 9, status: 'active', patient: { id: 22, name: 'Harry Potter' }, is_minor: true, guardian: { name: 'Lílian Potter', phone: '(11) 99999-0000', relationship: 'Mãe' }, patientConsented: true, aiConsented: true },
     { id: 10, status: 'active', patient: { id: 23, name: 'Jo March' }, is_minor: false, guardian: null, patientConsented: false },
     { id: 11, status: 'ended', patient: { id: 24, name: 'Anne Shirley' }, is_minor: false, guardian: null, patientConsented: true },
     { id: 15, status: 'pending', patient: { id: 25, name: 'Frodo Bolseiro' }, is_minor: false, guardian: null, patientConsented: true },
@@ -104,6 +107,30 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
   const notifications: Notification[] = scenario === 'sem-pacientes' ? [] : [
     { id: 5, type: 'message.received', resource_id: 40, created_at: '2026-10-29T08:15:00-03:00', read_at: null },
     { id: 6, type: 'bond.requested', resource_id: 15, created_at: '2026-10-29T08:00:00-03:00', read_at: null },
+    { id: 7, type: 'medication.refused', resource_id: 4, created_at: '2026-10-28T18:00:00-03:00', read_at: null },
+  ];
+  const registered = '2026-10-21T10:00:00-03:00';
+  const changed = '2026-10-27T09:00:00-03:00';
+  const stored = (fields: Pick<Medication, 'id' | 'name' | 'status'> & Partial<Medication>): Medication => ({
+    bond_id: 8, dosage: '10 mg', prescription_source: 'Dra. Fictícia, psiquiatra', schedules: [{ weekday: 1, time_of_day: '08:00' }, { weekday: 4, time_of_day: '08:00' }],
+    confirmed_at: null, refused_at: null, refusal_reason: null, suspended_at: null, suspended_by: null, created_at: registered, notice: MEDICATION_NOTICE, ...fields,
+  });
+  const medications: Medication[] = scenario === 'sem-pacientes' ? [] : [
+    stored({ id: 1, name: 'Remédio fictício A', status: 'awaiting_confirmation' }),
+    stored({ id: 2, name: 'Remédio fictício B', status: 'active', confirmed_at: changed }),
+    stored({ id: 3, name: 'Remédio fictício C', status: 'suspended', confirmed_at: registered, suspended_at: changed, suspended_by: 'patient' }),
+    stored({ id: 4, name: 'Remédio fictício D', status: 'refused', refused_at: changed, refusal_reason: 'Motivo fictício: o médico trocou o remédio.' }),
+    stored({ id: 5, bond_id: 11, name: 'Remédio fictício E', status: 'active', confirmed_at: registered }),
+  ];
+  const confirmedAnalysis = (id: number, bondId: number, bodies: string[]): Analysis => ({
+    id, bond_id: bondId, period_start: '2026-10-15', period_end: '2026-10-21', status: 'confirmed', origin: 'ai_suggestion', label: ANALYSIS_LABEL,
+    summary: bodies.at(-1)!, requested_at: registered, confirmed_at: registered, confirmed_by_user_id: 2,
+    versions: bodies.map((body, index) => ({ id: id * 10 + index, body, edited_at: index ? changed : registered, edited_by_user_id: 2 })),
+  });
+  // Descartada sai da lista, como no servidor, que apaga o texto.
+  let analyses: Analysis[] = scenario === 'sem-pacientes' ? [] : [
+    confirmedAnalysis(1, 8, ['[SIMULADO, sem IA real] Semana fictícia com mais descanso.', '[SIMULADO, sem IA real] Semana fictícia com mais descanso e uma caminhada.']),
+    confirmedAnalysis(2, 11, ['[SIMULADO, sem IA real] Resumo fictício do acompanhamento anterior.']),
   ];
   const term: ConsentTerm = { id: 1, type: 'general', version: '1.0', body: 'Termo fictício para demonstração. O uso envolve o tratamento de dados pessoais para acompanhamento psicológico. Leia e registre seu aceite para continuar.', effective_from: '2026-09-29T10:00:00-03:00', accepted: false };
   let acceptance: ConsentAcceptance | null = null;
@@ -212,7 +239,96 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
     if (Object.keys(errors).length) invalid(errors);
   }
 
+  // Sugestão parada além do prazo é descartada a cada chamada, sem agendador (CA-42.2).
+  function findAnalysis(id: number, status: Analysis['status']): Analysis {
+    approved();
+    analyses = analyses.filter((item) => item.status !== 'generated' || now().getTime() - Date.parse(item.requested_at) <= REVIEW_MINUTES * 60 * 1000);
+    const analysis = analyses.find((item) => item.id === id && item.status === status);
+    if (!analysis) throw new ApiError(404, NOT_FOUND);
+    return analysis;
+  }
+
+  function writableAnalysis(analysis: Analysis): Analysis {
+    if (findBond(analysis.bond_id).status !== 'active') throw new ApiError(409, 'O vínculo não está ativo. Esta análise é somente leitura.');
+    return analysis;
+  }
+
+  function addVersion(analysis: Analysis, body: string): Analysis {
+    analysis.versions.push({ id: nextId++, body, edited_at: stamp(), edited_by_user_id: 2 });
+    analysis.summary = body;
+    return copy(analysis);
+  }
+
   return {
+    async medications({ bond_id, ...params }) {
+      findBond(bond_id);
+      return page(orderMedications(medications.filter((item) => item.bond_id === bond_id)), params);
+    },
+    async medication(id) {
+      approved();
+      const item = medications.find((candidate) => candidate.id === id);
+      if (!item) throw new ApiError(404, NOT_FOUND);
+      return copy(item);
+    },
+    async createMedication(input) {
+      approved();
+      const errors: FieldErrors = {};
+      if (!input.name.trim() || input.name.length > 150) errors.name = ['Informe o nome com até 150 caracteres.'];
+      if (input.dosage != null && input.dosage.length > 100) errors.dosage = ['Use até 100 caracteres.'];
+      if (!input.prescription_source.trim() || input.prescription_source.length > 200) errors.prescription_source = ['Informe a origem da prescrição.'];
+      if (!input.schedules.length || input.schedules.length > 42) errors.schedules = ['Informe de 1 a 42 horários.'];
+      input.schedules.forEach((slot, index) => {
+        if (!Number.isInteger(slot.weekday) || slot.weekday < 0 || slot.weekday > 6) errors[`schedules.${index}.weekday`] = ['Escolha um dia da semana.'];
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.time_of_day)) errors[`schedules.${index}.time_of_day`] = ['Informe o horário no formato HH:MM.'];
+      });
+      if (Object.keys(errors).length) invalid(errors);
+      const bond = findBond(input.bond_id);
+      if (bond.status !== 'active') throw new ApiError(409, 'O vínculo não está ativo. Não é possível registrar medicação.');
+      if (!bond.patientConsented) throw new ApiError(403, 'O paciente precisa aceitar o termo de uso vigente antes de receber registros de medicação.');
+      const schedules = [...new Map(input.schedules.map((slot) => [`${slot.weekday} ${slot.time_of_day}`, slot])).values()];
+      const created = stored({ id: nextId++, bond_id: bond.id, name: input.name.trim(), dosage: input.dosage ?? null, prescription_source: input.prescription_source.trim(), schedules, status: 'awaiting_confirmation', created_at: stamp() });
+      medications.push(created);
+      return copy(created);
+    },
+    async analyses({ bond_id, ...params }) {
+      findBond(bond_id);
+      return page(analyses.filter((item) => item.bond_id === bond_id && item.status === 'confirmed').sort((a, b) => b.id - a.id), params);
+    },
+    async requestAnalysis({ bond_id, period_start, period_end }) {
+      approved();
+      if (!validDate(period_start)) invalid({ period_start: ['Informe uma data válida.'] });
+      if (!validDate(period_end) || period_end < period_start || period_end > today()) invalid({ period_end: ['Informe uma data final válida, que não seja futura.'] });
+      const bond = findBond(bond_id);
+      if (bond.status !== 'active') throw new ApiError(409, 'O vínculo não está ativo. Não é possível solicitar análise.');
+      if (!bond.aiConsented) throw new ApiError(403, 'O paciente não tem consentimento vigente para análise por IA.');
+      // O mock não filtra por período: os relatos fictícios têm data fixa, e a demonstração ficaria sempre sem relatos.
+      if (!sharedReports.get(bond.patient.id)?.length) throw new ApiError(422, 'Não há relatos compartilhados no período para analisar.');
+      const analysis: Analysis = {
+        id: nextId++, bond_id, period_start, period_end, status: 'generated', origin: 'ai_suggestion', label: ANALYSIS_LABEL,
+        summary: '[SIMULADO, sem IA real]\n- Relatos fictícios falam em descanso.\n- Houve conversa com uma amiga.',
+        requested_at: stamp(), confirmed_at: null, confirmed_by_user_id: null, versions: [],
+      };
+      analyses.push(analysis);
+      return copy(analysis);
+    },
+    async confirmAnalysis(id, body) {
+      const analysis = writableAnalysis(findAnalysis(id, 'generated'));
+      if (!body.trim()) invalid({ body: ['Escreva o resumo.'] });
+      analysis.status = 'confirmed';
+      analysis.confirmed_at = stamp();
+      analysis.confirmed_by_user_id = 2;
+      return addVersion(analysis, body.trim());
+    },
+    async discardAnalysis(id) {
+      const analysis = findAnalysis(id, 'generated');
+      analyses = analyses.filter((item) => item !== analysis);
+      return { message: 'Sugestão descartada. Nada foi guardado.' };
+    },
+    async editAnalysis(id, body) {
+      const analysis = writableAnalysis(findAnalysis(id, 'confirmed'));
+      if (!body.trim()) invalid({ body: ['Escreva o resumo.'] });
+      return addVersion(analysis, body.trim());
+    },
     async profile() { authenticate(); return copy(profile); },
     async updateProfile(input) {
       approved();
@@ -304,7 +420,7 @@ export function createPsychologistMock({ scenario = 'com-pacientes', now = () =>
     },
     async moods(id, params) {
       patientBond(id);
-      return page([], params);
+      return page([], params, 31, 100);
     },
     async reports(id, params) {
       patientBond(id);

@@ -2,8 +2,8 @@ import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { patientApi } from '@/api/patient';
-import { EmptyState, formatTime, formatWeekdayDate, Icon, RoleColors, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
-import { appointmentStatus, calendarDays, groupAppointments } from '@/patient/agenda';
+import { ChoiceGroup, EmptyState, formatTime, formatWeekdayDate, Icon, PagedList, RoleColors, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
+import { agendaRows, appointmentStatus, calendarDays, groupAppointments } from '@/patient/agenda';
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
 import { Card, Feedback, PatientPage } from '@/patient/ui';
@@ -14,11 +14,17 @@ async function loadAgenda() {
   return { appointments, active: bonds.some((b) => b.status === 'active') };
 }
 
+const TABS = [
+  { value: 'upcoming', label: 'Próximas' },
+  { value: 'past', label: 'Anteriores' },
+] as const;
+
 export default function Agenda() {
   const { data, loading, error, reload } = usePatientData(loadAgenda);
   const [month, setMonth] = useState(() => new Date());
   const appointments = data?.appointments ?? [];
-  const groups = groupAppointments(appointments);
+  const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const rows = agendaRows(groupAppointments(appointments)[tab]);
   return <PatientPage onRefresh={reload}>
     <Feedback loading={loading && data === null} error={error} retry={() => void reload()} initial skeleton="calendar" />
     {data && !error && appointments.length ? <View style={styles.calendar}>
@@ -43,11 +49,11 @@ export default function Agenda() {
     {data && !appointments.length && !error ? data.active
       ? <EmptyState illustration="agenda" title="Nenhuma consulta por enquanto" description="As consultas marcadas pelo seu psicólogo aparecem aqui." />
       : <NoBond illustration="agenda" title="Nenhuma consulta por aqui" description="A agenda é liberada quando você tem vínculo com um psicólogo." /> : null}
-    {!error ? ([['Próximas consultas', groups.upcoming], ['Consultas passadas', groups.past]] as const).map(([title, days]) => days.length ? <Fragment key={title}>
-      <Text variant="h5" accessibilityRole="header">{title}</Text>
-      {days.map((day) => <Fragment key={day.day}>
-        <Text color="textSecondary">{formatWeekdayDate(day.day)}</Text>
-        {day.appointments.map((a) => <Card key={a.id}>
+    {!error && appointments.length ? <>
+      <ChoiceGroup variant="tabs" tone="patient" label="Consultas" value={tab} onChange={setTab} options={TABS} />
+      {rows.length ? <PagedList key={tab} tone="patient" items={rows} renderItem={({ appointment: a, header }) => <Fragment key={a.id}>
+        {header ? <Text color="textSecondary">{formatWeekdayDate(header)}</Text> : null}
+        <Card>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
             <Icon name="clock" size={20} />
             <Text variant="h5">{formatTime(a.scheduled_at)}</Text>
@@ -55,9 +61,9 @@ export default function Agenda() {
           </View>
           <Text color="textSecondary">{a.psychologist.name} · {a.modality === 'online' ? 'Online' : a.modality === 'presencial' ? 'Presencial' : 'Modalidade a combinar'}</Text>
           {a.notes ? <Text>{a.notes}</Text> : null}
-        </Card>)}
-      </Fragment>)}
-    </Fragment> : null) : null}
+        </Card>
+      </Fragment>} /> : <Text color="textSecondary">{tab === 'upcoming' ? 'Nenhuma consulta próxima.' : 'Nenhuma consulta anterior.'}</Text>}
+    </> : null}
   </PatientPage>;
 }
 

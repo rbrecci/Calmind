@@ -34,5 +34,13 @@ export function createPatientHttp(request: PatientRequest): PatientApi {
     notifications: (query) => request('GET', queryPath('/notifications', query)),
     readNotification: (id) => request('POST', `/notifications/${id}/read`),
     readAllNotifications: () => request('POST', '/notifications/read-all'),
+    aiConsent: () => request('GET', '/consent-terms/current?type=ai_analysis'),
+    revokeConsent: (id) => request('POST', `/consent-acceptances/${id}/revoke`),
+    medications: (query) => request('GET', queryPath('/patient/medications', query)),
+    confirmMedication: (id) => request('POST', `/patient/medications/${id}/confirm`),
+    refuseMedication: (id, reason) => request('POST', `/patient/medications/${id}/refuse`, { reason }),
+    suspendMedication: (id) => request('POST', `/patient/medications/${id}/suspend`),
+    medicationDoses: (query) => request('GET', queryPath('/patient/medications/doses', query)),
+    markIntake: (id, scheduledFor) => request('POST', `/patient/medications/${id}/intakes`, { scheduled_for: scheduledFor }),
   };
 }

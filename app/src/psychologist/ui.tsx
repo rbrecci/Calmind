@@ -6,15 +6,15 @@ import type { TextFieldProps } from '@/design-system/text-field';
 import { createResource, type ResourceState } from './resource';
 
 // O título fica no cabeçalho, nas abas e nas telas empilhadas: repetir aqui seria dizer a mesma coisa duas vezes.
-export function Page({ children, footer, stickToEnd, onRefresh }: {
-  children: ReactNode; footer?: ReactNode; stickToEnd?: boolean; onRefresh?: () => Promise<void>;
+export function Page({ children, header, footer, onRefresh }: {
+  children: ReactNode; header?: ReactNode; footer?: ReactNode; onRefresh?: () => Promise<void>;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh ? () => {
     setRefreshing(true);
     void onRefresh().finally(() => setRefreshing(false));
   } : undefined;
-  return <Screen scroll footer={footer} stickToEnd={stickToEnd} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
+  return <Screen scroll header={header} footer={footer} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
 }
 
 export function Card({ children }: { children: ReactNode }) {
@@ -55,13 +55,15 @@ export function useResource<T>(loader: () => Promise<T>, resourceKey?: string | 
   const resourceRef = useRef<ReturnType<typeof createResource<T>> | null>(null);
   const [state, setState] = useState<ResourceState<T>>({ data: null, error: null, loading: true });
   const reload = useCallback(() => resourceRef.current?.load(() => loaderRef.current()), []);
+  // O que o foco da tela chama: não dobra a carga da montagem (e a auditoria do prontuário).
+  const revalidate = useCallback(() => resourceRef.current?.revalidate(() => loaderRef.current()), []);
   useEffect(() => {
     const resource = createResource<T>(setState);
     resourceRef.current = resource;
     void resource.load(() => loaderRef.current());
     return () => { resource.dispose(); resourceRef.current = null; };
   }, [resourceKey]);
-  return { ...state, reload };
+  return { ...state, reload, revalidate };
 }
 
 export function useConfirmation() {

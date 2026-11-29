@@ -1,8 +1,9 @@
+import { MEDICATION_NOTICE, orderMedications } from '../../medication/medication.ts';
 import { getAuthToken } from '../auth-token.ts';
-import { ApiError, type CatalogPsychologist, type FieldErrors, type Mood, type PatientTask } from '../types.ts';
+import { ApiError, type CatalogPsychologist, type FieldErrors, type Medication, type Mood, type PatientTask } from '../types.ts';
 import type {
-  Appointment, BondResult, CatalogFilters, CatalogQuery, ConsentAcceptance, ConsentTerm, Message, Page, PageQuery,
-  PatientApi, PatientBond, PatientNotification, PatientReport, PatientScenario,
+  Appointment, BondResult, CatalogFilters, CatalogQuery, ConsentAcceptance, ConsentTerm, Dose, MedicationIntake, Message,
+  Page, PageQuery, PatientApi, PatientBond, PatientNotification, PatientReport, PatientScenario,
 } from './types.ts';
 
 const CREATED = '2026-10-29T08:00:00-03:00';
@@ -56,6 +57,21 @@ function bondResult(bond: PatientBond, userId: number): BondResult {
   return { ...fields, psychologist_id: psychologist.id, patient_user_id: userId };
 }
 
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+
+function medication(fields: Pick<Medication, 'id' | 'name' | 'status'> & Partial<Medication>, times: string[]): Medication {
+  return {
+    bond_id: 8, dosage: '10 mg', prescription_source: 'Dra. Fictícia, psiquiatra', confirmed_at: null, refused_at: null,
+    refusal_reason: null, suspended_at: null, suspended_by: null, created_at: CREATED, notice: MEDICATION_NOTICE,
+    schedules: EVERY_DAY.flatMap((weekday) => times.map((time_of_day) => ({ weekday, time_of_day }))), ...fields,
+  };
+}
+
+const AI_TERM: Omit<ConsentTerm, 'accepted'> = {
+  id: 2, type: 'ai_analysis', version: '1.0', effective_from: CREATED,
+  body: 'Termo fictício para desenvolvimento. Este consentimento é opcional e separado do termo de uso. Ao aceitar, seus relatos compartilhados podem ser enviados a um serviço de IA quando o seu psicólogo pedir um resumo. Relatos privados nunca são enviados. Você pode revogar a qualquer momento.',
+};
+
 function seed(scenario: PatientScenario, userId: number) {
   const hasBond = scenario !== 'sem-vinculo';
   const active = scenario === 'com-vinculo';
@@ -81,13 +97,23 @@ function seed(scenario: PatientScenario, userId: number) {
     { id: 3, type: 'message.received', resource_id: 2, created_at: '2026-10-29T08:15:00-03:00', read_at: null },
     { id: 2, type: 'task.assigned', resource_id: 1, created_at: CREATED, read_at: null },
     { id: 1, type: 'appointment.scheduled', resource_id: 1, created_at: CREATED, read_at: null },
+    { id: 4, type: 'medication.registered', resource_id: 1, created_at: CREATED, read_at: null },
+    { id: 5, type: 'medication.reminder', resource_id: 2, created_at: CREATED, read_at: null },
+  ] : [];
+  const medications: Medication[] = active ? [
+    medication({ id: 1, name: 'Remédio fictício A', status: 'awaiting_confirmation' }, ['21:00']),
+    medication({ id: 2, name: 'Remédio fictício B', status: 'active', confirmed_at: CREATED }, ['08:00', '22:00']),
+    medication({ id: 3, name: 'Remédio fictício C', status: 'suspended', confirmed_at: CREATED, suspended_at: CREATED, suspended_by: 'patient' }, ['12:00']),
   ] : [];
   const moods = new Map<string, Mood>();
-  return { userId, moods, bonds, reports, tasks, messages, appointments, notifications,
+  return { userId, moods, bonds, reports, tasks, messages, appointments, notifications, medications,
+    intakes: new Map<string, MedicationIntake>(), aiAcceptance: null as ConsentAcceptance | null,
     acceptance: null as ConsentAcceptance | null, failedAttempts: 0, blockedUntil: 0, invitationUsed: false };
 }
 
-export function createPatientMock({ scenario = 'com-vinculo' }: { scenario?: PatientScenario } = {}): PatientApi {
+export function createPatientMock({ scenario = 'com-vinculo', clock = () => new Date() }: {
+  scenario?: PatientScenario; clock?: () => Date;
+} = {}): PatientApi {
   const states = new Map<number, ReturnType<typeof seed>>();
   function state() {
     const id = Number(getAuthToken()?.match(/^mock-token-(\d+)$/)?.[1]);
@@ -112,7 +138,76 @@ export function createPatientMock({ scenario = 'com-vinculo' }: { scenario?: Pat
     s.bonds.unshift(bond);
     return bondResult(bond, s.userId);
   }
+  // Medicação de vínculo encerrado é só leitura, como no MedicationService.
+  function writableMedication(s: ReturnType<typeof seed>, id: number) {
+    const item = find(s.medications, id);
+    if (find(s.bonds, item.bond_id).status !== 'active') throw new ApiError(409, 'O vínculo não está ativo. Esta medicação é somente leitura.');
+    return item;
+  }
   return {
+    async medications(query) { return page(orderMedications(state().medications), query); },
+    async confirmMedication(id) {
+      const item = writableMedication(state(), id);
+      if (item.status !== 'awaiting_confirmation') throw new ApiError(409, 'Esta medicação não está aguardando confirmação.');
+      item.status = 'active'; item.confirmed_at = now();
+      return structuredClone(item);
+    },
+    async refuseMedication(id, reason) {
+      const s = state();
+      if (!reason.trim() || reason.length > 2000) validation({ reason: ['Informe o motivo com até 2000 caracteres.'] });
+      const item = writableMedication(s, id);
+      if (item.status !== 'awaiting_confirmation') throw new ApiError(409, 'Só é possível recusar uma medicação que aguarda confirmação.');
+      item.status = 'refused'; item.refused_at = now(); item.refusal_reason = reason.trim();
+      return structuredClone(item);
+    },
+    async suspendMedication(id) {
+      const item = writableMedication(state(), id);
+      if (item.status === 'suspended') throw new ApiError(409, 'Esta medicação já está suspensa.');
+      if (item.status !== 'active') throw new ApiError(409, 'Só é possível suspender uma medicação ativa.');
+      item.status = 'suspended'; item.suspended_at = now(); item.suspended_by = 'patient';
+      return structuredClone(item);
+    },
+    async medicationDoses({ from, to }) {
+      const s = state();
+      const doses: Dose[] = [];
+      for (let day = Date.parse(`${from}T12:00:00Z`); day <= Date.parse(`${to}T12:00:00Z`); day += 86_400_000) {
+        const date = new Date(day);
+        for (const item of s.medications.filter((candidate) => candidate.status === 'active')) {
+          for (const slot of item.schedules.filter((candidate) => candidate.weekday === date.getUTCDay())) {
+            const scheduled = `${date.toISOString().slice(0, 10)}T${slot.time_of_day}:00-03:00`;
+            const intake = s.intakes.get(`${item.id} ${scheduled}`);
+            doses.push({ medication_id: item.id, name: item.name, dosage: item.dosage, scheduled_for: scheduled, taken: !!intake, marked_at: intake?.marked_at ?? null });
+          }
+        }
+      }
+      return { data: doses.sort((a, b) => a.scheduled_for.localeCompare(b.scheduled_for)) };
+    },
+    async markIntake(id, scheduledFor) {
+      const s = state();
+      const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(scheduledFor);
+      if (!match) validation({ scheduled_for: ['Informe o horário no formato AAAA-MM-DD HH:MM.'] });
+      const item = writableMedication(s, id);
+      if (item.status !== 'active') throw new ApiError(409, 'Só é possível marcar a tomada de uma medicação ativa.');
+      const [, date, time] = match;
+      const scheduled = `${date}T${time}:00-03:00`;
+      const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+      if (!item.schedules.some((slot) => slot.weekday === weekday && slot.time_of_day === time) || Date.parse(scheduled) > clock().getTime()) {
+        throw new ApiError(422, 'Horário inválido para esta medicação.');
+      }
+      const key = `${id} ${scheduled}`;
+      if (!s.intakes.has(key)) s.intakes.set(key, { medication_id: id, scheduled_for: scheduled, marked_at: now() });
+      return { ...s.intakes.get(key)! };
+    },
+    async aiConsent() {
+      const acceptance = state().aiAcceptance;
+      return { ...AI_TERM, accepted: acceptance !== null && acceptance.revoked_at === null };
+    },
+    async revokeConsent(id) {
+      const acceptance = state().aiAcceptance;
+      if (acceptance?.id !== id) throw new ApiError(404, 'Recurso não encontrado.');
+      acceptance.revoked_at ??= now();
+      return { ...acceptance };
+    },
     async currentConsent() {
       const s = state();
       const term: ConsentTerm = { id: 1, type: 'general', version: '1.0', body: 'Termo fictício para desenvolvimento. O Calmind permite registrar relatos e compartilhar informações com o profissional vinculado. Relatos privados ficam visíveis apenas para você. Seus dados clínicos exigem consentimento para registro. Use somente dados fictícios neste ambiente.', effective_from: CREATED, accepted: s.acceptance !== null };
@@ -120,6 +215,11 @@ export function createPatientMock({ scenario = 'com-vinculo' }: { scenario?: Pat
     },
     async acceptConsent(id) {
       const s = state();
+      if (id === AI_TERM.id) {
+        s.aiAcceptance ??= { id: 9, consent_term_id: id, type: 'ai_analysis', version: AI_TERM.version, accepted_at: now(), revoked_at: null };
+        if (s.aiAcceptance.revoked_at) { s.aiAcceptance.revoked_at = null; s.aiAcceptance.accepted_at = now(); }
+        return { ...s.aiAcceptance };
+      }
       if (id !== 1) validation({ consent_term_id: ['O termo informado não é o vigente.'] });
       s.acceptance ??= { id: 7, consent_term_id: 1, type: 'general', version: '1.0', accepted_at: now(), revoked_at: null };
       return { ...s.acceptance };

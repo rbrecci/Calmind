@@ -22,6 +22,8 @@ const SCREENS: Record<string, { title: string; icon: IconName; actions?: boolean
   'psychologist/[id]': { title: 'Perfil', icon: 'user', actions: true },
   invitation: { title: 'Convite', icon: 'key' },
   'new-report': { title: 'Novo relato', icon: 'pencil' },
+  medications: { title: 'Medicação', icon: 'pill', actions: true },
+  'ai-consent': { title: 'Uso de IA', icon: 'sparkle' },
 };
 
 const loadUnread = () => patientApi.notifications({ unread: true, per_page: 1 }).then((page) => page.meta.total);

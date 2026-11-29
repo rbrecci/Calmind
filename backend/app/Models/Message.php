@@ -10,11 +10,14 @@ class Message extends BaseModel
 
     public $timestamps = false;
 
-    // RNF-02: body cifrado em repouso
+    // RNF-02: body cifrado em repouso; o arquivo do anexo e cifrado pelo MessageService
     protected $fillable = [
         'bond_id',
         'sender_user_id',
         'body',
+        'attachment_path',
+        'attachment_mime',
+        'attachment_size',
         'read_at',
     ];
 

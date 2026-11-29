@@ -1,4 +1,4 @@
-import type { MoodEntry, ProfileImages } from '../types.ts';
+import type { Medication, MedicationSchedule, MoodEntry, ProfileImages } from '../types.ts';
 
 export type PageParams = { page?: number; per_page?: number };
 export type Page<T> = { data: T[]; meta: { total: number; page: number; per_page: number } };
@@ -84,7 +84,34 @@ export type ConsentAcceptance = { id: number; consent_term_id: number; type: 'ge
 export type GuardianConsentInput = { guardian_name: string; obtained_at: string; method: 'presencial' | 'telefone' | 'videochamada' | 'mensagem_escrita'; note?: string | null };
 export type GuardianConsent = GuardianConsentInput & { id: number; note: string | null; consent_term_id: number; registered_by_user_id: number; registered_by: { id: number; name: string; crp: string }; created_at: string };
 
+export type MedicationInput = { bond_id: number; name: string; dosage?: string | null; prescription_source: string; schedules: MedicationSchedule[] };
+export type AnalysisVersion = { id: number; body: string; edited_at: string; edited_by_user_id: number };
+// Contrato 3.8.9. `generated` é a sugestão ainda não revisada; só `confirmed` entra no prontuário.
+export type Analysis = {
+  id: number;
+  bond_id: number;
+  period_start: string;
+  period_end: string;
+  status: 'generated' | 'confirmed';
+  origin: 'ai_suggestion';
+  label: string;
+  summary: string;
+  requested_at: string;
+  confirmed_at: string | null;
+  confirmed_by_user_id: number | null;
+  versions: AnalysisVersion[];
+};
+export type AnalysisRequest = { bond_id: number; period_start: string; period_end: string };
+
 export type PsychologistApi = {
+  medications(params: PageParams & { bond_id: number }): Promise<Page<Medication>>;
+  medication(id: number): Promise<Medication>;
+  createMedication(input: MedicationInput): Promise<Medication>;
+  analyses(params: PageParams & { bond_id: number }): Promise<Page<Analysis>>;
+  requestAnalysis(input: AnalysisRequest): Promise<Analysis>;
+  confirmAnalysis(id: number, body: string): Promise<Analysis>;
+  discardAnalysis(id: number): Promise<{ message: string }>;
+  editAnalysis(id: number, body: string): Promise<Analysis>;
   profile(): Promise<Profile>;
   updateProfile(input: ProfileInput): Promise<Profile>;
   publishProfile(): Promise<Profile>;

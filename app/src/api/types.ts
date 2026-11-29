@@ -21,6 +21,26 @@ export type ImageKind = 'avatar' | 'cover';
 export type Mood = 'bad' | 'neutral' | 'good';
 export type MoodEntry = { date: string; mood: Mood };
 
+// Contrato 3.8.8. `weekday` 0 é domingo; `time_of_day` é "HH:MM".
+export type MedicationStatus = 'awaiting_confirmation' | 'active' | 'suspended' | 'refused';
+export type MedicationSchedule = { weekday: number; time_of_day: string };
+export type Medication = {
+  id: number;
+  bond_id: number;
+  name: string;
+  dosage: string | null;
+  prescription_source: string;
+  status: MedicationStatus;
+  schedules: MedicationSchedule[];
+  confirmed_at: string | null;
+  refused_at: string | null;
+  refusal_reason: string | null;
+  suspended_at: string | null;
+  suspended_by: 'patient' | null;
+  created_at: string;
+  notice: string;
+};
+
 // Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, só a URI local.
 export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File };
 

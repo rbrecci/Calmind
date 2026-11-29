@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
-import Animated, { FadeIn, Keyframe, LayoutAnimationConfig, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, Keyframe, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
 import { EaseOutEasing } from './motion';
 
@@ -23,10 +22,4 @@ export type AppearProps = ViewProps & {
 export function Appear({ rise: rising = false, ...rest }: AppearProps) {
   const reduced = useReducedMotion();
   return <Animated.View entering={!rising ? fade : reduced ? riseFade : rise} {...rest} />;
-}
-
-// O que já está dentro quando o grupo monta não anima; só o que chega depois. Na conversa, as
-// mensagens que estavam lá ao abrir aparecem paradas, e só a nova entra.
-export function SkipInitialAppear({ children }: { children: ReactNode }) {
-  return <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>;
 }

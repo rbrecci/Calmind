@@ -20,6 +20,8 @@ const SCREENS: Record<string, { title: string; icon: IconName; actions?: boolean
   requests: { title: 'Solicitações', icon: 'user-plus', actions: true },
   'patients/[id]': { title: 'Prontuário', icon: 'article', actions: true },
   'patients/[id]/chat': { title: 'Chat', icon: 'chat', actions: true },
+  'patients/[id]/medications': { title: 'Medicação', icon: 'pill', actions: true },
+  'patients/[id]/analyses': { title: 'Resumos com IA', icon: 'sparkle', actions: true },
   notifications: { title: 'Notificações', icon: 'bell' },
   settings: { title: 'Conta', icon: 'gear' },
   profile: { title: 'Perfil', icon: 'user' },

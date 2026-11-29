@@ -4164,7 +4164,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "pm.test('campos do contrato', () => pm.expect(pm.response.json()).to.have.all.keys([\"id\",\"bond_id\",\"sender_user_id\",\"mine\",\"body\",\"sent_at\",\"read_at\"]));",
+                  "pm.test('campos do contrato', () => pm.expect(pm.response.json()).to.have.all.keys([\"id\",\"bond_id\",\"sender_user_id\",\"mine\",\"body\",\"attachment\",\"sent_at\",\"read_at\"]));",
                   "pm.collectionVariables.set('idMensagem', pm.response.json().id);",
                   "pm.test('mensagem propria', () => { const b = pm.response.json(); pm.expect(b.mine).to.eql(true); pm.expect(b.body).to.eql('Mensagem fictícia da coleção.'); pm.expect(b.sent_at).to.match(/-03:00$/); });"
                 ]
@@ -4544,6 +4544,246 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('responde 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar anexo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bonds/{{idVinculo}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bonds",
+                "{{idVinculo}}",
+                "messages"
+              ]
+            },
+            "description": "Multipart, campo attachment (JPEG, PNG, WebP, PDF ou m4a, ate 1024 KB) e body opcional.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": "docs/api/fixtures/comprovante-teste.pdf"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('idMensagemAnexo', b.id);",
+                  "pm.test('sem texto o body vem nulo', () => pm.expect(b.body).to.eql(null));",
+                  "pm.test('objeto do anexo', () => { pm.expect(b.attachment).to.have.all.keys('kind', 'mime', 'size', 'url'); pm.expect(b.attachment.kind).to.eql('document'); pm.expect(b.attachment.mime).to.eql('application/pdf'); pm.expect(b.attachment.url).to.match(new RegExp('^https?://.+/api/v1/bonds/' + b.bond_id + '/messages/' + b.id + '/attachment$')); });",
+                  "pm.test('nunca devolve o caminho interno', () => pm.expect(pm.response.text()).to.not.include('attachment_path'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baixar anexo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{psyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bonds/{{idVinculo}}/messages/{{idMensagemAnexo}}/attachment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bonds",
+                "{{idVinculo}}",
+                "messages",
+                "{{idMensagemAnexo}}",
+                "attachment"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('tipo do arquivo', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/pdf'));",
+                  "pm.test('cache privado e sem sniffing', () => { pm.expect(pm.response.headers.get('Cache-Control')).to.include('private'); pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.include('nosniff'); });",
+                  "pm.test('devolve o arquivo decifrado', () => pm.expect(pm.response.text()).to.match(/^%PDF/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anexo grande demais deve falhar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bonds/{{idVinculo}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bonds",
+                "{{idVinculo}}",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": "docs/api/fixtures/anexo-grande-demais.pdf"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 422', () => pm.response.to.have.status(422));",
+                  "pm.test('erro no campo attachment', () => pm.expect(pm.response.json().errors.attachment).to.eql(['O anexo deve ter no máximo 1 MB.']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anexo de tipo errado deve falhar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bonds/{{idVinculo}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bonds",
+                "{{idVinculo}}",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": "docs/api/fixtures/anexo-tipo-errado.txt"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 422', () => pm.response.to.have.status(422));",
+                  "pm.test('erro no campo attachment', () => pm.expect(pm.response.json().errors.attachment).to.eql(['Envie uma imagem (JPEG, PNG ou WebP), um PDF ou um áudio M4A.']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anexo de outro vinculo nao sai",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bonds/{{idVinculoEncerrado}}/messages/{{idMensagemAnexo}}/attachment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bonds",
+                "{{idVinculoEncerrado}}",
+                "messages",
+                "{{idMensagemAnexo}}",
+                "attachment"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 404', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -9639,6 +9879,10 @@
     },
     {
       "key": "idResposta",
+      "value": ""
+    },
+    {
+      "key": "idMensagemAnexo",
       "value": ""
     },
     {

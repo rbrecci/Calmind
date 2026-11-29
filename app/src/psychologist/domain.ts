@@ -73,6 +73,13 @@ export function splitAppointments(appointments: Appointment[], now = Date.now())
   };
 }
 
+// No prontuário a lista é paginada: o que está por vir primeiro, depois o passado do mais recente ao
+// mais antigo. Em ordem de data, as 20 primeiras seriam as mais velhas.
+export function recordAppointments(appointments: Appointment[], now = Date.now()): Appointment[] {
+  const { upcoming, previous } = splitAppointments(appointments, now);
+  return [...upcoming, ...previous];
+}
+
 // O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
 export function lastOwnMessageId(messages: Message[]): number | null {
   return [...messages].reverse().find((message) => message.mine)?.id ?? null;
@@ -125,6 +132,9 @@ export function notificationText(type: string, actorName?: string | null): strin
   if (type === 'bond.requested') return actorName ? `${actorName} pediu vínculo com você` : 'Um paciente pediu vínculo com você';
   if (type === 'appointment.upcoming') return 'Você tem uma consulta nas próximas 24 horas';
   if (type === 'bond.ended') return 'Um vínculo foi encerrado';
+  if (type === 'medication.confirmed') return 'Um paciente confirmou um registro de medicação';
+  if (type === 'medication.refused') return 'Um paciente recusou um registro de medicação';
+  if (type === 'medication.suspended') return 'Um paciente suspendeu uma medicação em uso';
   return 'Você recebeu uma notificação';
 }
 

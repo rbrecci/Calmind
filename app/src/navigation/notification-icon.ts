@@ -7,5 +7,6 @@ export function notificationIcon(type: string): IconName {
   if (family === 'task') return 'list-checks';
   if (family === 'appointment') return 'calendar';
   if (family === 'bond') return 'user-plus';
+  if (family === 'medication') return 'pill';
   return 'bell';
 }

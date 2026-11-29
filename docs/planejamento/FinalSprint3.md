@@ -1,16 +1,16 @@
 # Calmind: fechamento da Sprint 3
 
-Estado em 27/11/2026. **Apresentação: sexta 04/12/2026.** Código congela na segunda 30/11 à noite.
+Estado em 29/11/2026. **Apresentação: sexta 04/12/2026.** Código congela na segunda 30/11 à noite.
 
 ## Resumo
 
-A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças que ainda serão feitas. Faltam essas mudanças, a limpeza do banco, o APK da banca e a documentação.
+A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças. Em 29/11 foram feitos os ajustes de tela e as telas de medicação e IA; falta testá-los no celular. Faltam também o anexo e o áudio no app, atualizar o servidor, limpar o banco, o APK da banca e a documentação.
 
 ## Entregáveis
 
 | Entregável | Estado | O que falta |
 |---|---|---|
-| Sistema completo | Backend completo nos requisitos Must; app sem algumas telas | Mudanças do teste de 27/11, limpar o banco e gerar o APK da banca |
+| Sistema completo | Backend completo nos requisitos Must; telas de medicação e IA feitas em 29/11, sem teste no servidor | Anexo e áudio no app, atualizar o servidor, limpar o banco e gerar o APK da banca |
 | Relatório de testes | Só [evidências soltas](../testes/README.md) | Juntar em um relatório |
 | Documento ABNT | Parado em 23/10 | Atualizar com o estado atual |
 | Manual do usuário | Não começou | Escrever os dois manuais |
@@ -20,11 +20,13 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 
 **No app (API real):** login, cadastro, aprovação de psicólogo, catálogo, convite, vínculo, consentimento geral, relatos por mês com calendário e humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, telas sem vínculo, carregamento em esqueleto, tempo de vínculo do paciente e quantidade de vínculos do psicólogo.
 
-**Pronto na API e sem tela no app (Caio):** medicação, consentimento de IA, análise por IA e prontuário consolidado. O que o app precisa fazer está nas seções 3.8.8 a 3.8.10 do [contrato](../api/contrato-api.md). A auditoria de leitura não tem tela.
+**Feito no app em 29/11, a testar no celular:** medicação em uso (os dois lados), consentimento de IA e resumo por IA.
+
+**Pronto na API e sem tela no app:** anexo e áudio na conversa (seção 3.8.3 do [contrato](../api/contrato-api.md), depende de atualizar o servidor) e a linha do tempo consolidada do prontuário. A auditoria de leitura não tem tela.
 
 **Fica como evolução futura:** push, preferências de notificação, chat em tempo real, denúncias (RF-18, RF-45), nova versão de termo pelo administrador (RF-46), aceite do contrato de serviço (RF-48), exportação dos dados (RF-31) e política de retenção (RF-47). Também ficou de fora do app a "sequência de dias" do protótipo.
 
-**Testes automatizados (27/11):** 350 no backend e 294 no app, todos passando. Coleção do Postman: [375 asserções, 0 falhas](../testes/2026-11-27-newman-ajustes-app.txt). Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
+**Testes automatizados (29/11):** 364 no backend e 382 no app, todos passando. Coleção do Postman: [375 asserções, 0 falhas](../testes/2026-11-27-newman-ajustes-app.txt). Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
 
 **Nunca testado:** iPhone, upload de documento do cadastro pelo celular, escolha e recorte de foto e banner no celular e o roteiro do RNF-61 depois dos redesenhos.
 

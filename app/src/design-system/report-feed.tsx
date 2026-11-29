@@ -7,13 +7,13 @@ import { capitalizeFirst, formatDayKey, groupByDay } from './calendar';
 import { formatTime } from './format-date';
 import { Icon } from './icon';
 import { MoodIcons, MoodLabels, type Mood } from './mood';
+import { PAGE_SIZE } from './pagination';
+import { ShowMore } from './show-more';
 import { Text } from './text';
 import { Colors, Radius, RoleColors, Spacing } from './tokens';
 
 type Item = { id: number; body: string; created_at: string };
 
-// Quantos cartões entram de cada vez: um mês cheio passa de oitenta relatos.
-const STEP = 20;
 // A partir daqui o texto não cabe em três linhas e o cartão oferece "Ler mais".
 const LONG = 120;
 
@@ -25,7 +25,8 @@ export function ReportFeed<T extends Item>({ tone, reports, moods, renderTag, re
   renderTag?: (report: T) => ReactNode;
   renderActions?: (report: T) => ReactNode;
 }) {
-  const [limit, setLimit] = useState(STEP);
+  // Um mês cheio passa de oitenta relatos.
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [open, setOpen] = useState<number | null>(null);
   const all = groupByDay(reports);
   // Cada dia recebe o que sobra do limite depois dos dias anteriores.
@@ -62,8 +63,7 @@ export function ReportFeed<T extends Item>({ tone, reports, moods, renderTag, re
           </Appear>;
         })}
       </View>)}
-      {shown < reports.length ? <Button tone={tone} variant="secondary" icon="plus" label={`Mostrar mais (${reports.length - shown})`}
-        onPress={() => setLimit(limit + STEP)} /> : null}
+      <ShowMore tone={tone} hidden={reports.length - shown} onPress={() => setLimit(limit + PAGE_SIZE)} />
     </View>
   );
 }

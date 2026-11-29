@@ -289,12 +289,15 @@ CREATE TABLE tasks (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE messages (
-  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  bond_id        INT UNSIGNED NOT NULL,
-  sender_user_id INT UNSIGNED NOT NULL,
-  body           TEXT         NOT NULL,
-  sent_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  read_at        DATETIME     NULL,
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  bond_id         INT UNSIGNED NOT NULL,
+  sender_user_id  INT UNSIGNED NOT NULL,
+  body            TEXT         NULL,          -- nulo quando a mensagem e so anexo
+  attachment_path VARCHAR(255) NULL,          -- disco privado, arquivo cifrado, sem o nome original
+  attachment_mime VARCHAR(50)  NULL,
+  attachment_size INT UNSIGNED NULL,          -- bytes do arquivo antes de cifrar
+  sent_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at         DATETIME     NULL,
   KEY ix_messages_bond (bond_id, sent_at),
   KEY ix_messages_unread (bond_id, read_at),
   CONSTRAINT fk_msg_bond   FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE,

@@ -251,3 +251,21 @@ test('consentimento de IA aceita e revoga sem mexer no consentimento geral', asy
   setAuthToken('mock-token-4');
   assert.equal((await api.aiConsent()).accepted, false);
 });
+
+test('a conversa de mentira tem foto, PDF e áudio, sem mexer nas não lidas', async () => {
+  const api = createPatientMock();
+  const kinds = (await api.messages(8)).data.flatMap((m) => m.attachment ? [m.attachment.kind] : []);
+  assert.deepEqual(kinds.sort(), ['audio', 'document', 'image']);
+  assert.deepEqual(await api.readMessages(8), { read: 1 });
+});
+
+test('mock aceita anexo sem texto e recusa o que o servidor recusaria', async () => {
+  const api = createPatientMock();
+  await api.acceptConsent((await api.currentConsent()).id);
+  const photo = { kind: 'image' as const, uri: 'file:///cache/anexos/envio-1.jpg', name: 'anexo.jpg', mimeType: 'image/jpeg', size: 10 };
+  const sent = await api.sendMessage(8, '', photo);
+  assert.equal(sent.body, null);
+  assert.deepEqual(sent.attachment, { kind: 'image', mime: 'image/jpeg', size: 10, url: photo.uri });
+  await assert.rejects(api.sendMessage(8, '', { ...photo, size: 2_000_000 }), (e: unknown) => e instanceof ApiError && !!e.errors?.attachment);
+  await assert.rejects(api.sendMessage(8, ''), (e: unknown) => e instanceof ApiError && !!e.errors?.body);
+});

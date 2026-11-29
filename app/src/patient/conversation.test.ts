@@ -197,3 +197,13 @@ test('mensagem enviada entra na conversa sem avançar o que já foi recebido', a
   assert.deepEqual(idsOf(shown), range(1, 5));
   watch.stop();
 });
+
+test('envio com anexo leva o arquivo, e a falha o preserva para reenviar', async () => {
+  const photo = { kind: 'image' as const, uri: 'file:///cache/anexos/envio-1.jpg', name: 'anexo.jpg', mimeType: 'image/jpeg', size: 10 };
+  const sent: unknown[] = [];
+  const delivered = await deliverMessage({ sendMessage: async (_bond, body, attachment) => { sent.push([body, attachment]); return message; } }, 8, '', photo);
+  assert.deepEqual(delivered, { status: 'sent', message });
+  assert.deepEqual(sent, [['', photo]]);
+  const failed = await deliverMessage({ sendMessage: async () => { throw new ApiError(413, 'Os dados enviados são grandes demais.'); } }, 8, '', photo);
+  assert.deepEqual(failed, { status: 'failed', body: '', attachment: photo, error: 'Os dados enviados são grandes demais.' });
+});

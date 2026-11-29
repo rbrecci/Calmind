@@ -47,6 +47,12 @@ import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
 import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { PillIcon } from 'phosphor-react-native/src/icons/Pill';
 import { SparkleIcon } from 'phosphor-react-native/src/icons/Sparkle';
+import { FilePdfIcon } from 'phosphor-react-native/src/icons/FilePdf';
+import { MicrophoneIcon } from 'phosphor-react-native/src/icons/Microphone';
+import { PaperclipIcon } from 'phosphor-react-native/src/icons/Paperclip';
+import { PauseIcon } from 'phosphor-react-native/src/icons/Pause';
+import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
+import { StopIcon } from 'phosphor-react-native/src/icons/Stop';
 import { View, type ColorValue } from 'react-native';
 
 import { Colors } from './tokens';
@@ -87,6 +93,12 @@ const icons = {
   'eye-slash': EyeSlashIcon,
   pill: PillIcon,
   sparkle: SparkleIcon,
+  'file-pdf': FilePdfIcon,
+  microphone: MicrophoneIcon,
+  paperclip: PaperclipIcon,
+  pause: PauseIcon,
+  play: PlayIcon,
+  stop: StopIcon,
 } as const;
 
 export type IconName = keyof typeof icons;

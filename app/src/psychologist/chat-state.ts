@@ -1,10 +1,12 @@
 import type { Message, PsychologistApi } from '../api/psychologist/types.ts';
-import { ApiError } from '../api/types.ts';
+import { ApiError, type AttachmentUpload } from '../api/types.ts';
+import { sendErrorMessage } from '../conversation/attachment.ts';
 import { loadRecentMessages, MESSAGE_PAGE_SIZE, mergeMessages } from '../conversation/message-window.ts';
 
 export type OutgoingMessage = {
   id: number;
   body: string;
+  attachment?: AttachmentUpload;
   status: 'sending' | 'failed';
   error?: string;
 };
@@ -98,7 +100,7 @@ export function createChatController(
 
   async function deliver(draft: OutgoingMessage) {
     try {
-      const delivered = await api.sendMessage(bondId, draft.body);
+      const delivered = await api.sendMessage(bondId, draft.body, draft.attachment);
       publish({
         messages: merge([delivered]),
         outbox: state.outbox.filter((item) => item.id !== draft.id),
@@ -107,9 +109,7 @@ export function createChatController(
       publish({ outbox: state.outbox.map((item) => item.id === draft.id ? {
         ...item,
         status: 'failed',
-        error: error instanceof ApiError && error.errors?.body?.length
-          ? error.errors.body.join(' ')
-          : error instanceof ApiError ? error.message : 'Não foi possível enviar a mensagem. Tente novamente.',
+        error: sendErrorMessage(error, 'Não foi possível enviar a mensagem. Tente novamente.'),
       } : item) });
     }
   }
@@ -145,9 +145,9 @@ export function createChatController(
         publish({ messages: merge(result.data), hasOlder: page > 1 });
       } finally { loadingOlder = false; }
     },
-    async send(body: string) {
+    async send(body: string, attachment?: AttachmentUpload) {
       if (!active) return;
-      const draft: OutgoingMessage = { id: nextDraft++, body, status: 'sending' };
+      const draft: OutgoingMessage = { id: nextDraft++, body, attachment, status: 'sending' };
       publish({ outbox: [...state.outbox, draft] });
       await deliver(draft);
     },

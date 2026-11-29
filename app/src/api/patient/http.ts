@@ -1,3 +1,4 @@
+import { messageForm } from '../../conversation/attachment.ts';
 import type { PatientApi } from './types.ts';
 
 export type PatientRequest = <T>(method: string, path: string, body?: unknown) => Promise<T>;
@@ -28,7 +29,7 @@ export function createPatientHttp(request: PatientRequest): PatientApi {
     tasks: (query) => request('GET', queryPath('/patient/tasks', query)),
     completeTask: (id) => request('POST', `/patient/tasks/${id}/complete`),
     messages: (id, query) => request('GET', queryPath(`/bonds/${id}/messages`, query)),
-    sendMessage: (id, body) => request('POST', `/bonds/${id}/messages`, { body }),
+    sendMessage: (id, body, attachment) => request('POST', `/bonds/${id}/messages`, attachment ? messageForm(body, attachment) : { body }),
     readMessages: (id) => request('POST', `/bonds/${id}/messages/read`),
     appointments: (query) => request('GET', queryPath('/patient/appointments', query)),
     notifications: (query) => request('GET', queryPath('/notifications', query)),

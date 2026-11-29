@@ -1,4 +1,4 @@
-import type { CatalogPsychologist, Medication, Modality, Mood, MoodEntry, PatientTask, ProfileImages } from '../types.ts';
+import type { AttachmentUpload, CatalogPsychologist, Medication, MessageAttachment, Modality, Mood, MoodEntry, PatientTask, ProfileImages } from '../types.ts';
 
 export type PageQuery = { page?: number; per_page?: number };
 // Recorte por dia ("AAAA-MM-DD"), inclusivo, usado pelo calendário.
@@ -40,7 +40,8 @@ export type PatientReport = {
 };
 export type Message = {
   id: number; bond_id: number; sender_user_id: number; mine: boolean;
-  body: string; sent_at: string; read_at: string | null;
+  // `body` vem null quando a mensagem é só anexo. `attachment` falta em servidor sem anexo.
+  body: string | null; attachment?: MessageAttachment | null; sent_at: string; read_at: string | null;
 };
 export type Appointment = {
   id: number; bond_id: number; scheduled_at: string;
@@ -76,7 +77,7 @@ export type PatientApi = {
   tasks(query?: PageQuery): Promise<Page<PatientTask>>;
   completeTask(id: number): Promise<PatientTask>;
   messages(bondId: number, query?: PageQuery & { after_id?: number }): Promise<Page<Message>>;
-  sendMessage(bondId: number, body: string): Promise<Message>;
+  sendMessage(bondId: number, body: string, attachment?: AttachmentUpload): Promise<Message>;
   readMessages(bondId: number): Promise<{ read: number }>;
   appointments(query?: PageQuery & { from?: string; to?: string }): Promise<Page<Appointment>>;
   notifications(query?: PageQuery & { unread?: boolean }): Promise<Page<PatientNotification>>;

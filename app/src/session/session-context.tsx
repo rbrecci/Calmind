@@ -9,7 +9,9 @@ import {
 } from 'react';
 
 import { api, ApiError, setAuthToken, type LoginInput, type Role, type User } from '@/api';
-import { setUnauthorizedHandler } from '@/api/auth-token';
+import { onAuthTokenChange, setUnauthorizedHandler } from '@/api/auth-token';
+import { clearAttachmentFiles } from '@/conversation/attachment-files';
+import { stopAudio } from '@/conversation/audio';
 import { restoreSession, sessionUser, type SessionUser } from '@/session/restore-session';
 import { secureTokenStorage } from '@/session/token-storage';
 
@@ -29,6 +31,12 @@ type SessionValue = {
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
+
+// Anexo é dado de saúde: logout, sessão expirada e troca de conta apagam o que estava no aparelho.
+onAuthTokenChange(() => {
+  stopAudio();
+  clearAttachmentFiles();
+});
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);

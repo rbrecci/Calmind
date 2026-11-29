@@ -25,11 +25,14 @@ export function imageHeaders(): Record<string, string> {
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const url = apiUrl(path);
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // Multipart (anexo da conversa) segue sem Content-Type: o fetch o escreve, com o boundary.
+  const form = typeof FormData !== 'undefined' && body instanceof FormData ? body : null;
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  return send<T>(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, path === '/auth/login' ? null : token);
+  const payload = form ?? (body === undefined ? undefined : JSON.stringify(body));
+  return send<T>(url, { method, headers, body: payload }, path === '/auth/login' ? null : token);
 }
 
 // Envio de imagem em multipart, no campo `image`. Sem Content-Type: quem o escreve, com o

@@ -41,6 +41,18 @@ export type Medication = {
   notice: string;
 };
 
+// Contrato 3.8.3. A `url` é rota autenticada: o download manda o mesmo token.
+export type AttachmentKind = 'image' | 'audio' | 'document';
+export type MessageAttachment = { kind: AttachmentKind; mime: string; size: number; url: string };
+
+// Anexo pronto para envio. No celular o conteúdo sai de `bytes`; na web quem vai é o `file`.
+export type AttachmentUpload = {
+  kind: AttachmentKind; uri: string; name: string; mimeType: string; size: number;
+  durationSeconds?: number; file?: Blob; bytes?: () => Promise<Uint8Array>;
+  // Nome original do PDF, só para a conferência na tela: não é enviado.
+  title?: string;
+};
+
 // Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, só a URI local.
 export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File };
 

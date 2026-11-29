@@ -45,7 +45,7 @@
         {
           "photosPermission": "A Calmind usa só as fotos que você escolher, para o perfil, a capa ou a conversa.",
           "cameraPermission": false,
-          "microphonePermission": "A Calmind usa o microfone só para gravar o áudio que você decidir enviar na conversa."
+          "microphonePermission": "A Calmind usa o microfone só para o áudio que você decidir enviar na conversa e para ditar o seu relato."
         }
       ],
       [
@@ -59,9 +59,16 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "A Calmind usa o microfone só para gravar o áudio que você decidir enviar na conversa.",
+          "microphonePermission": "A Calmind usa o microfone só para o áudio que você decidir enviar na conversa e para ditar o seu relato.",
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "A Calmind usa o microfone só para o áudio que você decidir enviar na conversa e para ditar o seu relato.",
+          "speechRecognitionPermission": "A Calmind usa o reconhecimento de voz só quando você decide ditar um relato."
         }
       ]
     ],

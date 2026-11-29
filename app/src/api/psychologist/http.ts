@@ -1,5 +1,6 @@
 import { messageForm } from '../../conversation/attachment.ts';
 import { getAuthToken } from '../auth-token.ts';
+import { appendFile } from '../http.ts';
 import { ApiError, type FieldErrors } from '../types.ts';
 import type { Profile, PsychologistApi, RegistrationInput } from './types.ts';
 
@@ -22,11 +23,7 @@ export async function submitRegistration(input: RegistrationInput, fetcher: type
   const body = new FormData();
   body.append('crp_region', input.crp_region);
   body.append('crp_number', input.crp_number);
-  if (input.document.file) body.append('document', input.document.file, input.document.name);
-  else {
-    // React Native aceita URI local, enquanto o DOM tipa esta parte como Blob.
-    body.append('document', { uri: input.document.uri, name: input.document.name, type: input.document.mimeType ?? 'application/octet-stream' } as unknown as Blob);
-  }
+  appendFile(body, 'document', { ...input.document, mimeType: input.document.mimeType ?? 'application/octet-stream' });
   let response: Response;
   try {
     response = await fetcher(`${baseUrl}/psychologist/registration`, { method: 'POST', headers, body });

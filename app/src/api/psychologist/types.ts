@@ -18,7 +18,7 @@ export type Profile = {
   active_bonds?: number;
 };
 export type ProfileInput = Partial<Pick<Profile, 'profile_approach' | 'profile_specialty' | 'profile_modality' | 'profile_region' | 'profile_bio'>>;
-export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File };
+export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File; bytes?: () => Promise<Uint8Array> };
 export type RegistrationInput = { crp_region: string; crp_number: string; document: DocumentUpload };
 export type PatientSummary = {
   bond_id: number;

@@ -43,12 +43,17 @@ export async function uploadImage<T>(path: string, image: ImageUpload): Promise<
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   const body = new FormData();
-  if (image.file) body.append('image', image.file, image.name);
-  else {
-    // React Native aceita URI local, enquanto o DOM tipa esta parte como Blob.
-    body.append('image', { uri: image.uri, name: image.name, type: image.mimeType } as unknown as Blob);
-  }
+  appendFile(body, 'image', image);
   return send<T>(url, { method: 'POST', headers, body }, token);
+}
+
+type FormFile = { uri: string; name: string; mimeType: string; file?: Blob; bytes?: () => Promise<Uint8Array> };
+
+// Parte de arquivo do multipart, como no anexo da conversa. Na web vai o próprio arquivo. No
+// celular o fetch do Expo lê `bytes` e recusa a parte só com `uri`; o DOM tipa a parte como Blob.
+export function appendFile(form: FormData, field: string, { uri, name, mimeType: type, file, bytes }: FormFile): void {
+  if (file) form.append(field, file, name);
+  else form.append(field, { uri, name, type, bytes } as unknown as Blob);
 }
 
 async function send<T>(url: string, init: RequestInit, token: string | null): Promise<T> {

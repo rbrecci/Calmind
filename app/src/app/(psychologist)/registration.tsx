@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
+import { File as DeviceFile } from 'expo-file-system';
 import { ApiError } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
 import type { DocumentUpload } from '@/api/psychologist/types';
@@ -23,7 +24,9 @@ export default function Registration() {
     setError(null);
     try {
       const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/jpeg', 'image/png'], copyToCacheDirectory: true, multiple: false });
-      if (!result.canceled) setDocument(documentFromAsset(result.assets[0]));
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      setDocument({ ...documentFromAsset(asset), bytes: () => new DeviceFile(asset.uri).bytes() });
     } catch (cause) { setError(cause); }
   }
   async function submit() {

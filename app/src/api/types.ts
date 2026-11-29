@@ -53,8 +53,9 @@ export type AttachmentUpload = {
   title?: string;
 };
 
-// Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, só a URI local.
-export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File };
+// Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, a URI local e a
+// leitura do conteúdo em `bytes`.
+export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File; bytes?: () => Promise<Uint8Array> };
 
 export type RegisterInput = {
   name: string;

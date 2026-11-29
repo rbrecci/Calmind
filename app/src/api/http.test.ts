@@ -9,6 +9,12 @@ import { ApiError } from './types.ts';
 
 type Call = { url: string; method: string; headers: Record<string, string> };
 
+// FormData de mentira: o do Node converteria a parte do celular em texto.
+class FakeForm {
+  parts: unknown[][] = [];
+  append(...args: unknown[]) { this.parts.push(args); }
+}
+
 describe('cliente HTTP', () => {
   const realFetch = globalThis.fetch;
   let calls: Call[];
@@ -107,6 +113,23 @@ describe('foto e capa', () => {
     assert.ok(part instanceof File);
     assert.equal(part.name, 'foto.png');
     assert.equal(user.avatar_url, USER.avatar_url);
+  });
+
+  test('uploadProfileImage no celular manda a parte com bytes, que é o que o fetch do Expo lê', async () => {
+    respondWith(200, USER);
+    const realForm = globalThis.FormData;
+    globalThis.FormData = FakeForm as unknown as typeof FormData;
+    try {
+      const bytes = async () => new Uint8Array([1, 2, 3]);
+      await httpApi.uploadProfileImage('avatar', { uri: 'file:///cache/foto.jpg', name: 'foto.jpg', mimeType: 'image/jpeg', bytes });
+    } finally {
+      globalThis.FormData = realForm;
+    }
+    const [name, part] = (sent[0].body as FakeForm).parts[0] as [string, { uri: string; name: string; type: string; bytes?: () => Promise<Uint8Array> }];
+    assert.equal(name, 'image');
+    assert.deepEqual([part.uri, part.name, part.type], ['file:///cache/foto.jpg', 'foto.jpg', 'image/jpeg']);
+    assert.equal(typeof part.bytes, 'function');
+    assert.deepEqual(await part.bytes!(), new Uint8Array([1, 2, 3]));
   });
 
   test('uploadProfileImage vai para /me/cover quando é a capa', async () => {

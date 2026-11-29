@@ -1,3 +1,4 @@
+import { File as DeviceFile } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { ImageKind } from '@/api';
@@ -26,5 +27,6 @@ export async function pickImage(kind: ImageKind): Promise<PickedImage | null> {
     mimeType,
     size: asset.fileSize ?? asset.file?.size,
     file: asset.file,
+    bytes: () => new DeviceFile(asset.uri).bytes(),
   };
 }

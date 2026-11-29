@@ -76,6 +76,30 @@ test('multipart web usa File e cabeçalhos sem Content-Type', async () => {
   }
 });
 
+test('no celular o documento do CRP vai com bytes, que é o que o fetch do Expo lê', async () => {
+  const oldUrl = process.env.EXPO_PUBLIC_API_URL;
+  const realForm = globalThis.FormData;
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';
+  const parts: unknown[][] = [];
+  // FormData de mentira: o do Node converteria a parte do celular em texto.
+  globalThis.FormData = class { append(...args: unknown[]) { parts.push(args); } } as unknown as typeof FormData;
+  try {
+    const bytes = async () => new Uint8Array([4, 5]);
+    await submitRegistration(
+      { crp_region: '06', crp_number: '123456', document: { uri: 'file:///cache/crp.pdf', name: 'crp.pdf', mimeType: 'application/pdf', bytes } },
+      async () => new Response('{}', { status: 201 }),
+    );
+    const [name, part] = parts[2] as [string, { uri: string; name: string; type: string; bytes?: () => Promise<Uint8Array> }];
+    assert.equal(name, 'document');
+    assert.deepEqual([part.uri, part.name, part.type], ['file:///cache/crp.pdf', 'crp.pdf', 'application/pdf']);
+    assert.equal(typeof part.bytes, 'function');
+    assert.deepEqual(await part.bytes!(), new Uint8Array([4, 5]));
+  } finally {
+    globalThis.FormData = realForm;
+    if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
+  }
+});
+
 test('multipart converte falha de rede e validação em ApiError', async () => {
   const oldUrl = process.env.EXPO_PUBLIC_API_URL;
   process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';

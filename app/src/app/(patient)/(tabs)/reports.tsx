@@ -11,7 +11,7 @@ import {
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
 import { errorMessage } from '@/patient/presentation';
-import { reportStatus, unpublishWarning, type ReportStatus } from '@/patient/reports';
+import { canUnshare, reportStatus, unpublishWarning, type ReportStatus } from '@/patient/reports';
 import { ConfirmationDialog, Feedback, PatientPage } from '@/patient/ui';
 import { usePatientData } from '@/patient/use-patient-data';
 
@@ -87,7 +87,7 @@ export default function Reports() {
     {data && !error && (data.active || data.total > 0) ? <>
       {data.active
         ? <MoodPicker value={picked ?? data.todayMood} disabled={picked !== null} onChange={(mood) => void markMood(mood)} />
-        : <Text color="textSecondary">Sem vínculo ativo. Histórico somente para leitura.</Text>}
+        : <Text color="textSecondary">Sem vínculo ativo. Não é possível criar relatos, mas você ainda pode parar de compartilhar os antigos.</Text>}
       {actionError ? <Text accessibilityRole="alert" color="error">{actionError}</Text> : null}
       <MonthCalendar tone="patient" month={month} onMonthChange={changeMonth} selected={selected} onSelect={setSelected} marks={marks} />
       {data.active ? <Button tone="patient" icon="pencil" label="Novo relato" onPress={() => router.push('/new-report')} /> : null}
@@ -98,7 +98,7 @@ export default function Reports() {
         {selected ? <Button tone="patient" variant="secondary" icon="calendar" label="Ver o mês todo" onPress={() => setSelected(null)} /> : null}
         {visible.length ? <ReportFeed key={`${monthKey}-${selected}`} tone="patient" reports={visible} moods={moods}
           renderTag={(report) => <StatusTag kind={statusTagKind(reportStatus(report))} label={reportLabel[reportStatus(report)]} icon={reportIcon[reportStatus(report)]} />}
-          renderActions={(report) => data.active && report.visibility === 'shared' && !report.unpublished_at
+          renderActions={(report) => canUnshare(report)
             ? <Button tone="patient" variant="destructive" icon="eye" label="Parar de compartilhar" disabled={busy} onPress={() => setRemoving(report)} /> : null} />
           : data.total === 0 ? <EmptyState illustration="relatos" title="Você ainda não escreveu relatos" />
             : <Text color="textSecondary">{selected ? 'Nenhum relato neste dia.' : 'Nenhum relato neste mês.'}</Text>}

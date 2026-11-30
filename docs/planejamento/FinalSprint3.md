@@ -4,23 +4,23 @@ Estado em 29/11/2026. **Apresentação: sexta 04/12/2026.** Código congela na s
 
 ## Resumo
 
-A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças. Em 29/11 foram feitos os ajustes de tela e as telas de medicação e IA; depois entraram anexo, áudio e ditado, e o servidor foi atualizado. Falta testar anexo, áudio, ditado e envio de arquivos no celular, limpar o banco, gerar o APK da banca e fechar a documentação.
+A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças. Em 29/11 foram feitos os ajustes de tela e as telas de medicação e IA; depois entraram anexo, áudio e ditado, e o servidor foi atualizado. Em 29/11 o app foi testado no celular, com anexo, áudio, ditado, foto e capa funcionando. Falta limpar o banco, gerar o APK da banca e fechar a documentação.
 
 ## Entregáveis
 
 | Entregável | Estado | O que falta |
 |---|---|---|
-| Sistema completo | Backend completo nos requisitos Must; medicação, IA, anexo, áudio e ditado feitos em 29/11 | Testar anexo, áudio e ditado, limpar o banco e gerar o APK da banca |
-| Relatório de testes | Só [evidências soltas](../testes/README.md) | Juntar em um relatório |
+| Sistema completo | Backend completo nos requisitos Must; medicação, IA, anexo, áudio e ditado feitos em 29/11 | Limpar o banco e gerar o APK da banca |
+| Relatório de testes | [Escrito](../testes/relatorio-de-testes.md) em 29/11 | Revisão da equipe |
 | Documento ABNT | Parado em 23/10 | Atualizar com o estado atual |
-| Manual do usuário | Não começou | Escrever os dois manuais |
+| Manual do usuário | [Dois manuais em rascunho](../manual/README.md) | Revisão da equipe e conferência no celular |
 | Apresentação | Não começou | Slides e dois ensaios |
 
 ## O sistema hoje
 
 **No app (API real):** login, cadastro, aprovação de psicólogo, catálogo, convite, vínculo, consentimento geral, relatos por mês com calendário e humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, telas sem vínculo, carregamento em esqueleto, tempo de vínculo do paciente e quantidade de vínculos do psicólogo.
 
-**Feito no app em 29/11:** medicação em uso (os dois lados), consentimento de IA, resumo por IA (testado com o servidor), anexo e áudio na conversa e ditado no relato (a testar).
+**Feito no app em 29/11:** medicação em uso (os dois lados), consentimento de IA, resumo por IA (testado com o servidor), anexo e áudio na conversa e ditado no relato, testados no celular em 29/11.
 
 **Pronto na API e sem tela no app:** a linha do tempo consolidada do prontuário. A auditoria de leitura não tem tela.
 
@@ -28,7 +28,7 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 
 **Testes automatizados (29/11):** 364 no backend e 444 no app, todos passando. Coleção do Postman: [375 asserções, 0 falhas](../testes/2026-11-27-newman-ajustes-app.txt). Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
 
-**Nunca testado:** iPhone, upload de documento do cadastro pelo celular, escolha e recorte de foto e banner no celular e o roteiro do RNF-61 depois dos redesenhos.
+**Nunca testado:** iPhone, upload de documento do cadastro pelo celular, leitor de tela e o roteiro do RNF-61 depois dos redesenhos.
 
 **Pendências conhecidas, sem bloquear a demonstração:**
 - Em 27/11 o app caiu com `Maximum update depth exceeded` nas abas do psicólogo. A causa provável foi corrigida (o layout desmontava a navegação a cada atualização do acesso), mas a queda **não foi reproduzida**: se voltar, ligue o celular no cabo e leia `adb shell dumpsys dropbox --print data_app_crash`.

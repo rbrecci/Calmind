@@ -19,6 +19,7 @@ Para a apresentação de **sexta 04/12/2026**. A API fica na [alwaysdata, com re
 - [ ] No celular de verdade, pela rede móvel e pelo Wi-Fi: login, convite, relato, tarefa, chat, agenda, e o que já tiver tela de medicação, IA e prontuário.
 - [ ] Ensaio do plano B no notebook: MySQL, API e túnel ligados, `curl` respondendo 401.
 - [ ] Vídeo do fluxo do paciente e do psicólogo gravado e guardado em dois lugares.
+- [ ] [Vídeo em repetição](../apresentacao/README.md#vídeo-em-repetição) rodado no computador do projetor, voltando ao início sem pausa.
 - [ ] Definidos o local, o projetor e o celular da demonstração.
 
 ## 3. Na manhã de 04/12

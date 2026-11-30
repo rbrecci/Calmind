@@ -11,9 +11,9 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 | Entregável | Estado | O que falta |
 |---|---|---|
 | Sistema completo | Backend completo nos requisitos Must; medicação, IA, anexo, áudio e ditado feitos em 29/11 | Limpar o banco e gerar o APK da banca |
-| Relatório de testes | [Escrito](../testes/relatorio-de-testes.md) em 29/11 | Revisão da equipe |
+| Relatório de testes | [Escrito](../testes/relatorio-de-testes.md) em 29/11, com a coleção completa do Postman rodada no mesmo dia | Revisão da equipe |
 | Documento ABNT | Parado em 23/10 | Atualizar com o estado atual |
-| Manual do usuário | [Dois manuais em rascunho](../manual/README.md) | Revisão da equipe e conferência no celular |
+| Manual do usuário | [Dois manuais escritos](../manual/README.md), conferidos no código em 29/11 | Sem outra revisão prevista. Os passos não foram seguidos um a um no celular |
 | Apresentação | Não começou | Slides e dois ensaios |
 
 ## O sistema hoje
@@ -26,7 +26,7 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 
 **Fica como evolução futura:** push, preferências de notificação, chat em tempo real, denúncias (RF-18, RF-45), nova versão de termo pelo administrador (RF-46), aceite do contrato de serviço (RF-48), exportação dos dados (RF-31) e política de retenção (RF-47). Também ficou de fora do app a "sequência de dias" do protótipo.
 
-**Testes automatizados (29/11):** 364 no backend e 444 no app, todos passando. Coleção do Postman: [375 asserções, 0 falhas](../testes/2026-11-27-newman-ajustes-app.txt). Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
+**Testes automatizados (29/11):** 364 no backend e 445 no app, todos passando (a [saída versionada do app](../testes/2026-11-29-app.txt), com 444, é de antes do commit `db97f62`). Coleção completa do Postman na API local: [206 requisições, 388 asserções, 0 falhas](../testes/2026-11-29-newman-completo.txt), com IA simulada. Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
 
 **Nunca testado:** iPhone, upload de documento do cadastro pelo celular, leitor de tela e o roteiro do RNF-61 depois dos redesenhos.
 

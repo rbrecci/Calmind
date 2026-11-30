@@ -8,6 +8,12 @@ export function reportStatus(report: Pick<PatientReport, 'visibility' | 'unpubli
   return report.visibility === 'shared' ? 'shared' : 'private';
 }
 
+// Retirar o compartilhamento é revogação e não depende de vínculo ativo: o psicólogo anterior
+// continua lendo o histórico.
+export function canUnshare(report: Pick<PatientReport, 'visibility' | 'unpublished_at'>): boolean {
+  return reportStatus(report) === 'shared';
+}
+
 export function unpublishWarning(usedInAnalysis: boolean): string {
   return usedInAnalysis
     ? 'Este relato foi usado em uma análise anterior, que não será desfeita. Retirar o compartilhamento daqui em diante?'

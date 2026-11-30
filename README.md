@@ -56,8 +56,8 @@ Detalhes, pendências e calendário: [`FinalSprint3.md`](docs/planejamento/Final
 | Backend, frontend e primeiros testes | 2 | [`Sprint2.md`](docs/planejamento/Sprint2.md) | Entregue em 23/10 |
 | Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Em fechamento |
 | Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | Falta atualizar (parado em 23/10) |
-| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Rascunho, falta revisar |
-| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11 |
+| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Escrito; conferido no código em 29/11, não passo a passo no celular |
+| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, com a coleção do Postman do mesmo dia (388 asserções, 0 falhas, IA simulada) |
 | Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | Pendente; 04/12/2026 |
 
 O protótipo representa o produto planejado e não comprova que cada tela foi implementada.

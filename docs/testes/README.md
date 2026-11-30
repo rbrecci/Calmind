@@ -9,7 +9,8 @@ Saídas datadas de execução, com o comando usado.
 | Evidência | O que prova | Resultado |
 |-----------|-------------|-----------|
 | [php artisan test, 29/11](2026-11-29-php-artisan-test.txt) | Suíte do backend, com o `ReportPrivacyTest` (RNF-08) | 364 testes, 5539 asserções |
-| [npm test, tsc e lint, 29/11](2026-11-29-app.txt) | App | 444 testes; tsc sem erro; lint com 0 erros e 1 aviso |
+| [npm test, tsc e lint, 29/11](2026-11-29-app.txt) | App, antes do commit `db97f62` (a suíte passou depois a 445 testes) | 444 testes; tsc sem erro; lint com 0 erros e 1 aviso |
+| [Newman, coleção completa, 29/11](2026-11-29-newman-completo.txt) | Pastas 01 a 14 numa execução só, já com anexo na conversa, contra a API local no commit `894433d`, banco `calmind_test`. **A IA foi simulada** | 206 requisições, 388 asserções, 0 falhas |
 | [Newman, pastas 01 a 14, 27/11](2026-11-27-newman-ajustes-app.txt) | Coleção com humor do dia, período dos relatos, `bond_days` e `active_bonds` | Pasta 01: 9 requisições, 15 asserções. Pastas 02 a 14: 192 requisições, 360 asserções. 0 falhas |
 | [Newman, pastas 01 a 14, 26/11](2026-11-26-newman-completo.txt) | Coleção do Postman com medicação, análise por IA e prontuário. **A IA foi simulada** (`AI_PROVIDER=simulated`): prova o fluxo e as regras, não o Gemini | Pasta 01: 9 requisições, 15 asserções. Pastas 02 a 14: 185 requisições, 347 asserções. 0 falhas |
 | [Roteiro cruzado, testes e APK, 04/11](2026-11-04-roteiro-rnf-61.md) | RNF-61 com o app no Expo web | 18 de 18 verificações; 242 testes do backend; 161 do app; APK não executado em aparelho |

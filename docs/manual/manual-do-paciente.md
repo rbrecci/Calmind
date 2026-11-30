@@ -1,6 +1,6 @@
 # Calmind: manual do paciente
 
-> **RASCUNHO para revisão da equipe.** Os prints são da versão web do app, com dados fictícios (nomes, datas e remédios inventados). No celular a aparência pode ter pequenas diferenças.
+> Os prints são da versão web do app, com dados fictícios (nomes, datas e remédios inventados), e no celular a aparência pode ter pequenas diferenças. Os passos e os nomes de telas e botões foram conferidos no código em 29/11, mas não foram seguidos um a um no celular.
 
 O Calmind ajuda no intervalo entre uma sessão de terapia e a próxima: você escreve relatos, marca o humor, cumpre tarefas, conversa com o seu psicólogo, vê as consultas e acompanha a medicação que um médico prescreveu.
 
@@ -136,13 +136,13 @@ Não há print: o ditado não aparece na versão web usada para as imagens.
 
 <img src="img/paciente-09-parar-de-compartilhar.png" width="260" alt="Pop-up Parar de compartilhar com os botões Confirmar e Cancelar">
 
-1. Na aba **Relatos**, ache o relato marcado como **Compartilhado**. Se o texto for longo, toque em **Ler mais**.
+1. Na aba **Relatos**, ache o relato marcado como **Compartilhado** (o calendário mostra um mês por vez). Se o texto for longo, toque em **Ler mais**.
 2. Toque em **Parar de compartilhar**.
 3. Toque em **Confirmar**.
 
 O psicólogo deixa de ver o relato, que continua no seu histórico com a marca **Compartilhamento retirado**. Se o relato já tiver sido usado em um resumo por IA, o app avisa: esse resumo não é desfeito.
 
-**O botão só aparece com um vínculo ativo.** Se quiser retirar algum relato, faça isso antes de encerrar o vínculo.
+**Dá para fazer isso antes ou depois de encerrar o vínculo.** Sem vínculo ativo, a aba mostra o aviso **Sem vínculo ativo. Não é possível criar relatos, mas você ainda pode parar de compartilhar os antigos.** O psicólogo daquele vínculo continua lendo o que você não retirar.
 
 ## 6. Tarefas
 
@@ -193,7 +193,7 @@ Abra o item **Medicação** no Início ou em **Conta**.
 
 - **Para confirmar:** confira nome, dose, horários e origem da prescrição. Toque em **Confirmar** se estiver certo. Se não estiver, toque em **Recusar**, escreva o **Motivo da recusa** e toque em **Enviar recusa**.
 - **Doses de hoje:** depois do horário, toque em **Tomei**. Uma dose sem marcação não quer dizer que você deixou de tomar: o app não presume nada.
-- **Minhas medicações:** em um registro **Ativa**, **Suspender** encerra os lembretes, e o psicólogo vê a suspensão com a data. Para retomar é preciso um novo registro.
+- **Minhas medicações:** em um registro **Ativa**, toque em **Suspender** e depois em **Confirmar**. Os lembretes param, e o psicólogo vê a suspensão com a data. Para retomar é preciso um novo registro.
 
 **Suspender no app não é uma orientação médica.** Antes de parar um remédio, fale com o médico.
 
@@ -241,14 +241,14 @@ A sua foto e o seu banner não aparecem para outros pacientes. Podem ser vistos 
 
 **Encerrar vínculo:**
 
-1. Antes, se quiser, [pare de compartilhar](#parar-de-compartilhar) os relatos que não deseja deixar visíveis.
-2. Em **Conta**, toque em **Encerrar vínculo**.
-3. Toque em **Confirmar**.
+1. Em **Conta**, toque em **Encerrar vínculo**.
+2. Toque em **Confirmar**.
 
 O que acontece depois:
 
-- o histórico fica disponível só para leitura e não há novas mensagens, relatos ou tarefas;
-- **o psicólogo daquele vínculo continua podendo ler o que já estava compartilhado com ele**;
+- o histórico fica disponível para leitura e não há novas mensagens, relatos ou tarefas;
+- **o psicólogo daquele vínculo continua podendo ler os relatos compartilhados que você não retirar**;
+- você pode [parar de compartilhar](#parar-de-compartilhar) um relato antes ou depois de encerrar o vínculo;
 - um psicólogo novo não vê os relatos feitos com o anterior;
 - você pode procurar outro profissional.
 

@@ -10,11 +10,13 @@ Sprint 3. Escrito em 29/11/2026. Reúne as evidências desta pasta e a rodada de
 | Suíte do app (`npm test`) | 29/11 | 444 testes em 59 grupos, todos passando | [saída](2026-11-29-app.txt) |
 | Checagem de tipos (`npx tsc --noEmit`) | 29/11 | Sem erro | [saída](2026-11-29-app.txt) |
 | Lint (`npx eslint .`) | 29/11 | 0 erros e 1 aviso, em arquivo gerado que não entra no git | [saída](2026-11-29-app.txt) |
-| Coleção do Postman (Newman), pastas 01 a 14 | 27/11 (última rodada completa versionada) | 201 requisições, 375 asserções, 0 falhas | [saída](2026-11-27-newman-ajustes-app.txt) |
+| Coleção do Postman (Newman), pastas 01 a 14 | 29/11 | 206 requisições, 388 asserções, 0 falhas, com IA simulada | [saída](2026-11-29-newman-completo.txt) |
 | Roteiro cruzado do RNF-61 | 04/11 | 18 de 18 verificações, com o app na versão web | [registro](2026-11-04-roteiro-rnf-61.md) |
 | Teste manual em celular | 29/11 | Ver a seção 6 | Informado pela equipe, sem evidência versionada |
 
-As duas suítes de 29/11 rodaram sobre o commit `9705052`.
+As duas suítes de 29/11 rodaram sobre o commit `9705052`, e a coleção do Postman sobre o `894433d`.
+
+Depois dessas rodadas, o commit `db97f62` passou a permitir parar de compartilhar sem vínculo ativo, e a suíte do app foi a 445 testes, todos passando; a saída versionada, com 444, é de antes da mudança.
 
 **Leia junto a seção 7:** ela diz o que não foi testado e até onde cada resultado vale.
 
@@ -25,7 +27,7 @@ As duas suítes de 29/11 rodaram sobre o commit `9705052`.
 | Testes de funcionalidade do backend | PHPUnit, pelo `php artisan test` | Rotas da API e do painel web, regras de negócio, autorização e banco | MySQL local, banco `calmind_test`. PHP 8.2.12 |
 | Testes do app | `node --test` | Regras, cálculos, clientes HTTP e mocks do app, sem desenhar tela | Dados fictícios em memória. Node 24.15.0 |
 | Checagem estática do app | TypeScript e ESLint | Tipos e padrão de código | Código-fonte |
-| Contrato da API | Coleção do Postman rodada pelo Newman | Requisições reais contra a API em execução local | Banco `calmind` local, dados fictícios |
+| Contrato da API | Coleção do Postman rodada pelo Newman | Requisições reais contra a API em execução local | Em 29/11, banco `calmind_test` recriado com a massa do seed; dados fictícios |
 | Roteiro cruzado | Navegador Edge dirigido por script | Painel web e app web usando a mesma API | Dados fictícios |
 | Teste manual | Celular Android 13 | APK de release contra a API publicada | Dados fictícios |
 
@@ -56,7 +58,7 @@ Os testes do backend recriam o banco `calmind_test` e precisam do MySQL ligado.
 
 ## 4. Suíte do app
 
-444 testes, agrupados pela pasta em `app/src/`.
+444 testes na rodada versionada (445 depois do `db97f62`, ver a seção 1), agrupados pela pasta em `app/src/`.
 
 | Pasta | O que cobre | Testes |
 |---|---|---|
@@ -147,10 +149,10 @@ Também não há, neste repositório, evidência de:
 
 ### Limites das evidências
 
-- **Postman:** a última rodada completa versionada é a de 27/11, anterior ao anexo na conversa. Depois do anexo, só as pastas 01 a 08 foram rodadas localmente (212 asserções, 0 falhas), sem saída versionada e antes de uma última correção no envio. Isso não é uma rodada completa e não substitui uma nova.
-- **IA:** a rodada de 26/11 do Newman usou IA simulada. A saída de 27/11 não registra o provedor. O teste manual de 29/11 também não tem registro de qual provedor respondeu.
+- **Postman:** a rodada de 29/11 foi contra a API local, no servidor embutido do PHP, com banco de teste recriado. Ela não exercita o servidor publicado, o proxy nem o app, e cobre só o que a coleção pede e confere. A coleção não passa pelo painel web.
+- **IA:** as rodadas de 26/11 e 29/11 do Newman usaram IA simulada: provam o fluxo e as regras, não o Gemini. A saída de 27/11 não registra o provedor. O teste manual de 29/11 também não tem registro de qual provedor respondeu.
 - **RNF-61:** o roteiro de 04/11 usou o app na versão web, não o celular, e não tem saída bruta nem script versionados.
-- **App:** os 444 testes cobrem regras e comunicação com a API, não a aparência das telas.
+- **App:** os testes cobrem regras e comunicação com a API, não a aparência das telas. A retirada de compartilhamento sem vínculo ativo (`db97f62`) não entrou no teste manual no aparelho.
 - **Backend:** os testes rodam em ambiente local, com banco de teste. Eles não provam a configuração do servidor publicado.
 - **Requisitos não funcionais:** este relatório não é uma conferência requisito a requisito. Os que dependem de inspeção do servidor, como o tráfego cifrado (RNF-01), não têm evidência aqui.
 

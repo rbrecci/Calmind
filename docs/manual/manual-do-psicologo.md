@@ -1,6 +1,6 @@
 # Calmind: manual do psicólogo
 
-> **RASCUNHO para revisão da equipe.** Os prints são da versão web do app, com dados fictícios (nomes, datas e remédios inventados). No celular a aparência pode ter pequenas diferenças.
+> Os prints são da versão web do app, com dados fictícios (nomes, datas e remédios inventados), e no celular a aparência pode ter pequenas diferenças. Os passos e os nomes de telas e botões foram conferidos no código em 29/11, mas não foram seguidos um a um no celular.
 
 O Calmind ajuda a acompanhar o paciente entre uma sessão e a próxima: relatos compartilhados, humor, tarefas, conversa, agenda, medicação em uso e resumos com inteligência artificial (IA).
 
@@ -72,7 +72,7 @@ Se o cadastro for recusado, a tela mostra a justificativa: corrija e toque em **
 3. Preencha **Abordagem**, **Especialidade**, **Modalidade** (**Online**, **Presencial** ou **Online e presencial**), **Região de atendimento** e **Sobre você**.
 4. Toque em **Salvar e publicar no catálogo**. Para guardar sem publicar, use **Salvar perfil**.
 
-Para publicar, o campo **Sobre você** não pode ficar vazio. Não escreva preço em nenhum campo: a publicação é recusada se o texto falar em valor, honorário, reais, desconto, promoção, grátis ou gratuito.
+Para publicar, o campo **Sobre você** não pode ficar vazio. Não fale de preço em nenhum campo: a publicação é recusada se o texto trouxer "R$" seguido de número ou as palavras preço, valor, honorário, reais, desconto, promoção, grátis ou gratuito.
 
 **Foto e banner:** no botão do lápis, no banner, use **Trocar foto**, **Trocar banner**, **Remover foto** ou **Remover banner** (imagem da galeria, até 2 MB). Com o perfil no catálogo, os pacientes veem essas imagens.
 
@@ -97,9 +97,10 @@ Você só acessa dados de paciente com quem tem vínculo.
 
 <img src="img/psicologo-03-convite.png" width="260" alt="Tela Convite com um código fictício, a validade e o botão Revogar convite">
 
-1. Toque em **Gerar convite**.
-2. Passe o código de 8 caracteres ao paciente. Ele usa **Tenho um código** e o vínculo começa na hora.
-3. Para cancelar o código, toque em **Revogar convite** e em **Confirmar**.
+1. Na tela **Pacientes**, toque em **Gerar convite**. Abre a tela **Convite**.
+2. Toque em **Gerar convite** de novo para criar o código.
+3. Passe o código de 8 caracteres ao paciente. Ele usa **Tenho um código** e o vínculo começa na hora.
+4. Para cancelar o código, toque em **Revogar convite** e em **Confirmar**.
 
 O código vale uma vez só e por 7 dias. **Anote antes de sair da tela:** ao voltar, o app não mostra o código de novo.
 
@@ -124,7 +125,7 @@ Toque em um paciente. A tela mostra o estado do vínculo (**Ativo** ou **Encerra
 
 O calendário mostra um mês por vez: a cor do dia é o humor que o paciente marcou e o ponto indica relato compartilhado. Toque no dia para filtrar e em **Ver o mês todo** para voltar. Em textos longos, use **Ler mais**.
 
-Você vê **apenas relatos compartilhados**. Se o paciente parar de compartilhar um relato, ele sai da sua lista. A ausência de relato não significa que o paciente não escreveu.
+Você vê **apenas relatos compartilhados**. Se o paciente parar de compartilhar um relato, o que ele pode fazer mesmo depois de encerrado o vínculo, o relato sai da sua lista. A ausência de relato não significa que o paciente não escreveu.
 
 ### Paciente menor de idade
 
@@ -146,7 +147,7 @@ Na aba **Tarefas** do prontuário:
 1. Em **Nova tarefa**, preencha **Título da tarefa**, **Descrição da tarefa (opcional)** e **Prazo** (DD/MM/AAAA, de hoje em diante).
 2. Toque em **Salvar tarefa**.
 
-Cada tarefa aparece como **Pendente** ou **Concluída**. As pendentes têm **Editar** e **Arquivar**. A tarefa arquivada sai da lista.
+Cada tarefa aparece como **Pendente** ou **Concluída**. As pendentes têm **Editar** e **Arquivar** (que pede **Confirmar**). A tarefa arquivada sai da lista.
 
 ## 7. Conversa
 
@@ -201,7 +202,7 @@ Os textos "SIMULADO, sem IA real" dos prints são dados de demonstração.
 2. Escolha o período, terminando hoje: **7 dias**, **15 dias** ou **30 dias**.
 3. Toque em **Gerar resumo**. Pode levar um pouco mais de um minuto.
 4. **Revise o texto.** Ele é uma sugestão, pode errar e não é diagnóstico. Edite o que for preciso.
-5. Toque em **Confirmar** para guardar, ou em **Descartar** para apagar.
+5. Toque em **Confirmar** para guardar. Para apagar, toque em **Descartar** e depois em **Confirmar** na janela que abre.
 
 Regras:
 
@@ -233,9 +234,11 @@ Em **Conta** (engrenagem) há **Meu perfil**, **Notificações**, **Meus pacient
 
 O paciente passa para a lista **Encerrados**. O histórico daquele vínculo continua disponível somente para leitura, e não há novas tarefas, mensagens, consultas ou medicações. O paciente também pode encerrar o vínculo.
 
+O paciente pode parar de compartilhar um relato antes ou depois do encerramento. Você continua lendo os relatos compartilhados que ele não retirar.
+
 ## 13. Painel web
 
-Além do app, há um painel no navegador com **somente tarefas e agenda**. Endereço, conforme a [documentação de hospedagem](../engenharia/hospedagem-alwaysdata.md): `https://calmind-api.vercel.app/psychologist/login`. Entre com o mesmo **E-mail** e **Senha** do app e toque em **Entrar**. Não há print do painel neste rascunho.
+Além do app, há um painel no navegador com **somente tarefas e agenda**. Endereço, conforme a [documentação de hospedagem](../engenharia/hospedagem-alwaysdata.md): `https://calmind-api.vercel.app/psychologist/login`. Entre com o mesmo **E-mail** e **Senha** do app e toque em **Entrar**. Não há print do painel neste manual.
 
 **Tarefas terapêuticas**
 

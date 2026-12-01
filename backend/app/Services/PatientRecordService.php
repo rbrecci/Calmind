@@ -38,7 +38,7 @@ class PatientRecordService
 
         // todos os vinculos deste psicologo com este paciente: o historico de um vinculo encerrado continua dele
         $bondIds = Bond::query()->where('psychologist_id', $bond->psychologist_id)->where('patient_id', $bond->patient_id)
-            ->whereIn('status', ['active', 'ended'])->pluck('id');
+            ->readable()->pluck('id');
 
         $timeline = collect()
             ->concat($this->sharedReportItems($bondIds, $from, $to, $request))

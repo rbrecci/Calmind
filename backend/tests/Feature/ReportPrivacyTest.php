@@ -188,6 +188,7 @@ class ReportPrivacyTest extends TestCase
             'psychologist_id' => $psychologist->id,
             'status' => $status,
             'responded_at' => $status === 'pending' ? null : now(),
+            'accepted_at' => $status === 'pending' ? null : now(),
             'ended_at' => $status === 'ended' ? now() : null,
         ]);
     }

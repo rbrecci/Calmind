@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -45,6 +46,14 @@ class Bond extends BaseModel
         $end = $this->ended_at ?? now();
 
         return (int) $this->accepted_at->copy()->startOfDay()->diffInDays($end->copy()->startOfDay());
+    }
+
+    // Historico que o psicologo pode ler: ativo, ou encerrado depois do aceite. Recusa e cancelamento
+    // gravam 'ended' sem accepted_at e nunca viraram vinculo, entao ficam fora (mesma regra de UserPolicy)
+    public function scopeReadable(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where($this->qualifyColumn('status'), 'active')
+            ->orWhere(fn (Builder $q) => $q->where($this->qualifyColumn('status'), 'ended')->whereNotNull($this->qualifyColumn('accepted_at'))));
     }
 
     public function patient(): BelongsTo

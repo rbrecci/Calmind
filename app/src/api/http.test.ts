@@ -42,32 +42,10 @@ describe('cliente HTTP', () => {
     let expired = 0;
     setUnauthorizedHandler(() => { expired++; });
     respondWith(401, { message: 'Nao autenticado.' });
-    await assert.rejects(httpApi.catalogPsychologists());
+    await assert.rejects(httpApi.me());
     assert.equal(expired, 1);
     await assert.rejects(httpApi.login({ email: 'teste@calmind.test', password: 'incorreta' }));
     assert.equal(expired, 1);
-  });
-
-  test('catalogPsychologists faz GET em /catalog/psychologists com o token', async () => {
-    respondWith(200, { data: [], meta: { total: 0, page: 1, per_page: 20 } });
-
-    const list = await httpApi.catalogPsychologists();
-
-    assert.equal(calls[0].url, 'http://api.teste/api/v1/catalog/psychologists');
-    assert.equal(calls[0].method, 'GET');
-    assert.equal(calls[0].headers.Authorization, 'Bearer token-de-teste');
-    assert.deepEqual(list.data, []);
-  });
-
-  test('catalogPsychologists repassa o 403 com a mensagem da API', async () => {
-    respondWith(403, { message: 'A busca por profissionais é liberada depois que o vínculo atual for encerrado.' });
-
-    await assert.rejects(httpApi.catalogPsychologists(), (error: unknown) => {
-      assert.ok(error instanceof ApiError);
-      assert.equal(error.status, 403);
-      assert.match(error.message, /vínculo atual/);
-      return true;
-    });
   });
 });
 

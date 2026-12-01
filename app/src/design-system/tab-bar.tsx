@@ -4,7 +4,7 @@ import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-
 import { CommonActions } from 'expo-router/react-navigation';
 
 import { Text } from './text';
-import { Colors, MaxContentWidth, MinTouchTarget, Palette, Radius, RoleColors, Spacing } from './tokens';
+import { Colors, MaxContentWidth, MinTouchTarget, Radius, RoleColors, Spacing } from './tokens';
 import { FontFamily } from './typography';
 
 export type TabBarProps = BottomTabBarProps & { tone: 'patient' | 'psychologist' };
@@ -81,8 +81,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.one,
     borderWidth: 1,
-    // Borda de contorno do cartão, não de controle: o cinza claro basta, como no protótipo.
-    borderColor: Palette.light.base,
     borderRadius: Radius.md,
     backgroundColor: Colors.background,
   },

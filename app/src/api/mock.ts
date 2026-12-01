@@ -1,5 +1,5 @@
 import { getAuthToken } from './auth-token.ts';
-import { ApiError, type Api, type CatalogPsychologist, type FieldErrors, type PatientTask, type User } from './types.ts';
+import { ApiError, type Api, type FieldErrors, type User } from './types.ts';
 
 // Mock do contrato (docs/api/contrato-api.md): devolve o mesmo formato, os mesmos códigos e as
 // mesmas mensagens genéricas da API real. Só dado fictício, em qualquer ambiente (RNF-63).
@@ -15,34 +15,6 @@ const SEED_USERS: StoredUser[] = [
   { id: 1, name: 'Paciente de Teste', email: 'paciente@calmind.test', password: 'senha-de-teste-123', role: 'patient', avatar_url: null, cover_url: null },
   { id: 2, name: 'Psicóloga de Teste', email: 'psicologo@calmind.test', password: 'senha-de-teste-123', role: 'psychologist', avatar_url: null, cover_url: null },
   { id: 3, name: 'Administrador', email: 'admin@plataforma.local', password: 'admin-de-teste-123', role: 'admin', avatar_url: null, cover_url: null },
-];
-
-// Profissionais aprovados e publicados, já na ordem neutra do contrato (nome, depois id).
-const CATALOG: CatalogPsychologist[] = [
-  {
-    id: 2,
-    name: 'Atticus Finch',
-    crp: '06/000002',
-    approach: 'Psicanálise',
-    specialty: 'Luto e relacionamentos',
-    modality: 'ambos',
-    region: 'Campinas, SP',
-    bio: 'Escuta clínica para adultos em momentos de perda e mudança.',
-    avatar_url: null,
-    cover_url: null,
-  },
-  {
-    id: 1,
-    name: 'Hermione Granger',
-    crp: '06/000001',
-    approach: 'Terapia cognitivo-comportamental',
-    specialty: 'Ansiedade e estresse',
-    modality: 'online',
-    region: 'São Paulo, SP',
-    bio: 'Atendo adolescentes e adultos com foco em ansiedade.',
-    avatar_url: null,
-    cover_url: null,
-  },
 ];
 
 const REQUIRED = 'Este campo é obrigatório.';
@@ -70,16 +42,6 @@ export function createMockApi({ delayMs = 0 }: { delayMs?: number } = {}): Api {
   // restauração da sessão com o mock (a API real faz isso por token persistido no servidor).
   const revokedTokens = new Set<string>();
   let nextUserId = users.length + 1;
-  const tasks: PatientTask[] = [{
-    id: 1,
-    bond_id: 1,
-    title: 'Registrar uma atividade da semana',
-    description: 'Anote algo que trouxe bem-estar nesta semana.',
-    due_date: null,
-    status: 'pending',
-    completed_at: null,
-    created_at: '2026-10-21T12:00:00-03:00',
-  }];
 
   const wait = () => new Promise<void>((resolve) => setTimeout(resolve, delayMs));
   const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -169,34 +131,6 @@ export function createMockApi({ delayMs = 0 }: { delayMs?: number } = {}): Api {
     async me() {
       await wait();
       return publicUser(authenticate().user);
-    },
-
-    async patientTasks() {
-      await wait();
-      const { user } = authenticate();
-      if (user.role !== 'patient') throw new ApiError(403, 'Este perfil não pode acessar tarefas de paciente.');
-      const visibleTasks = user.id === 1 ? tasks.map((task) => ({ ...task })) : [];
-      return { data: visibleTasks, meta: { total: visibleTasks.length, page: 1, per_page: 20 } };
-    },
-
-    async completePatientTask(id) {
-      await wait();
-      const { user } = authenticate();
-      if (user.role !== 'patient') throw new ApiError(403, 'Este perfil não pode concluir tarefas de paciente.');
-      const task = user.id === 1 ? tasks.find((candidate) => candidate.id === id) : null;
-      if (!task) throw new ApiError(404, 'Tarefa não encontrada.');
-      if (task.status === 'pending') {
-        task.status = 'completed';
-        task.completed_at = new Date().toISOString();
-      }
-      return { ...task };
-    },
-
-    async catalogPsychologists() {
-      await wait();
-      const { user } = authenticate();
-      if (user.role !== 'patient') throw new ApiError(403, 'Este perfil não pode consultar o catálogo de profissionais.');
-      return { data: CATALOG.map((item) => ({ ...item })), meta: { total: CATALOG.length, page: 1, per_page: 20 } };
     },
 
     // Sem servidor para guardar o arquivo, a própria URI local escolhida faz as vezes da URL.

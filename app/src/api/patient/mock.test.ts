@@ -167,6 +167,13 @@ test('catálogo filtra por abordagem, especialidade, região e modalidade como a
   assert.deepEqual(await names({ approach: '', region: '  ' }), ['Atticus Finch', 'Hermione Granger']);
 });
 
+// RNF-21 e RNF-23: o formato do contrato é fechado e não tem preço, nota nem ranking.
+test('catálogo não expõe preço, nota, estrela nem ranking', async () => {
+  const api = createPatientMock({ scenario: 'sem-vinculo' });
+  const text = JSON.stringify(await api.catalogPsychologists());
+  assert.doesNotMatch(text, /price|preco|preço|rating|nota|stars|estrela|rank/i);
+});
+
 test('catálogo sem resultado devolve lista vazia e modalidade desconhecida é recusada', async () => {
   const api = createPatientMock({ scenario: 'sem-vinculo' });
   const none: CatalogQuery = { approach: 'Gestalt' };

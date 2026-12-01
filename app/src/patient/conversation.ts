@@ -3,8 +3,6 @@ import type { AttachmentUpload } from '../api/types.ts';
 import { loadRecentMessages, MESSAGE_PAGE_SIZE, mergeMessages } from '../conversation/message-window.ts';
 import { errorMessage } from './presentation.ts';
 
-export { mergeMessages };
-
 // O que já se sabe da conversa de um vínculo. Mora no estado da tela, e por isso morre no logout;
 // sobrevive à troca de foco, para não baixar tudo de novo. `lastId` é o último id recebido do
 // servidor e `firstPage`, a página mais antiga carregada.

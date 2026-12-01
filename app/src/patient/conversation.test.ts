@@ -3,7 +3,8 @@ import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
 import { ApiError } from '../api/types.ts';
 import type { Message, PatientApi } from '../api/patient/types.ts';
-import { deliverMessage, historyFor, lastOwnMessageId, mergeMessages, watchConversation } from './conversation.ts';
+import { mergeMessages } from '../conversation/message-window.ts';
+import { deliverMessage, historyFor, lastOwnMessageId, watchConversation } from './conversation.ts';
 
 const message: Message = { id: 1, bond_id: 8, sender_user_id: 2, mine: false, body: 'Olá', sent_at: '2026-10-29T08:00:00-03:00', read_at: null };
 

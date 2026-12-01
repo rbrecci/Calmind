@@ -10,7 +10,6 @@ import {
   isAppointmentConflict,
   lastOwnMessageId,
   localAppointmentIso,
-  mergeMessages,
   notificationText,
   recordIsEmpty,
   patientSummaryView,
@@ -199,25 +198,6 @@ describe('notificationText', () => {
     assert.equal(notificationText('appointment.upcoming'), 'Você tem uma consulta nas próximas 24 horas');
     assert.equal(notificationText('bond.ended'), 'Um vínculo foi encerrado');
     assert.equal(notificationText('tipo.novo'), 'Você recebeu uma notificação');
-  });
-});
-
-const message: Message = {
-  id: 40, bond_id: 8, sender_user_id: 21, mine: false, body: 'Bom dia.',
-  sent_at: '2026-10-29T08:15:00-03:00', read_at: null,
-};
-
-describe('mergeMessages', () => {
-  test('mescla páginas e atualiza leitura sem duplicar nem modificar as fontes', () => {
-    const current = [{ ...message, id: 41 }, message];
-    const incoming = [{ ...message, read_at: '2026-10-29T08:16:00-03:00' }, { ...message, id: 42 }];
-    const merged = mergeMessages(current, incoming);
-
-    assert.deepEqual(merged.map((entry) => entry.id), [40, 41, 42]);
-    assert.equal(merged[0].read_at, '2026-10-29T08:16:00-03:00');
-    assert.equal(message.read_at, null);
-    assert.deepEqual(current.map((entry) => entry.id), [41, 40]);
-    assert.deepEqual(mergeMessages([], []), []);
   });
 });
 

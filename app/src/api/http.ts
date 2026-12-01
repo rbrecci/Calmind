@@ -1,6 +1,6 @@
 import { getAuthToken, notifyUnauthorized } from './auth-token.ts';
 import {
-  ApiError, type Api, type CatalogList, type FieldErrors, type ImageUpload, type PatientTask, type PatientTaskList, type User,
+  ApiError, type Api, type FieldErrors, type ImageUpload, type User,
 } from './types.ts';
 
 // Lida a cada chamada, e não no topo do arquivo, para o app abrir com USE_MOCK=true sem precisar de URL.
@@ -85,9 +85,6 @@ export const httpApi: Api = {
   login: (input) => request<{ token: string }>('POST', '/auth/login', input),
   logout: () => request<unknown>('POST', '/auth/logout').then(() => undefined),
   me: () => request<User>('GET', '/me'),
-  patientTasks: () => request<PatientTaskList>('GET', '/patient/tasks'),
-  completePatientTask: (id) => request<PatientTask>('POST', `/patient/tasks/${id}/complete`),
-  catalogPsychologists: () => request<CatalogList>('GET', '/catalog/psychologists'),
   uploadProfileImage: (kind, image) => uploadImage<User>(`/me/${kind}`, image),
   removeProfileImage: (kind) => request<User>('DELETE', `/me/${kind}`),
 };

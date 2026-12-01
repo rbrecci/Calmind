@@ -80,11 +80,6 @@ export type PatientTask = {
   created_at: string;
 };
 
-export type PatientTaskList = {
-  data: PatientTask[];
-  meta: { total: number; page: number; per_page: number };
-};
-
 export type Modality = 'online' | 'presencial' | 'ambos';
 
 // Contrato 3.4 (GET /catalog/psychologists). A lista de campos é fechada: sem preço, nota ou
@@ -98,11 +93,6 @@ export type CatalogPsychologist = ProfileImages & {
   modality: Modality | null;
   region: string | null;
   bio: string | null;
-};
-
-export type CatalogList = {
-  data: CatalogPsychologist[];
-  meta: { total: number; page: number; per_page: number };
 };
 
 export type LoginInput = {
@@ -132,9 +122,6 @@ export type Api = {
   login(input: LoginInput): Promise<{ token: string }>; // POST /auth/login
   logout(): Promise<void>; // POST /auth/logout
   me(): Promise<User>; // GET /me
-  patientTasks(): Promise<PatientTaskList>; // GET /patient/tasks
-  completePatientTask(id: number): Promise<PatientTask>; // POST /patient/tasks/{id}/complete
-  catalogPsychologists(): Promise<CatalogList>; // GET /catalog/psychologists
   uploadProfileImage(kind: ImageKind, image: ImageUpload): Promise<User>; // POST /me/{avatar|cover}, multipart
   removeProfileImage(kind: ImageKind): Promise<User>; // DELETE /me/{avatar|cover}
 };

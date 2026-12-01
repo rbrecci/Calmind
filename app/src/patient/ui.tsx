@@ -3,10 +3,8 @@ import { Modal, StyleSheet, View } from 'react-native';
 
 import { Appear, Button, Colors, confirmationVariants, MaxContentWidth, Radius, Screen, Skeleton, Spacing, Text, type ConfirmationKind, type SkeletonVariant } from '@/design-system';
 
-// Tela empilhada já mostra o título no cabeçalho: repetir aqui seria dizer a mesma coisa duas vezes.
-export function PatientPage({ title, children, onRefresh, header, footer, onScrollOffset, scrollExtraSpace }: {
-  title?: string; children: ReactNode; onRefresh?: () => Promise<void>; header?: ReactNode; footer?: ReactNode;
-  onScrollOffset?: (offset: number) => void; scrollExtraSpace?: number;
+export function PatientPage({ children, onRefresh, header, footer }: {
+  children: ReactNode; onRefresh?: () => Promise<void>; header?: ReactNode; footer?: ReactNode;
 }) {
   // O indicador acompanha só o gesto: o recarregamento de quando a aba ganha foco já aparece no
   // indicador de rolagem, sem inserir aviso de texto no conteúdo.
@@ -15,9 +13,7 @@ export function PatientPage({ title, children, onRefresh, header, footer, onScro
     setRefreshing(true);
     void onRefresh().finally(() => setRefreshing(false));
   } : undefined;
-  return <Screen scroll refreshing={refreshing} onRefresh={refresh} header={header} footer={footer}
-    onScrollOffset={onScrollOffset} scrollExtraSpace={scrollExtraSpace}>
-    {title ? <Text variant="h4">{title}</Text> : null}
+  return <Screen scroll refreshing={refreshing} onRefresh={refresh} header={header} footer={footer}>
     {children}
   </Screen>;
 }

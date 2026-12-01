@@ -11,13 +11,6 @@ function neverAccepted(bond: PatientBond): boolean {
   return bond.status === 'ended' && !bond.accepted_at;
 }
 
-export function bondStatusText(bond: PatientBond): string {
-  if (bond.status === 'active') return 'Seu acompanhamento está ativo.';
-  if (bond.status === 'pending') return 'Aguardando resposta do profissional';
-  if (neverAccepted(bond)) return bond.responded_at === null ? 'Solicitação cancelada.' : 'Solicitação recusada.';
-  return 'Vínculo encerrado. O histórico está disponível somente para leitura.';
-}
-
 // Pedido que nunca foi aceito não tem conversa para reabrir.
 export function bondsWithConversation(bonds: PatientBond[]): PatientBond[] {
   return bonds.filter((b) => b.status !== 'pending' && !neverAccepted(b));

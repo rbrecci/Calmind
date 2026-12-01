@@ -144,9 +144,3 @@ export function notificationText(type: string, actorName?: string | null): strin
   if (type === 'medication.suspended') return 'Um paciente suspendeu uma medicação em uso';
   return 'Você recebeu uma notificação';
 }
-
-export function mergeMessages(current: Message[], incoming: Message[]): Message[] {
-  const messages = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) messages.set(message.id, message);
-  return [...messages.values()].sort((a, b) => a.id - b.id);
-}

@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { HeaderShownContext } from 'expo-router/react-navigation';
 // O expo-router não reexporta este contexto num caminho público; é o mesmo módulo que a barra de abas usa.
@@ -32,8 +32,6 @@ type ScreenProps = {
   edgeToEdge?: boolean;
   // Troca o tom do fundo dado pelo layout. Os consentimentos são neutros dentro do lado.
   tone?: ButtonTone;
-  onScrollOffset?: (offset: number) => void;
-  scrollExtraSpace?: number;
 };
 
 // Base de toda tela: fundo quase branco (a identidade pede fundo majoritariamente branco), num
@@ -49,10 +47,7 @@ export function Screen({
   header,
   edgeToEdge = false,
   tone,
-  onScrollOffset,
-  scrollExtraSpace = 0,
 }: ScreenProps) {
-  const { height } = useWindowDimensions();
   const contextTone = useContext(ScreenToneContext);
   const gradient = ScreenGradients[tone ?? contextTone];
   // O cabeçalho já desconta a barra de status e a barra de abas já desconta a borda de baixo.
@@ -65,8 +60,7 @@ export function Screen({
   // A barra de abas flutua por cima da tela: o fim do conteúdo rolado precisa passar dela. Com
   // rodapé, quem sobe é a moldura inteira, e o campo de mensagem fica logo acima da barra.
   const aboveTabBar = tabBarHeight ? { paddingBottom: tabBarHeight + (footer ? 0 : Spacing.four) } : null;
-  const containerStyle = [styles.container, center && styles.center, edgeToEdge && styles.edgeToEdge, !footer && aboveTabBar,
-    scrollExtraSpace > 0 && { minHeight: height + scrollExtraSpace }];
+  const containerStyle = [styles.container, center && styles.center, edgeToEdge && styles.edgeToEdge, !footer && aboveTabBar];
   const frameRef = useRef<View>(null);
   const [frameTop, setFrameTop] = useState(0);
 
@@ -75,8 +69,6 @@ export function Screen({
       contentContainerStyle={containerStyle}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      onScroll={onScrollOffset ? (event) => onScrollOffset(event.nativeEvent.contentOffset.y) : undefined}
-      scrollEventThrottle={16}
       // Com rodapé, quem desvia do teclado é o KeyboardAvoidingView; ajustar aqui também dobraria o recuo.
       automaticallyAdjustKeyboardInsets={!footer}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}>

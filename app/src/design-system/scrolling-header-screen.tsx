@@ -14,13 +14,12 @@ type Props = {
   children: ReactNode;
   onRefresh: () => Promise<void>;
   tone?: 'patient' | 'psychologist';
-  loading?: boolean;
 };
 
 // O topo rola inteiro por trás da barra transparente nos cantos. A barra desce junto com o dedo,
 // calculada na thread de UI: nada muda de tamanho durante a rolagem, e o encaixe é do próprio
 // sistema de rolagem.
-export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children, onRefresh, tone = 'patient', loading = false }: Props) {
+export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children, onRefresh, tone = 'patient' }: Props) {
   const [expandedHeight, setExpandedHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(80);
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -60,7 +59,7 @@ export function ScrollingHeaderScreen({ expandedHeader, compactHeader, children,
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
       <View>
         <Reanimated.View style={expandedStyle} onLayout={(event) => setExpandedHeight(event.nativeEvent.layout.height)}>{expandedHeader}</Reanimated.View>
-        <View style={[styles.surface, { minHeight: loading ? Math.max(0, viewportHeight - expandedHeight + Radius.lg) : viewportHeight + Radius.lg, paddingBottom: tabBarHeight + Spacing.four }]}>
+        <View style={[styles.surface, { minHeight: viewportHeight + Radius.lg, paddingBottom: tabBarHeight + Spacing.four }]}>
           <LinearGradient colors={ScreenGradients[tone].colors} locations={ScreenGradients[tone].locations}
             style={[StyleSheet.absoluteFill, { top: -expandedHeight + Radius.lg }]} />
           <View style={styles.body}>{children}</View>

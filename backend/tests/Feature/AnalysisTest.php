@@ -105,6 +105,23 @@ class AnalysisTest extends TestCase
         });
     }
 
+    // O prompt tem teto de tamanho: o relato que ficou de fora nao pode aparecer como usado na analise
+    public function test_only_reports_that_fit_the_prompt_are_linked_to_the_analysis(): void
+    {
+        Report::factory()->count(9)->forBond($this->bond)->create(['body' => str_repeat('a', 4000)]);
+
+        $this->generate();
+
+        $sent = 0;
+        Http::assertSent(function (Request $request) use (&$sent) {
+            $sent = substr_count(json_encode($request->data(), JSON_UNESCAPED_UNICODE), '[Relato ');
+
+            return true;
+        });
+        $this->assertLessThan(11, $sent);
+        $this->assertDatabaseCount('analysis_reports', $sent);
+    }
+
     public function test_without_vigent_ai_consent_nothing_is_read_or_sent(): void
     {
         $acceptance = $this->bond->patient->user->consentAcceptances()

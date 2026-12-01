@@ -10,9 +10,9 @@ import { FontFamily } from './typography';
 export type TabBarProps = BottomTabBarProps & { tone: 'patient' | 'psychologist' };
 
 // Barra de abas flutuante: cartão branco solto das bordas, ícone de contorno e rótulo embaixo.
-// A aba ativa ganha a pílula no tom claro do lado atrás do ícone, e o ícone no tom escuro do
-// lado (a base some sobre a pílula). O rótulo ativo continua Dark, no peso dos títulos: verde e
-// rosa reprovam como texto no branco (RNF-35), e o rótulo fica no degrau small, o piso de 14.
+// A aba ativa marca só o ícone, no tom escuro do lado; a pílula não tem fundo e serve de âncora
+// ao contador. O rótulo ativo continua Dark, no peso dos títulos: verde e rosa reprovam como
+// texto no branco (RNF-35), e o rótulo fica no degrau small, o piso de 14.
 // Entra no `tabBar` do layout de abas; o contador e o nome lido vêm das opções de cada aba.
 export function TabBar({ tone, state, descriptors, navigation, insets }: TabBarProps) {
   // A altura medida vai para o BottomTabBarHeightContext, e é com ela que o `Screen` deixa o fim

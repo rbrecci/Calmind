@@ -282,7 +282,7 @@ summary:hover{color:#714675}
 @media(max-width:780px){nav.is-open{animation:nav-in .35s var(--ease)}nav.is-open a{animation:link-in .45s var(--ease) both}nav.is-open a:nth-child(2){animation-delay:.05s}nav.is-open a:nth-child(3){animation-delay:.1s}nav.is-open a:nth-child(4){animation-delay:.15s}nav.is-open a:nth-child(5){animation-delay:.2s}}
 @media(max-width:780px){.orb{filter:blur(48px)}.orb-green,.orb-pink,.orb-white{inline-size:60vw}}
 
-/* economia de dados e dispositivos de toque */
+/* economia de dados */
 html[data-lite] .orb{animation:none}
 html[data-lite] .closing{animation:none}
 html[data-lite] .hero-image{transition:none}
@@ -468,7 +468,7 @@ dialog.is-open::backdrop{background:#0006;backdrop-filter:blur(5px)}
 }
 @media(prefers-reduced-motion:reduce){.xpanel-art{transform:none!important}.xpanel p{transform:none}}
 
-/* ilustração da seção do psicólogo */
+/* ilustrações das seções de paciente e psicólogo */
 .app-illustration{aspect-ratio:3/2;border-radius:24px;background:#f3eef6;border:1px solid #e6dcec;box-shadow:0 2px 4px #0000000a,0 30px 60px -30px #4a2f5a59}
 .app-illustration img{position:static;display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:50% 50%}
 @media(max-width:780px){.app-illustration{border-radius:18px}}

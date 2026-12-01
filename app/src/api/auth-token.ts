@@ -1,6 +1,5 @@
-// Guarda o token da sessão para o cliente HTTP e o mock lerem.
-// Só em memória: o armazenamento seguro (Keychain/Keystore, RNF-07) entra numa etapa própria
-// e passa a chamar setAuthToken ao abrir o app.
+// Guarda o token da sessão aberta, em memória, para o cliente HTTP e o mock lerem.
+// Quem o guarda entre aberturas é session/token-storage.ts (RNF-07).
 let authToken: string | null = null;
 
 export function getAuthToken(): string | null {

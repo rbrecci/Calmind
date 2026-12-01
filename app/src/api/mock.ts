@@ -4,7 +4,7 @@ import { ApiError, type Api, type CatalogPsychologist, type FieldErrors, type Pa
 // Mock do contrato (docs/api/contrato-api.md): devolve o mesmo formato, os mesmos códigos e as
 // mesmas mensagens genéricas da API real. Só dado fictício, em qualquer ambiente (RNF-63).
 //
-// Contas de teste, as mesmas da coleção do Postman:
+// Contas de teste. Paciente e psicóloga só existem no mock; o admin é o mesmo da coleção do Postman:
 //   paciente@calmind.test   / senha-de-teste-123   (patient)
 //   psicologo@calmind.test  / senha-de-teste-123   (psychologist)
 //   admin@plataforma.local  / admin-de-teste-123   (admin, usa só o painel web)

@@ -40,7 +40,6 @@ export default function PatientTabsLayout() {
   return <Tabs tabBar={(props) => <TabBar {...props} tone="patient" />} screenOptions={({ route }) => ({
     animation: 'none',
     headerShown: route.name !== 'home',
-    // O início tem o bloco de destaque colado ao cabeçalho, que ali fica com a base reta.
     header: ({ options }) => <SideHeader tone="patient" title={options.title ?? ''} icon={TABS[route.name as keyof typeof TABS]?.icon} actions
       />,
   })}>

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+// O "hoje" do cadastro é o do aparelho, em Brasília; sem fixar o fuso, numa máquina em UTC o
+// teste da noite passaria mesmo com o cálculo em UTC.
+process.env.TZ = 'America/Sao_Paulo';
+
 import { ApiError } from '../api/types.ts';
 import { authErrorMessage, buildRegisterInput, isMinor, toIsoDate, validateRegisterForm, type RegisterForm } from './register-form.ts';
 
@@ -42,6 +46,11 @@ describe('isMinor', () => {
   test('é falso para data ilegível, sem derrubar a tela', () => {
     assert.equal(isMinor('', TODAY), false);
     assert.equal(isMinor('31/02/2010', TODAY), false);
+  });
+
+  test('usa o dia do aparelho, não o de UTC, depois das 21h', () => {
+    const tonight = new Date(2026, 9, 23, 22, 0);
+    assert.equal(isMinor('24/10/2008', tonight), true);
   });
 });
 

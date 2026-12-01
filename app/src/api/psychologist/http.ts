@@ -1,8 +1,6 @@
 import { messageForm } from '../../conversation/attachment.ts';
-import { getAuthToken } from '../auth-token.ts';
 import { appendFile } from '../http.ts';
-import { ApiError, type FieldErrors } from '../types.ts';
-import type { Profile, PsychologistApi, RegistrationInput } from './types.ts';
+import type { PsychologistApi, RegistrationInput } from './types.ts';
 
 type Request = <T>(method: string, path: string, body?: unknown) => Promise<T>;
 
@@ -14,28 +12,12 @@ function query(path: string, params?: object): string {
   return search.size ? `${path}?${search}` : path;
 }
 
-export async function submitRegistration(input: RegistrationInput, fetcher: typeof fetch = fetch): Promise<Profile> {
-  const baseUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (!baseUrl) throw new Error('EXPO_PUBLIC_API_URL não definida. Veja app/.env.example.');
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  const token = getAuthToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const body = new FormData();
-  body.append('crp_region', input.crp_region);
-  body.append('crp_number', input.crp_number);
-  appendFile(body, 'document', { ...input.document, mimeType: input.document.mimeType ?? 'application/octet-stream' });
-  let response: Response;
-  try {
-    response = await fetcher(`${baseUrl}/psychologist/registration`, { method: 'POST', headers, body });
-  } catch {
-    throw new ApiError(0, 'Sem conexão com o servidor. Verifique sua internet.');
-  }
-  const payload: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = (payload ?? {}) as { message?: string; errors?: FieldErrors };
-    throw new ApiError(response.status, error.message ?? 'Não foi possível concluir a ação. Tente novamente.', error.errors);
-  }
-  return payload as Profile;
+function registrationForm(input: RegistrationInput): FormData {
+  const form = new FormData();
+  form.append('crp_region', input.crp_region);
+  form.append('crp_number', input.crp_number);
+  appendFile(form, 'document', { ...input.document, mimeType: input.document.mimeType ?? 'application/octet-stream' });
+  return form;
 }
 
 export function createPsychologistHttp(request: Request): PsychologistApi {
@@ -51,7 +33,7 @@ export function createPsychologistHttp(request: Request): PsychologistApi {
     profile: () => request('GET', '/psychologist/profile'),
     updateProfile: (input) => request('PUT', '/psychologist/profile', input),
     publishProfile: () => request('POST', '/psychologist/profile/publish'),
-    submitRegistration: (input) => submitRegistration(input),
+    submitRegistration: (input) => request('POST', '/psychologist/registration', registrationForm(input)),
     patients: (params) => request('GET', query('/psychologist/patients', params)),
     patient: (id) => request('GET', `/psychologist/patients/${id}`),
     bondRequests: (params) => request('GET', query('/psychologist/bond-requests', params)),

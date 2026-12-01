@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPsychologistHttp, submitRegistration } from './http.ts';
-import { setAuthToken } from '../auth-token.ts';
+import { createPsychologistHttp } from './http.ts';
+import { setAuthToken, setUnauthorizedHandler } from '../auth-token.ts';
+import { request } from '../http.ts';
 import { ApiError } from '../types.ts';
 
 test('cliente usa métodos, rotas e corpos do contrato', async () => {
@@ -54,13 +55,16 @@ test('cliente usa métodos, rotas e corpos do contrato', async () => {
   assert.deepEqual(calls[19][2], { confirm_conflict: true });
 });
 
+const api = createPsychologistHttp(request);
+const realFetch = globalThis.fetch;
+
 test('multipart web usa File e cabeçalhos sem Content-Type', async () => {
   setAuthToken('token-de-teste');
   const oldUrl = process.env.EXPO_PUBLIC_API_URL;
   process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';
   try {
     const file = new File(['comprovante'], 'crp.pdf', { type: 'application/pdf' });
-    const result = await submitRegistration({ crp_region: '06', crp_number: '123456', document: { uri: 'blob:teste', name: 'crp.pdf', file } }, async (url, init) => {
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
       assert.equal(url, 'https://api.example.test/api/v1/psychologist/registration');
       assert.equal(init?.method, 'POST');
       assert.deepEqual(init?.headers, { Accept: 'application/json', Authorization: 'Bearer token-de-teste' });
@@ -68,9 +72,11 @@ test('multipart web usa File e cabeçalhos sem Content-Type', async () => {
       assert.equal(init.body.get('crp_region'), '06');
       assert.equal((init.body.get('document') as File).name, 'crp.pdf');
       return new Response(JSON.stringify({ approval_status: 'pending' }), { status: 201 });
-    });
+    }) as typeof fetch;
+    const result = await api.submitRegistration({ crp_region: '06', crp_number: '123456', document: { uri: 'blob:teste', name: 'crp.pdf', file } });
     assert.equal(result.approval_status, 'pending');
   } finally {
+    globalThis.fetch = realFetch;
     if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
     setAuthToken(null);
   }
@@ -85,9 +91,9 @@ test('no celular o documento do CRP vai com bytes, que é o que o fetch do Expo 
   globalThis.FormData = class { append(...args: unknown[]) { parts.push(args); } } as unknown as typeof FormData;
   try {
     const bytes = async () => new Uint8Array([4, 5]);
-    await submitRegistration(
+    globalThis.fetch = (async () => new Response('{}', { status: 201 })) as typeof fetch;
+    await api.submitRegistration(
       { crp_region: '06', crp_number: '123456', document: { uri: 'file:///cache/crp.pdf', name: 'crp.pdf', mimeType: 'application/pdf', bytes } },
-      async () => new Response('{}', { status: 201 }),
     );
     const [name, part] = parts[2] as [string, { uri: string; name: string; type: string; bytes?: () => Promise<Uint8Array> }];
     assert.equal(name, 'document');
@@ -95,6 +101,7 @@ test('no celular o documento do CRP vai com bytes, que é o que o fetch do Expo 
     assert.equal(typeof part.bytes, 'function');
     assert.deepEqual(await part.bytes!(), new Uint8Array([4, 5]));
   } finally {
+    globalThis.fetch = realFetch;
     globalThis.FormData = realForm;
     if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
   }
@@ -105,9 +112,31 @@ test('multipart converte falha de rede e validação em ApiError', async () => {
   process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';
   const input = { crp_region: '06', crp_number: '123456', document: { uri: 'blob:teste', name: 'crp.pdf', file: new File(['teste'], 'crp.pdf') } };
   try {
-    await assert.rejects(submitRegistration(input, async () => { throw new Error('rede'); }), (error: unknown) => error instanceof ApiError && error.status === 0);
-    await assert.rejects(submitRegistration(input, async () => new Response(JSON.stringify({ message: 'Documento inválido.', errors: { document: ['Use PDF.'] } }), { status: 422 })), (error: unknown) => error instanceof ApiError && error.status === 422 && error.errors?.document[0] === 'Use PDF.');
+    globalThis.fetch = (async () => { throw new Error('rede'); }) as typeof fetch;
+    await assert.rejects(api.submitRegistration(input), (error: unknown) => error instanceof ApiError && error.status === 0);
+    globalThis.fetch = (async () => new Response(JSON.stringify({ message: 'Documento inválido.', errors: { document: ['Use PDF.'] } }), { status: 422 })) as typeof fetch;
+    await assert.rejects(api.submitRegistration(input), (error: unknown) => error instanceof ApiError && error.status === 422 && error.errors?.document[0] === 'Use PDF.');
   } finally {
+    globalThis.fetch = realFetch;
+    if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
+  }
+});
+
+test('401 no envio do CRP derruba a sessão, como nas outras chamadas', async () => {
+  const oldUrl = process.env.EXPO_PUBLIC_API_URL;
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';
+  setAuthToken('token-de-teste');
+  let expired = 0;
+  setUnauthorizedHandler(() => { expired++; });
+  globalThis.fetch = (async () => new Response(JSON.stringify({ message: 'Não autenticado.' }), { status: 401 })) as typeof fetch;
+  try {
+    const input = { crp_region: '06', crp_number: '123456', document: { uri: 'blob:teste', name: 'crp.pdf', file: new File(['teste'], 'crp.pdf') } };
+    await assert.rejects(api.submitRegistration(input), (error: unknown) => error instanceof ApiError && error.status === 401);
+    assert.equal(expired, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+    setUnauthorizedHandler(null);
+    setAuthToken(null);
     if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = oldUrl;
   }
 });

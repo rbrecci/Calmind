@@ -111,7 +111,6 @@
   /* ===== Movimento (técnicas do LandingBuilder, em JS puro) ===== */
   var root = document.documentElement;
   var mqReduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var mqCoarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
   var connection = navigator.connection || {};
   if (connection.saveData) root.setAttribute('data-lite', '');
   var reduced = function () { return mqReduced.matches; };

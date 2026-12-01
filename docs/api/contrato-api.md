@@ -350,13 +350,14 @@ Quando `is_minor` é `true`, `guardian` vem `{ "name": "...", "phone": "...", "r
 
 ### 3.8.3 Chat
 
-Mensagens pertencem ao vínculo. O corpo é cifrado em repouso (regra 10 das regras invioláveis).
+Mensagens pertencem ao vínculo. O corpo é cifrado em repouso (regra 10 das regras invioláveis), e o arquivo do anexo também.
 
 | Método | Rota | Papel |
 |--------|------|-------|
 | GET | `/bonds/{id}/messages` | paciente ou psicólogo do vínculo |
 | POST | `/bonds/{id}/messages` | paciente ou psicólogo do vínculo |
 | POST | `/bonds/{id}/messages/read` | paciente ou psicólogo do vínculo |
+| GET | `/bonds/{id}/messages/{messageId}/attachment` | paciente ou psicólogo do vínculo |
 
 Objeto:
 
@@ -367,6 +368,7 @@ Objeto:
   "sender_user_id": 21,
   "mine": true,
   "body": "Bom dia, consegui fazer a respiração.",
+  "attachment": null,
   "sent_at": "2026-10-29T08:15:00-03:00",
   "read_at": null
 }
@@ -374,9 +376,35 @@ Objeto:
 
 `mine` é `true` quando o remetente é o usuário autenticado.
 
+Com anexo (acrescentado em 29/11/2026), `body` vem `null` se não houve texto, e `attachment` vem assim:
+
+```json
+{
+  "kind": "audio",
+  "mime": "audio/mp4",
+  "size": 90834,
+  "url": "https://calmind-api.vercel.app/api/v1/bonds/8/messages/41/attachment"
+}
+```
+
+`kind` vale `image` (`image/jpeg`, `image/png`, `image/webp`), `document` (`application/pdf`) ou `audio` (`audio/mp4`, o m4a). `size` é o tamanho do arquivo em bytes. O nome original do arquivo não é guardado, porque pode ter dado pessoal: o app escolhe o nome ao salvar.
+
 `GET`: ordem crescente de `id`. Parâmetros `after_id` (devolve só `id` maior), `page` e `per_page` (padrão 50, máximo 100). O app faz *polling* com `after_id`; não há websocket. Vínculo encerrado continua legível. Quem não participa do vínculo recebe 404.
 
-`POST`, corpo `{ "body": "texto" }`, `body` obrigatório, de 1 a 2000 caracteres após `trim`. 201 com o objeto. Vínculo não ativo: 409 (CA-15.2). Sem aceite vigente do termo geral pelo paciente do vínculo, o envio por qualquer uma das partes responde 403 com mensagem `É preciso aceitar o termo de uso antes de enviar mensagens.`, conforme a regra inviolável de consentimento antes de dado clínico. Psicólogo não aprovado: 403. A falha de envio não pode devolver o objeto como entregue (CA-15.3).
+`POST`, corpo `{ "body": "texto" }`, `body` obrigatório quando não há anexo, de 1 a 2000 caracteres após `trim`. 201 com o objeto. Vínculo não ativo: 409 (CA-15.2). Sem aceite vigente do termo geral pelo paciente do vínculo, o envio por qualquer uma das partes responde 403 com mensagem `É preciso aceitar o termo de uso antes de enviar mensagens.`, conforme a regra inviolável de consentimento antes de dado clínico. Psicólogo não aprovado: 403. A falha de envio não pode devolver o objeto como entregue (CA-15.3).
+
+**Envio de anexo.** A mesma rota aceita `multipart/form-data` com o campo `attachment` (um arquivo por mensagem) e `body` opcional, até 2000 caracteres. Envie `Accept: application/json` e deixe o cliente HTTP montar o `Content-Type` com o `boundary`. O anexo tem no máximo 1024 KB (1.048.576 bytes). O tipo é decidido pelo **conteúdo**, nunca pela extensão ou pelo `Content-Type` enviado: JPEG, PNG, WebP, PDF ou áudio m4a (container MP4 com faixa de som e sem faixa de vídeo). O servidor não redimensiona nem converte: o app comprime antes de enviar. As regras de envio acima (409, 403, 404) valem igual, e a notificação continua `message.received`, sem conteúdo.
+
+| Situação | Resposta |
+|----------|----------|
+| Sem texto e sem anexo | 422, `errors.body`: `Este campo é obrigatório.` |
+| Anexo acima de 1024 KB | 422, `errors.attachment`: `O anexo deve ter no máximo 1 MB.` |
+| Tipo não aceito, inclusive vídeo | 422, `errors.attachment`: `Envie uma imagem (JPEG, PNG ou WebP), um PDF ou um áudio M4A.` |
+| `attachment` que não é um arquivo, ou mais de um | 422, `errors.attachment`: `Envie um arquivo.` |
+| Envio incompleto ou arquivo acima do `upload_max_filesize` do servidor | 422, `errors.attachment`: `Não foi possível enviar o arquivo.` |
+| Requisição inteira acima do `post_max_size` do servidor | 413, sem `errors`: `Os dados enviados são grandes demais.` |
+
+**Baixar o anexo.** `GET .../{messageId}/attachment` exige o mesmo token (a URL não é pública: o app precisa mandar o cabeçalho `Authorization`). 200 com os bytes do arquivo, `Content-Type` igual ao `mime`, `Cache-Control: private` e `X-Content-Type-Options: nosniff`. Segue as regras de leitura da listagem: vínculo encerrado continua legível, quem não participa recebe 404, psicólogo não aprovado e conta não ativa recebem 403. Também é 404 se a mensagem não for daquele vínculo ou não tiver anexo. Não há suporte a `Range`: para tocar áudio, baixe o arquivo inteiro e toque o arquivo local.
 
 `POST .../read`: marca como lidas (`read_at = agora`) as mensagens **da outra parte** ainda sem leitura. 200 `{ "read": 3 }`. Idempotente.
 
@@ -457,7 +485,7 @@ Preferências de notificação (CA-16.2) e push ficam fora desta versão.
 
 ### 3.8.6 Telas que o app ainda não tem
 
-Medicação, consentimento de IA, análise e prontuário existem na API (3.8.8 a 3.8.10), mas não no app. O que fica fora do produto está na seção 5.
+Medicação, consentimento de IA e análise (3.8.8 e 3.8.9) têm tela no app desde 29/11. A linha do tempo consolidada do prontuário (3.8.10) existe só na API: no app, o psicólogo chega a cada parte pelo prontuário. As listas "O que o app precisa fazer" abaixo ficam como registro. O que fica fora do produto está na seção 5.
 
 ### 3.8.7 Foto de perfil e capa (acrescentado em 25/11/2026)
 

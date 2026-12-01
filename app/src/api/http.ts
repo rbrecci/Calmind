@@ -1,6 +1,6 @@
 import { getAuthToken, notifyUnauthorized } from './auth-token.ts';
 import {
-  ApiError, type Api, type CatalogList, type FieldErrors, type ImageUpload, type PatientTask, type PatientTaskList, type User,
+  ApiError, type Api, type FieldErrors, type ImageUpload, type User,
 } from './types.ts';
 
 // Lida a cada chamada, e não no topo do arquivo, para o app abrir com USE_MOCK=true sem precisar de URL.
@@ -25,11 +25,14 @@ export function imageHeaders(): Record<string, string> {
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const url = apiUrl(path);
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // Multipart (anexo da conversa) segue sem Content-Type: o fetch o escreve, com o boundary.
+  const form = typeof FormData !== 'undefined' && body instanceof FormData ? body : null;
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  return send<T>(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, path === '/auth/login' ? null : token);
+  const payload = form ?? (body === undefined ? undefined : JSON.stringify(body));
+  return send<T>(url, { method, headers, body: payload }, path === '/auth/login' ? null : token);
 }
 
 // Envio de imagem em multipart, no campo `image`. Sem Content-Type: quem o escreve, com o
@@ -40,12 +43,17 @@ export async function uploadImage<T>(path: string, image: ImageUpload): Promise<
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   const body = new FormData();
-  if (image.file) body.append('image', image.file, image.name);
-  else {
-    // React Native aceita URI local, enquanto o DOM tipa esta parte como Blob.
-    body.append('image', { uri: image.uri, name: image.name, type: image.mimeType } as unknown as Blob);
-  }
+  appendFile(body, 'image', image);
   return send<T>(url, { method: 'POST', headers, body }, token);
+}
+
+type FormFile = { uri: string; name: string; mimeType: string; file?: Blob; bytes?: () => Promise<Uint8Array> };
+
+// Parte de arquivo do multipart, como no anexo da conversa. Na web vai o próprio arquivo. No
+// celular o fetch do Expo lê `bytes` e recusa a parte só com `uri`; o DOM tipa a parte como Blob.
+export function appendFile(form: FormData, field: string, { uri, name, mimeType: type, file, bytes }: FormFile): void {
+  if (file) form.append(field, file, name);
+  else form.append(field, { uri, name, type, bytes } as unknown as Blob);
 }
 
 async function send<T>(url: string, init: RequestInit, token: string | null): Promise<T> {
@@ -77,9 +85,6 @@ export const httpApi: Api = {
   login: (input) => request<{ token: string }>('POST', '/auth/login', input),
   logout: () => request<unknown>('POST', '/auth/logout').then(() => undefined),
   me: () => request<User>('GET', '/me'),
-  patientTasks: () => request<PatientTaskList>('GET', '/patient/tasks'),
-  completePatientTask: (id) => request<PatientTask>('POST', `/patient/tasks/${id}/complete`),
-  catalogPsychologists: () => request<CatalogList>('GET', '/catalog/psychologists'),
   uploadProfileImage: (kind, image) => uploadImage<User>(`/me/${kind}`, image),
   removeProfileImage: (kind) => request<User>('DELETE', `/me/${kind}`),
 };

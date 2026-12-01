@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { ApiError } from '../api/types.ts';
-import type { Appointment, Message, PatientDetail, PatientSummary, SharedReport, Task } from '../api/psychologist/types.ts';
+import type { Appointment, PatientDetail, PatientSummary, SharedReport, Task } from '../api/psychologist/types.ts';
 import {
   accessDestination,
   composeRecord,
   formatDueDate,
   isAppointmentConflict,
-  lastOwnMessageId,
   localAppointmentIso,
-  mergeMessages,
   notificationText,
+  recordIsEmpty,
   patientSummaryView,
+  recordAppointments,
   registrationGate,
   sortAppointments,
   splitAppointments,
@@ -200,25 +200,6 @@ describe('notificationText', () => {
   });
 });
 
-const message: Message = {
-  id: 40, bond_id: 8, sender_user_id: 21, mine: false, body: 'Bom dia.',
-  sent_at: '2026-10-29T08:15:00-03:00', read_at: null,
-};
-
-describe('mergeMessages', () => {
-  test('mescla páginas e atualiza leitura sem duplicar nem modificar as fontes', () => {
-    const current = [{ ...message, id: 41 }, message];
-    const incoming = [{ ...message, read_at: '2026-10-29T08:16:00-03:00' }, { ...message, id: 42 }];
-    const merged = mergeMessages(current, incoming);
-
-    assert.deepEqual(merged.map((entry) => entry.id), [40, 41, 42]);
-    assert.equal(merged[0].read_at, '2026-10-29T08:16:00-03:00');
-    assert.equal(message.read_at, null);
-    assert.deepEqual(current.map((entry) => entry.id), [41, 40]);
-    assert.deepEqual(mergeMessages([], []), []);
-  });
-});
-
 describe('splitAppointments', () => {
   test('separa as próximas, da mais perto para a mais longe, das anteriores, da mais recente para a mais antiga', () => {
     const result = splitAppointments([
@@ -233,15 +214,6 @@ describe('splitAppointments', () => {
 
   test('agenda vazia tem as duas seções vazias', () => {
     assert.deepEqual(splitAppointments([], Date.now()), { upcoming: [], previous: [] });
-  });
-});
-
-describe('lastOwnMessageId', () => {
-  test('o estado de leitura aparece só na última mensagem própria', () => {
-    const message: Message = { id: 1, bond_id: 8, sender_user_id: 2, mine: true, body: 'Oi', sent_at: '2026-10-29T08:00:00-03:00', read_at: null };
-    assert.equal(lastOwnMessageId([message, { ...message, id: 4 }, { ...message, id: 5, mine: false }]), 4);
-    assert.equal(lastOwnMessageId([{ ...message, mine: false }]), null);
-    assert.equal(lastOwnMessageId([]), null);
   });
 });
 
@@ -289,5 +261,41 @@ describe('patientSummaryView', () => {
     assert.deepEqual(view.tag, { kind: 'attention', label: '3 não lidas' });
     assert.equal(view.summary, '1 tarefa vencida · consulta qui, 15:00');
     assert.equal(view.accessibilityLabel, 'Luna Lovegood, 3 mensagens não lidas, 1 tarefa vencida, consulta qui, 15:00');
+  });
+});
+
+describe('recordAppointments', () => {
+  test('o que está por vir vem antes, e o passado do mais recente ao mais antigo', () => {
+    const at = (id: number, scheduled_at: string, status: Appointment['status'] = 'scheduled'): Appointment => ({
+      id, bond_id: 8, scheduled_at, status, modality: null, notes: null, created_at: '', patient: { id: 21, name: 'Paciente' },
+    });
+    const list = [at(1, '2026-10-01T10:00:00-03:00', 'done'), at(2, '2026-11-01T10:00:00-03:00', 'done'),
+      at(3, '2026-12-10T10:00:00-03:00'), at(4, '2026-12-01T10:00:00-03:00')];
+    assert.deepEqual(recordAppointments(list, Date.parse('2026-11-28T00:00:00-03:00')).map((item) => item.id), [4, 3, 2, 1]);
+  });
+});
+
+describe('notificationText de medicação', () => {
+  test('diz o que o paciente fez, sem nome de pessoa ou de remédio', () => {
+    assert.equal(notificationText('medication.confirmed'), 'Um paciente confirmou um registro de medicação');
+    assert.equal(notificationText('medication.refused'), 'Um paciente recusou um registro de medicação');
+    assert.equal(notificationText('medication.suspended'), 'Um paciente suspendeu uma medicação em uso');
+  });
+});
+
+describe('recordIsEmpty', () => {
+  const today = new Date(2026, 10, 15);
+
+  test('sem relato nenhum e sem humor no mês atual, mostra o estado vazio', () => {
+    assert.equal(recordIsEmpty({ total: 0, moods: [] }, new Date(2026, 10, 1), today), true);
+  });
+
+  test('com relato ou humor, mostra o calendário', () => {
+    assert.equal(recordIsEmpty({ total: 2, moods: [] }, new Date(2026, 10, 1), today), false);
+    assert.equal(recordIsEmpty({ total: 0, moods: [{}] }, new Date(2026, 10, 1), today), false);
+  });
+
+  test('em outro mês vazio, mantém o calendário para o psicólogo poder voltar', () => {
+    assert.equal(recordIsEmpty({ total: 0, moods: [] }, new Date(2026, 9, 1), today), false);
   });
 });

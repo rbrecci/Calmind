@@ -34,7 +34,7 @@ export function PersonCard({ tone, name, avatarUri, headers, tag, description, o
         transitionDuration: 120,
         transitionTimingFunction: EaseOut,
       }]}>
-        {avatarUri ? <Avatar tone={tone} name={name} size={40} uri={avatarUri} headers={headers} /> : null}
+        <Avatar tone={tone} name={name} size={40} uri={avatarUri} headers={headers} />
         <View style={styles.texts}>
           <View style={styles.titleRow}>
             <Text style={styles.name}>{name}</Text>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { patientApi } from '@/api/patient';
-import { Button, EmptyState, ExpandableCard, taskDeadlineTag, Text } from '@/design-system';
+import { Button, ChoiceGroup, EmptyState, ExpandableCard, PagedList, taskDeadlineTag, Text } from '@/design-system';
 import { loadPatientPages } from '@/patient/load-pages';
 import { NoBond } from '@/patient/no-bond';
 import { errorMessage } from '@/patient/presentation';
@@ -15,6 +15,11 @@ async function loadTasks() {
   return { tasks: splitTasks(tasks), bonds };
 }
 
+const TABS = [
+  { value: 'pending', label: 'Pendentes' },
+  { value: 'completed', label: 'Concluídas' },
+] as const;
+
 export default function Tasks() {
   const { data, loading, error, reload } = usePatientData(loadTasks);
   const [workingId, setWorkingId] = useState<number | null>(null);
@@ -23,6 +28,7 @@ export default function Tasks() {
   // fecha todos (`null`).
   const [openId, setOpenId] = useState<number | null | undefined>(undefined);
   const expandedId = openId === undefined ? data?.tasks.pending[0]?.id : openId;
+  const [tab, setTab] = useState<'pending' | 'completed'>('pending');
   async function complete(id: number) {
     setWorkingId(id); setActionError(null);
     try { await patientApi.completeTask(id); await reload(); }
@@ -37,7 +43,7 @@ export default function Tasks() {
       active && task.status === 'pending' ? <Button key="complete" tone="patient" variant="secondary" icon="check-circle" label={workingId === task.id ? 'Concluindo...' : 'Marcar como concluída'}
         accessibilityLabel={`Marcar como concluída: ${task.title}`} disabled={workingId !== null || loading} onPress={() => void complete(task.id)} /> : null,
     ].filter(Boolean);
-    // A seção ("Pendentes", "Concluídas") diz o estado; a etiqueta diz o prazo ou o dia em que foi feita.
+    // A aba ("Pendentes", "Concluídas") diz o estado; a etiqueta diz o prazo ou o dia em que foi feita.
     return <ExpandableCard key={task.id} icon={task.status === 'completed' ? 'check-circle' : 'list-checks'} title={task.title} tag={taskDeadlineTag(task)} muted={task.status === 'completed'}
       expanded={expanded} onToggle={() => setOpenId(expanded ? null : task.id)}>
       {body.length ? body : null}
@@ -52,10 +58,9 @@ export default function Tasks() {
       ? <EmptyState illustration="tarefas" title="Nenhuma tarefa por enquanto" description="Quando seu psicólogo enviar uma, ela aparece aqui." />
       : <NoBond illustration="tarefas" title="Nenhuma tarefa por aqui" description="As tarefas são enviadas pelo psicólogo com quem você tem vínculo." /> : null}
     {!error && data && (data.tasks.pending.length || data.tasks.completed.length) ? <>
-      <Text variant="h5" accessibilityRole="header">Pendentes</Text>
-      {data.tasks.pending.length ? data.tasks.pending.map(renderTask) : <Text color="textSecondary">Nenhuma tarefa pendente.</Text>}
-      <Text variant="h5" accessibilityRole="header">Concluídas</Text>
-      {data.tasks.completed.length ? data.tasks.completed.map(renderTask) : <Text color="textSecondary">Nenhuma tarefa concluída ainda.</Text>}
+      <ChoiceGroup variant="tabs" tone="patient" label="Tarefas" value={tab} onChange={setTab} options={TABS} />
+      {data.tasks[tab].length ? <PagedList key={tab} tone="patient" items={data.tasks[tab]} renderItem={renderTask} />
+        : <Text color="textSecondary">{tab === 'pending' ? 'Nenhuma tarefa pendente.' : 'Nenhuma tarefa concluída ainda.'}</Text>}
     </> : null}
   </PatientPage>;
 }

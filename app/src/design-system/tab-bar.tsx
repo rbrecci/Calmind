@@ -4,15 +4,15 @@ import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-
 import { CommonActions } from 'expo-router/react-navigation';
 
 import { Text } from './text';
-import { Colors, MaxContentWidth, MinTouchTarget, Palette, Radius, RoleColors, Spacing } from './tokens';
+import { Colors, MaxContentWidth, MinTouchTarget, Radius, RoleColors, Spacing } from './tokens';
 import { FontFamily } from './typography';
 
 export type TabBarProps = BottomTabBarProps & { tone: 'patient' | 'psychologist' };
 
 // Barra de abas flutuante: cartão branco solto das bordas, ícone de contorno e rótulo embaixo.
-// A aba ativa ganha a pílula no tom claro do lado atrás do ícone, e o ícone no tom escuro do
-// lado (a base some sobre a pílula). O rótulo ativo continua Dark, no peso dos títulos: verde e
-// rosa reprovam como texto no branco (RNF-35), e o rótulo fica no degrau small, o piso de 14.
+// A aba ativa marca só o ícone, no tom escuro do lado; a pílula não tem fundo e serve de âncora
+// ao contador. O rótulo ativo continua Dark, no peso dos títulos: verde e rosa reprovam como
+// texto no branco (RNF-35), e o rótulo fica no degrau small, o piso de 14.
 // Entra no `tabBar` do layout de abas; o contador e o nome lido vêm das opções de cada aba.
 export function TabBar({ tone, state, descriptors, navigation, insets }: TabBarProps) {
   // A altura medida vai para o BottomTabBarHeightContext, e é com ela que o `Screen` deixa o fim
@@ -81,8 +81,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.one,
     borderWidth: 1,
-    // Borda de contorno do cartão, não de controle: o cinza claro basta, como no protótipo.
-    borderColor: Palette.light.base,
     borderRadius: Radius.md,
     backgroundColor: Colors.background,
   },

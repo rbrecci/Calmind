@@ -21,8 +21,41 @@ export type ImageKind = 'avatar' | 'cover';
 export type Mood = 'bad' | 'neutral' | 'good';
 export type MoodEntry = { date: string; mood: Mood };
 
-// Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, só a URI local.
-export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File };
+// Contrato 3.8.8. `weekday` 0 é domingo; `time_of_day` é "HH:MM".
+export type MedicationStatus = 'awaiting_confirmation' | 'active' | 'suspended' | 'refused';
+export type MedicationSchedule = { weekday: number; time_of_day: string };
+export type Medication = {
+  id: number;
+  bond_id: number;
+  name: string;
+  dosage: string | null;
+  prescription_source: string;
+  status: MedicationStatus;
+  schedules: MedicationSchedule[];
+  confirmed_at: string | null;
+  refused_at: string | null;
+  refusal_reason: string | null;
+  suspended_at: string | null;
+  suspended_by: 'patient' | null;
+  created_at: string;
+  notice: string;
+};
+
+// Contrato 3.8.3. A `url` é rota autenticada: o download manda o mesmo token.
+export type AttachmentKind = 'image' | 'audio' | 'document';
+export type MessageAttachment = { kind: AttachmentKind; mime: string; size: number; url: string };
+
+// Anexo pronto para envio. No celular o conteúdo sai de `bytes`; na web quem vai é o `file`.
+export type AttachmentUpload = {
+  kind: AttachmentKind; uri: string; name: string; mimeType: string; size: number;
+  durationSeconds?: number; file?: Blob; bytes?: () => Promise<Uint8Array>;
+  // Nome original do PDF, só para a conferência na tela: não é enviado.
+  title?: string;
+};
+
+// Imagem escolhida no aparelho. Na web o seletor entrega o `File`; no celular, a URI local e a
+// leitura do conteúdo em `bytes`.
+export type ImageUpload = { uri: string; name: string; mimeType: string; file?: File; bytes?: () => Promise<Uint8Array> };
 
 export type RegisterInput = {
   name: string;
@@ -47,11 +80,6 @@ export type PatientTask = {
   created_at: string;
 };
 
-export type PatientTaskList = {
-  data: PatientTask[];
-  meta: { total: number; page: number; per_page: number };
-};
-
 export type Modality = 'online' | 'presencial' | 'ambos';
 
 // Contrato 3.4 (GET /catalog/psychologists). A lista de campos é fechada: sem preço, nota ou
@@ -65,11 +93,6 @@ export type CatalogPsychologist = ProfileImages & {
   modality: Modality | null;
   region: string | null;
   bio: string | null;
-};
-
-export type CatalogList = {
-  data: CatalogPsychologist[];
-  meta: { total: number; page: number; per_page: number };
 };
 
 export type LoginInput = {
@@ -99,9 +122,6 @@ export type Api = {
   login(input: LoginInput): Promise<{ token: string }>; // POST /auth/login
   logout(): Promise<void>; // POST /auth/logout
   me(): Promise<User>; // GET /me
-  patientTasks(): Promise<PatientTaskList>; // GET /patient/tasks
-  completePatientTask(id: number): Promise<PatientTask>; // POST /patient/tasks/{id}/complete
-  catalogPsychologists(): Promise<CatalogList>; // GET /catalog/psychologists
   uploadProfileImage(kind: ImageKind, image: ImageUpload): Promise<User>; // POST /me/{avatar|cover}, multipart
   removeProfileImage(kind: ImageKind): Promise<User>; // DELETE /me/{avatar|cover}
 };

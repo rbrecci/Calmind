@@ -21,21 +21,40 @@ final class SummaryPrompt
         ]);
     }
 
+    /**
+     * Quantos relatos, na ordem, cabem no teto do prompt. A analise so liga a si os que couberam.
+     *
+     * @param  list<array{date: string, body: string}>  $reports
+     */
+    public static function fitting(array $reports): int
+    {
+        $total = 0;
+
+        foreach ($reports as $i => $report) {
+            $total += mb_strlen(self::body($report));
+            if ($total > self::MAX_TOTAL_CHARS) {
+                return $i;
+            }
+        }
+
+        return count($reports);
+    }
+
     /** @param list<array{date: string, body: string}> $reports */
     public static function user(array $reports): string
     {
         $out = "<relatos>\n";
-        $total = 0;
 
-        foreach ($reports as $i => $report) {
-            $body = mb_substr(trim($report['body']), 0, self::MAX_REPORT_CHARS);
-            $total += mb_strlen($body);
-            if ($total > self::MAX_TOTAL_CHARS) {
-                break;
-            }
-            $out .= '[Relato '.($i + 1).' em '.$report['date']."]\n".$body."\n\n";
+        foreach (array_slice($reports, 0, self::fitting($reports)) as $i => $report) {
+            $out .= '[Relato '.($i + 1).' em '.$report['date']."]\n".self::body($report)."\n\n";
         }
 
         return $out."</relatos>\n\nResuma os relatos acima.";
+    }
+
+    /** @param array{date: string, body: string} $report */
+    private static function body(array $report): string
+    {
+        return mb_substr(trim($report['body']), 0, self::MAX_REPORT_CHARS);
     }
 }

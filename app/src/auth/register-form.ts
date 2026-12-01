@@ -26,9 +26,10 @@ function ageOn(value: string, today: Date): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
   const date = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return null;
-  const birthdayPassed = today.getUTCMonth() > date.getUTCMonth()
-    || (today.getUTCMonth() === date.getUTCMonth() && today.getUTCDate() >= date.getUTCDate());
-  return today.getUTCFullYear() - date.getUTCFullYear() - (birthdayPassed ? 0 : 1);
+  // `date` foi montada ao meio-dia UTC, então lê em UTC; `today` é o dia do aparelho, como no servidor.
+  const birthdayPassed = today.getMonth() > date.getUTCMonth()
+    || (today.getMonth() === date.getUTCMonth() && today.getDate() >= date.getUTCDate());
+  return today.getFullYear() - date.getUTCFullYear() - (birthdayPassed ? 0 : 1);
 }
 
 export function isMinor(birthDate: string, today: Date = new Date()): boolean {

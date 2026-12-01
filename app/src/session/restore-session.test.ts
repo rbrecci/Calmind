@@ -36,15 +36,6 @@ const offlineApi: Api = {
   me: async () => {
     throw new ApiError(0, 'Sem conexão com o servidor.');
   },
-  patientTasks: async () => {
-    throw new ApiError(0, 'Sem conexão com o servidor.');
-  },
-  completePatientTask: async () => {
-    throw new ApiError(0, 'Sem conexão com o servidor.');
-  },
-  catalogPsychologists: async () => {
-    throw new ApiError(0, 'Sem conexão com o servidor.');
-  },
   uploadProfileImage: async () => {
     throw new ApiError(0, 'Sem conexão com o servidor.');
   },

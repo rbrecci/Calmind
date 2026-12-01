@@ -1,4 +1,4 @@
-import type { MoodEntry, ProfileImages } from '../types.ts';
+import type { AttachmentUpload, Medication, MedicationSchedule, MessageAttachment, MoodEntry, ProfileImages } from '../types.ts';
 
 export type PageParams = { page?: number; per_page?: number };
 export type Page<T> = { data: T[]; meta: { total: number; page: number; per_page: number } };
@@ -18,7 +18,7 @@ export type Profile = {
   active_bonds?: number;
 };
 export type ProfileInput = Partial<Pick<Profile, 'profile_approach' | 'profile_specialty' | 'profile_modality' | 'profile_region' | 'profile_bio'>>;
-export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File };
+export type DocumentUpload = { uri: string; name: string; mimeType?: string; size?: number; file?: File; bytes?: () => Promise<Uint8Array> };
 export type RegistrationInput = { crp_region: string; crp_number: string; document: DocumentUpload };
 export type PatientSummary = {
   bond_id: number;
@@ -64,7 +64,8 @@ export type Task = {
 };
 export type TaskInput = { bond_id: number; title: string; description?: string | null; due_date: string };
 export type TaskUpdate = Partial<Omit<TaskInput, 'bond_id'>>;
-export type Message = { id: number; bond_id: number; sender_user_id: number; mine: boolean; body: string; sent_at: string; read_at: string | null };
+// `body` vem null quando a mensagem é só anexo. `attachment` falta em servidor sem anexo.
+export type Message = { id: number; bond_id: number; sender_user_id: number; mine: boolean; body: string | null; attachment?: MessageAttachment | null; sent_at: string; read_at: string | null };
 export type Appointment = {
   id: number;
   bond_id: number;
@@ -84,7 +85,34 @@ export type ConsentAcceptance = { id: number; consent_term_id: number; type: 'ge
 export type GuardianConsentInput = { guardian_name: string; obtained_at: string; method: 'presencial' | 'telefone' | 'videochamada' | 'mensagem_escrita'; note?: string | null };
 export type GuardianConsent = GuardianConsentInput & { id: number; note: string | null; consent_term_id: number; registered_by_user_id: number; registered_by: { id: number; name: string; crp: string }; created_at: string };
 
+export type MedicationInput = { bond_id: number; name: string; dosage?: string | null; prescription_source: string; schedules: MedicationSchedule[] };
+export type AnalysisVersion = { id: number; body: string; edited_at: string; edited_by_user_id: number };
+// Contrato 3.8.9. `generated` é a sugestão ainda não revisada; só `confirmed` entra no prontuário.
+export type Analysis = {
+  id: number;
+  bond_id: number;
+  period_start: string;
+  period_end: string;
+  status: 'generated' | 'confirmed';
+  origin: 'ai_suggestion';
+  label: string;
+  summary: string;
+  requested_at: string;
+  confirmed_at: string | null;
+  confirmed_by_user_id: number | null;
+  versions: AnalysisVersion[];
+};
+export type AnalysisRequest = { bond_id: number; period_start: string; period_end: string };
+
 export type PsychologistApi = {
+  medications(params: PageParams & { bond_id: number }): Promise<Page<Medication>>;
+  medication(id: number): Promise<Medication>;
+  createMedication(input: MedicationInput): Promise<Medication>;
+  analyses(params: PageParams & { bond_id: number }): Promise<Page<Analysis>>;
+  requestAnalysis(input: AnalysisRequest): Promise<Analysis>;
+  confirmAnalysis(id: number, body: string): Promise<Analysis>;
+  discardAnalysis(id: number): Promise<{ message: string }>;
+  editAnalysis(id: number, body: string): Promise<Analysis>;
   profile(): Promise<Profile>;
   updateProfile(input: ProfileInput): Promise<Profile>;
   publishProfile(): Promise<Profile>;
@@ -104,7 +132,7 @@ export type PsychologistApi = {
   updateTask(id: number, input: TaskUpdate): Promise<Task>;
   archiveTask(id: number): Promise<{ message: string }>;
   messages(bondId: number, params?: PageParams & { after_id?: number }): Promise<Page<Message>>;
-  sendMessage(bondId: number, body: string): Promise<Message>;
+  sendMessage(bondId: number, body: string, attachment?: AttachmentUpload): Promise<Message>;
   readMessages(bondId: number): Promise<{ read: number }>;
   appointments(params?: AppointmentParams): Promise<Page<Appointment>>;
   createAppointment(input: AppointmentInput): Promise<Appointment>;

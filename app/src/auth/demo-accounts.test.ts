@@ -48,4 +48,16 @@ describe('demoCredentials', () => {
     assert.equal(new Set(keys).size, keys.length);
     assert.equal(DEMO_ACCOUNTS.some((account) => account.email.startsWith('admin')), false);
   });
+
+  test('mantém os quatro perfis mínimos: paciente com e sem psicólogo, psicólogo com e sem paciente', () => {
+    const minimos = {
+      paciente: 'elizabeth.bennet@example.com',
+      'paciente-3': 'frodo.bolseiro@example.com',
+      psicologa: 'hermione.granger@example.com',
+      'psicologo-2': 'atticus.finch@example.com',
+    };
+    for (const [key, email] of Object.entries(minimos)) {
+      assert.equal(DEMO_ACCOUNTS.find((account) => account.key === key)?.email, email, key);
+    }
+  });
 });

@@ -10,6 +10,7 @@ use App\Models\Bond;
 use App\Models\SharedReport;
 use App\Models\User;
 use App\Services\Ai\AiUnavailableException;
+use App\Services\Ai\SummaryPrompt;
 use App\Services\Ai\SummaryProvider;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -67,6 +68,9 @@ class AnalysisService
 
         // minimizacao: sem nome, e-mail ou id do paciente; so a data e o texto
         $payload = $reports->map(fn ($report) => ['date' => $report->created_at->format('Y-m-d'), 'body' => (string) $report->body])->all();
+        $fitting = SummaryPrompt::fitting($payload);
+        $payload = array_slice($payload, 0, $fitting);
+        $reports = $reports->take($fitting);
 
         try {
             $summary = $this->provider->summarize($payload);

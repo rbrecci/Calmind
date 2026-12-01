@@ -6,9 +6,10 @@ import { psychologistApi } from '@/api/psychologist';
 import type { Appointment, PatientDetail, SharedReport, Task } from '@/api/psychologist/types';
 import {
   ChoiceGroup, capitalizeFirst, dayKey, EmptyState, formatDateTime, formatDayKey, formatMonth, formatShortDate, Icon, ListItem, MonthCalendar, monthRange,
-  ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
+  PagedList, ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
 } from '@/design-system';
-import { composeRecord } from '@/psychologist/domain';
+import { appointmentStatus } from '@/patient/agenda';
+import { composeRecord, recordAppointments, recordIsEmpty } from '@/psychologist/domain';
 import { GuardianConsentSection } from '@/psychologist/guardian-consent';
 import { collectPages } from '@/psychologist/resource';
 import { TaskForm } from '@/psychologist/task-form';
@@ -53,7 +54,7 @@ function ReportsSection({ patientId, month, onMonthChange, data, error, retry }:
     marks[key] = { ...marks[key], count: (marks[key]?.count ?? 0) + 1 };
   }
   const visible = (current?.reports ?? []).filter((report) => !selected || dayKey(report.created_at) === selected);
-  if (current && current.total === 0 && !current.moods.length) {
+  if (current && recordIsEmpty(current, month)) {
     return <EmptyState illustration="relatos" title="Nenhum relato compartilhado" />;
   }
   return <>
@@ -90,6 +91,8 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
       <Text>Parentesco: {patient.guardian.relationship}</Text></Card> : null}
     {/* A conversa e o vínculo não pertencem a nenhuma aba: ficam acima delas, no mesmo lugar em todas. */}
     <ListItem tone="psychologist" icon="chat" title="Conversa" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/chat`)} />
+    <ListItem tone="psychologist" icon="pill" title="Medicação em uso" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/medications`)} />
+    <ListItem tone="psychologist" icon="sparkle" title="Resumos com IA" onPress={() => router.push(`/(psychologist)/patients/${patient.patient.id}/analyses`)} />
     {bondAction}
     <ChoiceGroup variant="tabs" tone="psychologist" label="Seção do prontuário" value={section} onChange={setSection} options={SECTIONS} />
     {section === 'reports' ? <ReportsSection patientId={patient.patient.id} month={month} onMonthChange={onMonthChange}
@@ -99,15 +102,14 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
     {section === 'appointments' ? <>
       {!record.readOnly ? <ListItem tone="psychologist" icon="calendar-plus" title="Agendar consulta" onPress={() => router.dismissTo({ pathname: '/(psychologist)/(tabs)/agenda', params: { bond_id: patient.bond_id } })} /> : null}
       {record.appointments.length === 0 ? <Text color="textSecondary">Nenhuma consulta.</Text> : null}
-      {record.appointments.map((appointment) => <Card key={appointment.id}>
+      <PagedList tone="psychologist" items={recordAppointments(record.appointments)} renderItem={(appointment) => <Card key={appointment.id}>
         <View style={row}>
           <Icon name="calendar" size={20} />
           <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'presencial' ? 'Presencial' : appointment.modality === 'online' ? 'Online' : null].filter(Boolean).join(' · ')}</Text>
-          <StatusTag kind={statusTagKind(appointment.status)}
-            label={({ scheduled: 'Agendada', rescheduled: 'Reagendada', cancelled: 'Cancelada', done: 'Realizada' })[appointment.status]} />
+          <StatusTag kind={statusTagKind(appointment.status)} label={appointmentStatus(appointment.status)} />
         </View>
         {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
-      </Card>)}
+      </Card>} />
     </> : null}
     {patient.is_minor && !record.readOnly ? <GuardianConsentSection patientId={patient.patient.id} guardianName={patient.guardian?.name ?? ''} /> : null}
   </>;
@@ -145,8 +147,9 @@ export default function PatientRecord() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const { ask, confirmation } = useConfirmation();
-  const reload = record.reload;
-  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
+  const { reload, revalidate } = record;
+  // Cada leitura do prontuário vira registro de auditoria: na abertura, uma só.
+  useFocusEffect(useCallback(() => { void revalidate(); }, [revalidate]));
   const refresh = () => { void reload(); setAttempt((value) => value + 1); };
   async function endBond() {
     if (!record.data) return;

@@ -15,9 +15,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 // nunca o Model nem a tabela de relatos. A view ja exclui o privado e o despublicado; nao filtre de novo.
 class SharedReportService
 {
-    // RN-20, CA-14.1: vinculo ativo ou encerrado (historico somente leitura). Pendente nao da acesso.
-    private const READABLE_BOND_STATUSES = ['active', 'ended'];
-
     private const MAX_UNSIGNED_INT = 4294967295;
 
     public function __construct(private AuditService $audit) {}
@@ -72,9 +69,10 @@ class SharedReportService
         return $report;
     }
 
+    // RN-20, CA-14.1: vinculo ativo ou encerrado depois do aceite (historico somente leitura). Pendente nao da acesso.
     private function readableBonds(User $psychologistUser): Builder
     {
-        return Bond::whereIn('status', self::READABLE_BOND_STATUSES)
+        return Bond::readable()
             ->whereIn('psychologist_id', Psychologist::select('id')
                 ->where('user_id', $psychologistUser->id)
                 ->where('approval_status', 'approved'));

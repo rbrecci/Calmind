@@ -2,8 +2,10 @@ import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { ArticleIcon } from 'phosphor-react-native/src/icons/Article';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
+import { CaretDownIcon } from 'phosphor-react-native/src/icons/CaretDown';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import { CaretUpIcon } from 'phosphor-react-native/src/icons/CaretUp';
 import { ChartBarIcon } from 'phosphor-react-native/src/icons/ChartBar';
 import { ChatCircleIcon } from 'phosphor-react-native/src/icons/ChatCircle';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
@@ -43,6 +45,16 @@ import { UploadSimpleIcon } from 'phosphor-react-native/src/icons/UploadSimple';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { ArchiveIcon } from 'phosphor-react-native/src/icons/Archive';
 import { CalendarPlusIcon } from 'phosphor-react-native/src/icons/CalendarPlus';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
+import { PillIcon } from 'phosphor-react-native/src/icons/Pill';
+import { SparkleIcon } from 'phosphor-react-native/src/icons/Sparkle';
+import { FilePdfIcon } from 'phosphor-react-native/src/icons/FilePdf';
+import { MicrophoneIcon } from 'phosphor-react-native/src/icons/Microphone';
+import { PaperclipIcon } from 'phosphor-react-native/src/icons/Paperclip';
+import { PauseIcon } from 'phosphor-react-native/src/icons/Pause';
+import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
+import { StopIcon } from 'phosphor-react-native/src/icons/Stop';
 import { View, type ColorValue } from 'react-native';
 
 import { Colors } from './tokens';
@@ -50,7 +62,8 @@ import { Colors } from './tokens';
 // Imports individuais evitam incluir o catálogo inteiro no pacote do aplicativo.
 const icons = {
   'arrow-right': ArrowRightIcon, article: ArticleIcon, bell: BellIcon,
-  calendar: CalendarBlankIcon, 'caret-left': CaretLeftIcon, 'caret-right': CaretRightIcon,
+  calendar: CalendarBlankIcon, 'caret-down': CaretDownIcon, 'caret-left': CaretLeftIcon,
+  'caret-right': CaretRightIcon, 'caret-up': CaretUpIcon,
   chat: ChatCircleIcon, 'chart-bar': ChartBarIcon, check: CheckIcon, flame: FireIcon, gear: GearSixIcon,
   house: HouseIcon, key: KeyIcon, 'list-checks': ListChecksIcon, search: MagnifyingGlassIcon,
   pencil: PencilSimpleIcon, timer: TimerIcon, user: UserIcon, 'user-plus': UserPlusIcon, users: UsersIcon,
@@ -79,6 +92,16 @@ const icons = {
   x: XIcon,
   archive: ArchiveIcon,
   'calendar-plus': CalendarPlusIcon,
+  eye: EyeIcon,
+  'eye-slash': EyeSlashIcon,
+  pill: PillIcon,
+  sparkle: SparkleIcon,
+  'file-pdf': FilePdfIcon,
+  microphone: MicrophoneIcon,
+  paperclip: PaperclipIcon,
+  pause: PauseIcon,
+  play: PlayIcon,
+  stop: StopIcon,
 } as const;
 
 export type IconName = keyof typeof icons;

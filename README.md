@@ -18,8 +18,8 @@ Pesquisa de campo com três entrevistadas sem relação entre si, duas psicólog
 
 API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo).
 
-- **No app:** cadastro, aprovação de psicólogo, consentimento, catálogo, convite e vínculo, relatos com opção privada, calendário com o humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner e tela de conta.
-- **Só na API, ainda sem tela:** medicação, consentimento de IA, análise por IA e prontuário consolidado. A auditoria de leitura não tem tela.
+- **No app:** cadastro, aprovação de psicólogo, consentimento, catálogo, convite e vínculo, relatos com opção privada, calendário com o humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, medicação em uso, consentimento de IA, resumo por IA, anexo e áudio na conversa e ditado no relato.
+- **Só na API, ainda sem tela:** a linha do tempo consolidada do prontuário. A auditoria de leitura não tem tela.
 - **Publicação:** API em `https://calmind-api.vercel.app` ([como funciona](docs/engenharia/hospedagem-alwaysdata.md)).
 
 Detalhes, pendências e calendário: [`FinalSprint3.md`](docs/planejamento/FinalSprint3.md). O que fazer quando o desenvolvimento terminar: [`AO-FINALIZAR.md`](AO-FINALIZAR.md).
@@ -56,8 +56,8 @@ Detalhes, pendências e calendário: [`FinalSprint3.md`](docs/planejamento/Final
 | Backend, frontend e primeiros testes | 2 | [`Sprint2.md`](docs/planejamento/Sprint2.md) | Entregue em 23/10 |
 | Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Em fechamento |
 | Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | Falta atualizar (parado em 23/10) |
-| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Pendente |
-| Relatório de testes | 3 | [`docs/testes/`](docs/testes/README.md) | Falta consolidar |
+| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Escrito; conferido no código em 29/11, não passo a passo no celular |
+| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, com a coleção do Postman do mesmo dia (388 asserções, 0 falhas, IA simulada) |
 | Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | Pendente; 04/12/2026 |
 
 O protótipo representa o produto planejado e não comprova que cada tela foi implementada.

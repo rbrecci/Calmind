@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { imageHeaders } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
-import { Avatar, EmptyState, formatDateTime, Skeleton, Spacing, Text } from '@/design-system';
+import { Avatar, EmptyState, formatDateTime, PagedList, Skeleton, Spacing, Text } from '@/design-system';
 import { collectPages } from '@/psychologist/resource';
 import { Action, Card, ErrorNotice, Page, useConfirmation, useResource } from '@/psychologist/ui';
 
@@ -23,7 +23,7 @@ export default function Requests() {
     {list.loading && !list.data ? <Skeleton /> : null}
     <ErrorNotice error={list.error} retry={list.reload} /><ErrorNotice error={error} />
     {list.data?.length === 0 ? <EmptyState illustration="pacientes" title="Nenhuma solicitação pendente" /> : null}
-    {list.data?.map((item) => <Card key={item.id}>
+    {list.data ? <PagedList tone="psychologist" items={list.data} renderItem={(item) => <Card key={item.id}>
       <View style={styles.person}>
         <Avatar tone="psychologist" name={item.patient.name} uri={item.patient.avatar_url} headers={headers} />
         <View style={styles.texts}>
@@ -35,7 +35,7 @@ export default function Requests() {
         onPress={() => ask('Aceitar solicitação?', `Iniciar vínculo com ${item.patient.name}?`, () => { void respond(item.id, true); })} />
       <Action variant="destructive" icon="x" label="Recusar" accessibilityLabel={`Recusar ${item.patient.name}`} disabled={busy}
         onPress={() => ask('Recusar solicitação?', `Recusar o pedido de ${item.patient.name}?`, () => { void respond(item.id, false); }, 'destructive')} />
-    </Card>)}{confirmation}
+    </Card>} /> : null}{confirmation}
   </Page>;
 }
 

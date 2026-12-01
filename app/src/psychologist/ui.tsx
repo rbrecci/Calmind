@@ -1,25 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ApiError } from '@/api';
-import { Appear, Button, Colors, confirmationVariants, Radius, Screen, Spacing, Text, TextField, type ButtonVariant, type ConfirmationKind, type IconName } from '@/design-system';
+import { Button, Colors, confirmationVariants, Radius, Screen, Spacing, Text, TextField, type ButtonVariant, type ConfirmationKind, type IconName } from '@/design-system';
 import type { TextFieldProps } from '@/design-system/text-field';
 import { createResource, type ResourceState } from './resource';
 
 // O título fica no cabeçalho, nas abas e nas telas empilhadas: repetir aqui seria dizer a mesma coisa duas vezes.
-export function Page({ children, footer, stickToEnd, onRefresh }: {
-  children: ReactNode; footer?: ReactNode; stickToEnd?: boolean; onRefresh?: () => Promise<void>;
+export function Page({ children, header, footer, onRefresh }: {
+  children: ReactNode; header?: ReactNode; footer?: ReactNode; onRefresh?: () => Promise<void>;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh ? () => {
     setRefreshing(true);
     void onRefresh().finally(() => setRefreshing(false));
   } : undefined;
-  return <Screen scroll footer={footer} stickToEnd={stickToEnd} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
+  return <Screen scroll header={header} footer={footer} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <Appear style={styles.card}>{children}</Appear>;
-}
+export { Card } from '@/design-system';
 
 export function Action({ label, onPress, disabled = false, loading = false, variant, accessibilityLabel, style, icon }: {
   icon?: IconName; label: string; onPress: () => void; disabled?: boolean; loading?: boolean; variant?: ButtonVariant; accessibilityLabel?: string;
@@ -55,13 +53,15 @@ export function useResource<T>(loader: () => Promise<T>, resourceKey?: string | 
   const resourceRef = useRef<ReturnType<typeof createResource<T>> | null>(null);
   const [state, setState] = useState<ResourceState<T>>({ data: null, error: null, loading: true });
   const reload = useCallback(() => resourceRef.current?.load(() => loaderRef.current()), []);
+  // O que o foco da tela chama: não dobra a carga da montagem (e a auditoria do prontuário).
+  const revalidate = useCallback(() => resourceRef.current?.revalidate(() => loaderRef.current()), []);
   useEffect(() => {
     const resource = createResource<T>(setState);
     resourceRef.current = resource;
     void resource.load(() => loaderRef.current());
     return () => { resource.dispose(); resourceRef.current = null; };
   }, [resourceKey]);
-  return { ...state, reload };
+  return { ...state, reload, revalidate };
 }
 
 export function useConfirmation() {
@@ -82,7 +82,6 @@ export function useConfirmation() {
 
 const styles = StyleSheet.create({
   group: { gap: Spacing.two },
-  card: { borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.two },
   modal: { flex: 1, justifyContent: 'center', padding: Spacing.four, backgroundColor: Colors.surface },
   dialog: { padding: Spacing.four, backgroundColor: Colors.background, borderRadius: Radius.md, gap: Spacing.three },
 });

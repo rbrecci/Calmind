@@ -48,13 +48,13 @@ class MoodService
     }
 
     // Mesma regra de acesso dos relatos compartilhados: so os vinculos DESTE psicologo, ativos ou
-    // encerrados; sem eles, 404 (nao confirma que o paciente existe). Toda tentativa vai para a trilha.
+    // encerrados depois do aceite; sem eles, 404 (nao confirma que o paciente existe). Toda tentativa vai para a trilha.
     public function paginateForPatient(User $psychologistUser, int $patientUserId, ?string $from, ?string $to, int $perPage, int $page): LengthAwarePaginator
     {
         $patient = Patient::where('user_id', $patientUserId)->first();
 
         $bondIds = $patient
-            ? Bond::whereIn('status', ['active', 'ended'])
+            ? Bond::readable()
                 ->where('patient_id', $patient->id)
                 ->whereIn('psychologist_id', Psychologist::select('id')
                     ->where('user_id', $psychologistUser->id)

@@ -52,6 +52,31 @@ class FoundationTest extends TestCase
         $this->assertSame('2026-10-02T21:30:00-03:00', $json);
     }
 
+    // A sessao do MySQL e fixa em -03:00 (config/database.php); um .env sem APP_TIMEZONE nao pode
+    // deixar o PHP em UTC, senao DEFAULT CURRENT_TIMESTAMP e now() ficam 3 h de diferenca.
+    public function test_app_timezone_defaults_to_sao_paulo_without_env(): void
+    {
+        $saved = [getenv('APP_TIMEZONE'), $_ENV['APP_TIMEZONE'] ?? null, $_SERVER['APP_TIMEZONE'] ?? null];
+        putenv('APP_TIMEZONE');
+        unset($_ENV['APP_TIMEZONE'], $_SERVER['APP_TIMEZONE']);
+
+        try {
+            $timezone = (require base_path('config/app.php'))['timezone'];
+        } finally {
+            if ($saved[0] !== false) {
+                putenv('APP_TIMEZONE='.$saved[0]);
+            }
+            if ($saved[1] !== null) {
+                $_ENV['APP_TIMEZONE'] = $saved[1];
+            }
+            if ($saved[2] !== null) {
+                $_SERVER['APP_TIMEZONE'] = $saved[2];
+            }
+        }
+
+        $this->assertSame('America/Sao_Paulo', $timezone);
+    }
+
     public function test_date_columns_serialize_without_time(): void
     {
         $patient = (new Patient)->forceFill(['birth_date' => '2010-08-19']);

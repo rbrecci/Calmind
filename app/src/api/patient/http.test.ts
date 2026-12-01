@@ -53,3 +53,29 @@ test('adaptador envia métodos, rotas, filtros e corpos do contrato', async () =
     ['POST', '/notifications/read-all', undefined],
   ]);
 });
+
+test('medicação e consentimento de IA usam as rotas e os corpos do contrato', async () => {
+  const calls: unknown[] = [];
+  const api = createPatientHttp(async <T>(method: string, path: string, body?: unknown) => {
+    calls.push([method, path, body]);
+    return {} as T;
+  });
+  await api.aiConsent();
+  await api.revokeConsent(9);
+  await api.medications({ page: 1, per_page: 50 });
+  await api.confirmMedication(3);
+  await api.refuseMedication(3, 'Motivo');
+  await api.suspendMedication(3);
+  await api.medicationDoses({ from: '2026-11-29', to: '2026-11-29' });
+  await api.markIntake(3, '2026-11-29 08:00');
+  assert.deepEqual(calls, [
+    ['GET', '/consent-terms/current?type=ai_analysis', undefined],
+    ['POST', '/consent-acceptances/9/revoke', undefined],
+    ['GET', '/patient/medications?page=1&per_page=50', undefined],
+    ['POST', '/patient/medications/3/confirm', undefined],
+    ['POST', '/patient/medications/3/refuse', { reason: 'Motivo' }],
+    ['POST', '/patient/medications/3/suspend', undefined],
+    ['GET', '/patient/medications/doses?from=2026-11-29&to=2026-11-29', undefined],
+    ['POST', '/patient/medications/3/intakes', { scheduled_for: '2026-11-29 08:00' }],
+  ]);
+});

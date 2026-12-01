@@ -70,4 +70,48 @@ class PatientDirectoryTest extends TestCase
             $this->as($bond->psychologist->user)->getJson('/api/v1/psychologist/'.$path)->assertForbidden();
         }
     }
+
+    // Recusa e cancelamento gravam 'ended' sem accepted_at: solicitacao que nunca virou vinculo nao e ex-paciente
+    public function test_rejected_request_does_not_expose_patient_to_psychologist(): void
+    {
+        $bond = Bond::factory()->create(['patient_id' => Patient::factory()->minor()->create()->id]);
+        $this->as($bond->psychologist->user)->postJson('/api/v1/psychologist/bond-requests/'.$bond->id.'/reject')->assertOk();
+
+        $this->assertPatientHiddenFromPsychologist($bond);
+    }
+
+    public function test_cancelled_request_does_not_expose_patient_to_psychologist(): void
+    {
+        $bond = Bond::factory()->create(['patient_id' => Patient::factory()->minor()->create()->id]);
+        $this->as($bond->patient->user)->deleteJson('/api/v1/patient/bonds/requests/'.$bond->id)->assertOk();
+
+        $this->assertPatientHiddenFromPsychologist($bond);
+    }
+
+    public function test_bond_ended_after_acceptance_stays_readable_on_every_route(): void
+    {
+        $bond = Bond::factory()->active()->create();
+        $this->as($bond->patient->user)->postJson('/api/v1/bonds/'.$bond->id.'/end')->assertOk();
+        $this->assertSame('ended', $bond->fresh()->status);
+
+        $this->as($bond->psychologist->user)->getJson('/api/v1/psychologist/patients?status=ended')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.bond_id', $bond->id);
+        foreach (['', '/record', '/moods', '/reports'] as $suffix) {
+            $this->getJson('/api/v1/psychologist/patients/'.$bond->patient->user_id.$suffix)->assertOk();
+        }
+    }
+
+    private function assertPatientHiddenFromPsychologist(Bond $bond): void
+    {
+        $bond->refresh();
+        $this->assertSame('ended', $bond->status);
+        $this->assertNull($bond->accepted_at);
+
+        // um mapa so, para a falha mostrar todas as rotas de uma vez
+        $seen = ['list_total' => $this->as($bond->psychologist->user)->getJson('/api/v1/psychologist/patients?status=ended')->assertOk()->json('meta.total')];
+        foreach (['detail' => '', 'record' => '/record', 'moods' => '/moods', 'reports' => '/reports'] as $route => $suffix) {
+            $seen[$route] = $this->getJson('/api/v1/psychologist/patients/'.$bond->patient->user_id.$suffix)->status();
+        }
+        $this->assertSame(['list_total' => 0, 'detail' => 404, 'record' => 404, 'moods' => 404, 'reports' => 404], $seen);
+        $this->assertDatabaseMissing('audit_logs', ['actor_user_id' => $bond->psychologist->user_id, 'result' => 'allowed']);
+    }
 }

@@ -53,7 +53,7 @@ class GeminiSummaryProvider implements SummaryProvider
                 $response = $this->call($keys[$k], $model, $reports);
             } catch (ConnectionException) {
                 $this->rest($k, $model, self::REST_OVERLOAD);
-                $failures[] = "chave #".($k + 1)." {$model}: sem conexao ou tempo esgotado";
+                $failures[] = 'chave #'.($k + 1)." {$model}: sem conexao ou tempo esgotado";
 
                 continue;
             }

@@ -1,5 +1,5 @@
 import { ApiError } from '../api/types.ts';
-import type { Appointment, Message, PatientDetail, PatientSummary, Profile, SharedReport, Task } from '../api/psychologist/types.ts';
+import type { Appointment, PatientDetail, PatientSummary, Profile, SharedReport, Task } from '../api/psychologist/types.ts';
 import { formatDateTime, formatTime, formatWeekdayDate } from '../design-system/format-date.ts';
 import type { StatusTagKind } from '../design-system/status-kind.ts';
 
@@ -73,9 +73,18 @@ export function splitAppointments(appointments: Appointment[], now = Date.now())
   };
 }
 
-// O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
-export function lastOwnMessageId(messages: Message[]): number | null {
-  return [...messages].reverse().find((message) => message.mine)?.id ?? null;
+// No prontuário a lista é paginada: o que está por vir primeiro, depois o passado do mais recente ao
+// mais antigo. Em ordem de data, as 20 primeiras seriam as mais velhas.
+export function recordAppointments(appointments: Appointment[], now = Date.now()): Appointment[] {
+  const { upcoming, previous } = splitAppointments(appointments, now);
+  return [...upcoming, ...previous];
+}
+
+// Estado vazio do prontuário: sem relato compartilhado nenhum e sem humor no mês. Só no mês atual,
+// porque o estado vazio tira o calendário, e com ele as setas de voltar ao mês que tinha humor.
+export function recordIsEmpty(data: { total: number; moods: unknown[] }, month: Date, today = new Date()): boolean {
+  const isCurrentMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
+  return isCurrentMonth && data.total === 0 && !data.moods.length;
 }
 
 export function composeRecord(
@@ -125,11 +134,8 @@ export function notificationText(type: string, actorName?: string | null): strin
   if (type === 'bond.requested') return actorName ? `${actorName} pediu vínculo com você` : 'Um paciente pediu vínculo com você';
   if (type === 'appointment.upcoming') return 'Você tem uma consulta nas próximas 24 horas';
   if (type === 'bond.ended') return 'Um vínculo foi encerrado';
+  if (type === 'medication.confirmed') return 'Um paciente confirmou um registro de medicação';
+  if (type === 'medication.refused') return 'Um paciente recusou um registro de medicação';
+  if (type === 'medication.suspended') return 'Um paciente suspendeu uma medicação em uso';
   return 'Você recebeu uma notificação';
-}
-
-export function mergeMessages(current: Message[], incoming: Message[]): Message[] {
-  const messages = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) messages.set(message.id, message);
-  return [...messages.values()].sort((a, b) => a.id - b.id);
 }

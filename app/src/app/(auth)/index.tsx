@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { api, ApiError, type FieldErrors, type LoginInput, type Role } from '@/api';
-import { BackHeader, Button, ChoiceCard, Colors, ErrorBanner, Logo, RoleColors, Screen, Spacing, Text, TextField } from '@/design-system';
+import { BackHeader, Button, ChoiceCard, Colors, ErrorBanner, Logo, RoleColors, Screen, Spacing, Text, TextField, TextMenu } from '@/design-system';
 import { DEMO_ACCOUNTS, demoCredentials, demoEnv, isDemoLoginEnabled } from '@/auth/demo-accounts';
 import { authErrorMessage, buildRegisterInput, isMinor, validateRegisterForm } from '@/auth/register-form';
 import { useSession } from '@/session/session-context';
@@ -77,7 +77,7 @@ export default function EntryScreen() {
 
   // No cadastro o botão fica no rodapé, fora da rolagem e acima do teclado.
   const footer = step === 'register'
-    ? <Button icon="user-plus" label={submitting ? 'Criando conta...' : 'Criar conta'} disabled={submitting} onPress={submitRegister} />
+    ? <Button label={submitting ? 'Criando conta...' : 'Criar conta'} disabled={submitting} onPress={submitRegister} />
     : undefined;
 
   return (
@@ -93,28 +93,22 @@ export default function EntryScreen() {
             keyboardType="email-address" value={email} onChangeText={setEmail} error={fieldErrors.email?.[0]} />
           <TextField label="Senha" placeholder="Sua senha" autoCapitalize="none" autoComplete="current-password"
             secureTextEntry value={password} onChangeText={setPassword} error={fieldErrors.password?.[0]} />
-          <Button minHeight={FIELD_HEIGHT} icon="arrow-right" label={submitting ? 'Entrando...' : 'Entrar'} disabled={submitting}
+          <Button minHeight={FIELD_HEIGHT} label={submitting ? 'Entrando...' : 'Entrar'} disabled={submitting}
             onPress={() => submitLogin({ email, password })} />
           <View style={styles.separator}>
             <View style={styles.line} />
             <Text variant="small" color="textSecondary">ou</Text>
             <View style={styles.line} />
           </View>
-          <Button minHeight={FIELD_HEIGHT} icon="user-plus" label="Criar conta" disabled={submitting} onPress={() => goTo('choice')} />
-          <Text variant="small" color="textSecondary" style={styles.center}>
-            No cadastro você escolhe se é paciente ou psicólogo.
-          </Text>
+          <Button minHeight={FIELD_HEIGHT} label="Criar conta" disabled={submitting} onPress={() => goTo('choice')} />
           {isDemoLoginEnabled(demoEnv) ? (
-            <>
-              <Text variant="small" color="textSecondary" style={styles.center}>Entrar como (versão de teste)</Text>
-              {DEMO_ACCOUNTS.map((account) => {
+            <TextMenu label="Entrar como (versão de teste)" disabled={submitting}
+              items={DEMO_ACCOUNTS.flatMap((account) => {
                 const credentials = demoCredentials(demoEnv, account.key);
-                return credentials ? (
-                  <Button key={account.key} variant="secondary" label={account.label} disabled={submitting}
-                    onPress={() => submitLogin(credentials)} />
-                ) : null;
-              })}
-            </>
+                return credentials
+                  ? [{ key: account.key, label: account.label, onPress: () => submitLogin(credentials) }]
+                  : [];
+              })} />
           ) : null}
         </>
       ) : step === 'choice' ? (

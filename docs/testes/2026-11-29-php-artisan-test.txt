@@ -1,0 +1,445 @@
+Calmind: suite do backend
+Data: 2026-11-29T22:33:26-03:00
+Commit: 9705052
+PHP 8.2.12
+Banco de teste: MySQL local, calmind_test (phpunit.xml)
+
+$ php artisan optimize:clear
+$ php artisan test --no-ansi
+
+   PASS  Tests\Feature\AdminDashboardTest
+  ✓ admin logs in with web session                                                                               2.54s
+  ✓ patient cannot log in to admin panel                                                                         0.23s
+  ✓ admin queue shows registration and document                                                                  0.06s
+  ✓ patient cannot open admin queue or approve                                                                   0.04s
+  ✓ admin approves from panel                                                                                    0.03s
+  ✓ admin approval without document shows message in panel                                                       0.04s
+  ✓ admin deciding twice shows message in panel                                                                  0.03s
+  ✓ admin rejection from panel requires reason                                                                   0.04s
+
+   PASS  Tests\Feature\AnalysisTest
+  ✓ request sends only shared reports and returns an unconfirmed labelled suggestion                             0.14s
+  ✓ without vigent ai consent nothing is read or sent                                                            0.06s
+  ✓ no shared reports in the period is refused without calling ai                                                0.06s
+  ✓ ai failure saves nothing and does not leak the reason                                                        0.08s
+  ✓ ai is never called without an explicit request                                                               0.07s
+  ✓ confirming incorporates the summary with author and origin                                                   0.07s
+  ✓ confirming with an edited text keeps the edited version                                                      0.07s
+  ✓ editing after confirmation preserves previous versions                                                       0.07s
+  ✓ discarding erases the text and leaves no trace in any query                                                  0.08s
+  ✓ an unreviewed suggestion expires and is not available later                                                  0.07s
+  ✓ unconfirmed suggestion is not in the list and never reaches the patient                                      0.08s
+  ✓ other psychologist cannot request or read and the attempt is audited                                         0.10s
+  ✓ period validation                                                                                            0.06s
+  ✓ simulated provider is labelled as not real ai                                                                0.05s
+
+   PASS  Tests\Feature\ApiExceptionTest
+  ✓ 403 keeps the message written by the service                                                                 0.03s
+  ✓ 409 keeps the message                                                                                        0.02s
+  ✓ 5xx never leaks the message                                                                                  0.02s
+
+   PASS  Tests\Feature\AppointmentTest
+  ✓ schedule conflict confirmation reschedule and cancel                                                         0.14s
+  ✓ patient listing is scoped and dates are inclusive                                                            0.07s
+  ✓ permissions inactive bonds past dates and foreign resources                                                  0.10s
+  ✓ conflict window is configurable and excludes cancelled and self                                              0.08s
+  ✓ default conflict window allows exactly sixty minutes and validates offset                                    0.07s
+
+   PASS  Tests\Feature\AuditLogAppendOnlyTest
+  ✓ insert is allowed                                                                                            0.03s
+  ✓ update is refused and row is unchanged                                                                       0.04s
+  ✓ delete is refused and row stays                                                                              0.03s
+
+   PASS  Tests\Feature\AuthTest
+  ✓ login is blocked after five failures even with the right password                                            0.06s
+  ✓ successful login resets the failure count                                                                    0.08s
+  ✓ changing ip does not escape the account limit                                                                0.06s
+  ✓ web panel login is also limited                                                                              2.08s
+  ✓ adult patient registers with patient row and hashed password                                                 0.05s
+  ✓ register response has only the contract fields and no secret                                                 0.05s
+  ✓ patient under 12 is refused and nothing is saved                                                             0.04s
+  ✓ age limit is by completed years                                                                              0.05s
+  ✓ patient between 12 and 17 without guardian points each field                                                 0.03s
+  ✓ patient between 12 and 17 with guardian is saved                                                             0.03s
+  ✓ adult with partial guardian is refused before the database                                                   0.03s
+  ✓ adult with full guardian is accepted                                                                         0.03s
+  ✓ patient needs a valid past birth date                                                                        0.04s
+  ✓ duplicate email is refused without leaking the existing account                                              0.03s
+  ✓ email is trimmed and lowercased before saving                                                                0.04s
+  ✓ admin cannot be created by registration                                                                      0.03s
+  ✓ psychologist registers without a psychologist row                                                            0.03s
+  ✓ register validation error uses the contract format                                                           0.02s
+  ✓ register rejects short password bad email and long fields                                                    0.03s
+  ✓ login returns only a token and it works on me                                                                0.03s
+  ✓ each login creates a new token and both work                                                                 0.04s
+  ✓ login ignores email case                                                                                     0.03s
+  ✓ wrong password and unknown email give the same 401                                                           0.03s
+  ✓ suspended user cannot login and gets the generic 401                                                         0.03s
+  ✓ login validates presence and email format                                                                    0.02s
+  ✓ me without token is 401                                                                                      0.02s
+  ✓ me with invalid token is 401                                                                                 0.02s
+  ✓ me returns the flat user with role and offset date                                                           0.03s
+  ✓ logout without token is 401                                                                                  0.02s
+  ✓ logout revokes every token of the user                                                                       0.05s
+  ✓ token idle for 29 minutes still works and renews the window                                                  0.04s
+  ✓ token idle for 31 minutes is 401                                                                             0.03s
+  ✓ token used at 29 minutes expires 31 minutes after that use                                                   0.03s
+
+   PASS  Tests\Feature\BondTest
+  ✓ approved psychologist generates invitation with seven day expiry                                             0.07s
+  ✓ three hundred codes are distinct unambiguous and eight chars                                                 0.16s
+  ✓ psychologist with pending or rejected approval cannot generate                                               0.04s
+  ✓ psychologist account without psychologist row cannot generate                                                0.03s
+  ✓ patient cannot generate invitation                                                                           0.03s
+  ✓ psychologist revokes own invitation                                                                          0.03s
+  ✓ revoking twice is idempotent and keeps the first revoked at                                                  0.04s
+  ✓ cannot revoke invitation of another psychologist or missing one                                              0.04s
+  ✓ cannot revoke consumed invitation                                                                            0.03s
+  ✓ patient redeems valid code and gets active bond                                                              0.04s
+  ✓ code is normalized before lookup                                                                             0.04s
+  ✓ invalid codes all get the same 422 without naming the psychologist                                           0.07s
+  ✓ reusing a consumed code is 422 even for who now has an active bond                                           0.05s
+  ✓ patient with active bond and valid code gets 409 and code stays usable                                       0.04s
+  ✓ unique index violation on redeem becomes 409 without partial effect                                          0.04s
+  ✓ psychologist cannot redeem                                                                                   0.05s
+  ✓ sixth call after five failures is 429 with audit and recovers after window                                   0.09s
+  ✓ block of one user does not block another user                                                                0.06s
+  ✓ successful redeem resets the failure counter                                                                 0.09s
+  ✓ redeem with active bond does not count as failed attempt                                                     0.06s
+  ✓ patient requests bond with published psychologist                                                            0.04s
+  ✓ unavailable psychologists get the same 422                                                                   0.06s
+  ✓ request requires psychologist id                                                                             0.05s
+  ✓ patient with active bond cannot request another                                                              0.04s
+  ✓ patient with pending request cannot request any psychologist                                                 0.07s
+  ✓ patient with ended bond can request again                                                                    0.05s
+  ✓ patient cancels own pending request and can request again                                                    0.07s
+  ✓ cannot cancel request of another patient or missing one                                                      0.06s
+  ✓ cannot cancel a bond that is not pending                                                                     0.05s
+  ✓ psychologist cannot cancel a patient request                                                                 0.05s
+  ✓ psychologist accepts pending request                                                                         0.05s
+  ✓ psychologist accepts without ceiling of patients                                                             0.04s
+  ✓ cannot answer request of another psychologist or missing one                                                 0.07s
+  ✓ cannot answer a request that is not pending                                                                  0.06s
+  ✓ accepting twice the second is 409                                                                            0.04s
+  ✓ accept when patient got another active bond meanwhile is 409 without partial effect                          0.04s
+  ✓ psychologist rejects pending request                                                                         0.06s
+  ✓ patient cannot answer requests                                                                               0.04s
+  ✓ patient ends active bond and catalog opens again                                                             0.05s
+  ✓ ending an active bond keeps accepted at                                                                      0.05s
+  ✓ patient bond list separates rejected request from ended bond                                                 0.06s
+  ✓ patient bond carries the public profile of the psychologist                                                  0.04s
+  ✓ psychologist ends active bond                                                                                0.05s
+  ✓ ending notifies only the other party in both directions                                                      0.05s
+  ✓ third parties and missing ids get 404 when ending                                                            0.06s
+  ✓ admin cannot end a bond                                                                                      0.03s
+  ✓ cannot end a bond that is pending or already ended                                                           0.04s
+  ✓ catalog lists only approved published and active users                                                       0.05s
+  ✓ catalog item has only the public profile fields                                                              0.04s
+  ✓ catalog json has no price rating or ranking keys                                                             0.04s
+  ✓ catalog is denied with active bond                                                                           0.03s
+  ✓ catalog stays open with pending or ended bonds                                                               0.04s
+  ✓ catalog is ordered by name and never by anything else                                                        0.06s
+  ✓ catalog filters by modality exactly                                                                          0.04s
+  ✓ catalog rejects invalid modality with 422                                                                    0.04s
+  ✓ catalog filters by approach specialty and region with contains                                               0.06s
+  ✓ catalog like wildcards in filters are literal                                                                0.06s
+  ✓ catalog meta is exactly total page per page and paginates                                                    0.06s
+  ✓ catalog caps per page at fifty                                                                               0.04s
+  ✓ psychologist cannot open the catalog                                                                         0.03s
+  ✓ database refuses a second active bond for the same patient                                                   0.04s
+  ✓ every block route answers 401 without token                                                                  0.03s
+
+   PASS  Tests\Feature\ClosingDemoSeederTest
+  ✓ full seed preserves existing accounts and adds the closing demo                                              0.14s
+  ✓ full seed gives the demo patient tasks and presentable terms                                                 0.12s
+
+   PASS  Tests\Feature\ConsentApiTest
+  ✓ current term accept revoke and reaccept are idempotent                                                       0.08s
+  ✓ current selection and invalid terms and roles                                                                0.05s
+  ✓ revoking general consent blocks new report                                                                   0.05s
+
+   PASS  Tests\Feature\ConsentTermMoodTest
+  ✓ existing database gets a new version that cites the mood once                                                0.03s
+  ✓ the seeded text already cites the mood                                                                       0.02s
+
+   PASS  Tests\Feature\FoundationTest
+  ✓ serialize date uses app timezone offset and never z                                                          0.02s
+  ✓ serialize date converts utc input to app timezone                                                            0.02s
+  ✓ date columns serialize without time                                                                          0.02s
+  ✓ user hides password hash and uses it for authentication                                                      0.02s
+  ✓ clinical text is encrypted at rest                                                                           0.02s
+  ✓ shared reports view model is read only                                                                       0.02s
+  ✓ api collection meta has only total page and per page                                                         0.02s
+  ✓ validation error is 422 with errors                                                                          0.02s
+  ✓ unauthenticated is 401                                                                                       0.02s
+  ✓ authorization failure is 403                                                                                 0.02s
+  ✓ missing model is 404 without leaking the model name                                                          0.02s
+  ✓ throttle is 429 and keeps retry after                                                                        0.03s
+  ✓ state conflict keeps status and message written by us                                                        0.02s
+  ✓ unexpected exception is generic 500 even with debug on                                                       0.02s
+  ✓ unknown route under v1 is 404 in contract format                                                             0.02s
+  ✓ path without v1 prefix is 404 in contract format                                                             0.02s
+  ✓ web requests keep the default html error                                                                     0.02s
+
+   PASS  Tests\Feature\GeminiRotationTest
+  ✓ quota on first key falls to the second key                                                                   0.03s
+  ✓ overloaded model falls to the next model on the same key                                                     0.02s
+  ✓ a failed pair rests and the next call skips it                                                               0.02s
+  ✓ rejected key is not retried with another model in the same call                                              0.02s
+  ✓ rejected key rests for every model                                                                           0.02s
+  ✓ when everything fails it throws without exposing any key                                                     0.02s
+  ✓ all resting pairs are still tried because the rest is only a guess                                           0.02s
+  ✓ content block does not rotate keys                                                                           0.03s
+  ✓ no key configured fails fast without calling anything                                                        0.02s
+  ✓ key list merges single key and list without blanks or duplicates                                             0.02s
+
+   PASS  Tests\Feature\GuardianConsentTest
+  ✓ minor consent is append only and server sets term and author                                                 0.06s
+  ✓ consent shows who registered it without extra queries per record                                             0.07s
+  ✓ consent requires own active bond approval and minor patient                                                  0.06s
+  ✓ invalid fields and missing current term do not create records                                                0.04s
+
+   PASS  Tests\Feature\MedicationTest
+  ✓ psychologist registers medication awaiting confirmation and patient is notified                              0.05s
+  ✓ prescription source and schedules are required                                                               0.05s
+  ✓ psychologist cannot register for other psychologists bond or ended bond                                      0.05s
+  ✓ patient confirms and medication becomes active                                                               0.06s
+  ✓ refusal requires reason and is visible to psychologist                                                       0.06s
+  ✓ patient suspends active medication and cannot suspend twice                                                  0.09s
+  ✓ psychologist cannot reactivate a suspended medication                                                        0.07s
+  ✓ reminder only exists for active medication and never presumes intake                                         0.09s
+  ✓ suspended medication does not remind                                                                         0.07s
+  ✓ patient marks intake and it is recorded once                                                                 0.08s
+  ✓ other patient cannot see or change medication                                                                0.06s
+  ✓ psychologist access is audited including denied attempts                                                     0.06s
+  ✓ opening patient record is audited                                                                            0.05s
+
+   PASS  Tests\Feature\MessageAttachmentTest
+  ✓ envio com texto e imagem devolve o anexo e notifica sem conteudo                                             0.09s
+  ✓ anexo sem texto grava body nulo para cada tipo aceito                                                        0.16s
+  ✓ arquivo fica cifrado no disco privado e sem o nome original                                                  0.07s
+  ✓ os dois participantes baixam o arquivo decifrado mesmo com vinculo encerrado                                 0.08s
+  ✓ anexo nao sai para quem nao participa nem por outro vinculo                                                  0.11s
+  ✓ download segue as regras de leitura da listagem                                                              0.06s
+  ✓ download responde 404 sem anexo ou sem o arquivo                                                             0.10s
+  ✓ limite de 1024 kb                                                                                            0.08s
+  ✓ tipo e decidido pelo conteudo e o resto e recusado                                                           0.11s
+  ✓ demais erros de validacao                                                                                    0.06s
+  ✓ regras de envio valem antes de gravar o arquivo                                                              0.08s
+  ✓ falha depois de gravar nao deixa arquivo orfao                                                               0.06s
+  ✓ disco que recusa a gravacao nao cria mensagem                                                                0.05s
+  ✓ envio so de texto continua igual em json e em multipart                                                      0.07s
+
+   PASS  Tests\Feature\MessageTest
+  ✓ send poll read and encryption                                                                                0.09s
+  ✓ membership and ended or pending bonds                                                                        0.09s
+  ✓ consent approval validation and authentication                                                               0.07s
+  ✓ revoked or outdated consent blocks sending and pagination is validated                                       0.05s
+
+   PASS  Tests\Feature\MoodTest
+  ✓ patient marks today and remarking replaces the value                                                         0.07s
+  ✓ invalid mood is rejected                                                                                     0.04s
+  ✓ marking requires consent and active bond                                                                     0.04s
+  ✓ psychologist of the bond reads the period and it is audited                                                  0.05s
+  ✓ psychologist without bond gets 404                                                                           0.04s
+  ✓ report period filter keeps private reports away from the psychologist                                        0.05s
+  ✓ bond days and active bonds are provided                                                                      0.04s
+
+   PASS  Tests\Feature\NotificationTest
+  ✓ notifications are private paginated and read idempotently                                                    0.09s
+  ✓ bond request acceptance and rejection notify only recipient                                                  0.04s
+  ✓ bond request notification carries the patient name only                                                      0.04s
+  ✓ task assignment notifies without task content                                                                0.08s
+  ✓ listing materializes due soon task reminders once                                                            0.26s
+  ✓ listing materializes upcoming appointment reminders for both sides once                                      0.21s
+  ✓ rescheduled appointment gets a new reminder in the new window                                                0.08s
+  ✓ editing only notes does not create a second reminder                                                         0.17s
+  ✓ task with changed due date gets a new reminder on the new day                                                0.10s
+  ✓ only the first page materializes reminders                                                                   0.11s
+
+   PASS  Tests\Feature\PatientDirectoryTest
+  ✓ profiles include not submitted and existing registration                                                     0.09s
+  ✓ patient lists own bonds and unread messages                                                                  0.12s
+  ✓ directory counts only relevant tasks messages and appointments                                               0.12s
+  ✓ detail is scoped to own active or ended bonds and shows guardian for minors                                  0.19s
+
+   PASS  Tests\Feature\PatientRecordTest
+  ✓ record consolidates every type in chronological order                                                        0.10s
+  ✓ order can be reversed                                                                                        0.07s
+  ✓ private and unpublished reports and unconfirmed suggestions leave no trace                                   0.07s
+  ✓ period filters every type                                                                                    0.12s
+  ✓ period validation                                                                                            0.09s
+  ✓ opening the record is audited and unlinked psychologist is denied and audited                                0.08s
+  ✓ patient and admin cannot open the record                                                                     0.06s
+  ✓ minor shows the guardian contact                                                                             0.07s
+  ✓ ended bond keeps the history and a new bond merges it                                                        0.07s
+  ✓ other psychologists data never mixes in                                                                      0.06s
+  ✓ archived tasks are left out                                                                                  0.04s
+
+   PASS  Tests\Feature\PresentationSeederTest
+  ✓ patient sees medication in every state and ai term accepted                                                  0.13s
+  ✓ psychologist has a confirmed analysis in the record and can request another                                  0.14s
+  ✓ running it again does not duplicate anything                                                                 0.11s
+
+   PASS  Tests\Feature\ProfileImageTest
+  ✓ envio valido guarda no disco privado e devolve o usuario com url                                             0.06s
+  ✓ envio recusa arquivo que nao e imagem                                                                        0.06s
+  ✓ envio recusa imagem maior que 2 mb                                                                           0.05s
+  ✓ troca apaga o arquivo antigo e muda a url                                                                    0.05s
+  ✓ remocao apaga o arquivo e zera a url                                                                         0.09s
+  ✓ dono ve a propria imagem com tipo certo e cache privado                                                      0.06s
+  ✓ sem imagem responde 404 e usuario inexistente tambem                                                         0.06s
+  ✓ sem token responde 401                                                                                       0.08s
+  ✓ foto e capa de psicologo sao visiveis para qualquer usuario ativo                                            0.22s
+  ✓ foto de psicologo fora do catalogo so sai para quem tem vinculo                                              0.30s
+  ✓ psicologo vinculado ve foto do paciente em vinculo pendente ativo ou encerrado                               0.97s
+  ✓ foto do paciente e negada para quem nao tem vinculo valido                                                   0.14s
+  ✓ 403 vem antes do 404 para nao revelar se o paciente tem foto                                                 0.08s
+  ✓ admin ve foto do paciente                                                                                    0.10s
+  ✓ urls aparecem nos resources de pessoa                                                                        0.25s
+  ✓ catalogo traz as urls do psicologo                                                                           0.14s
+
+   PASS  Tests\Feature\PsychologistAppointmentWebTest
+  ✓ form warns that the patient reads the notes                                                                  0.09s
+  ✓ page lists only the psychologists own appointments                                                           0.07s
+  ✓ valid post records appointment and patient api returns it                                                    0.15s
+  ✓ recorded time matches what was typed in sao paulo                                                            0.09s
+  ✓ modality and notes follow the api rules                                                                      0.11s
+  ✓ bond of another psychologist is refused                                                                      0.08s
+  ✓ ended bond is refused with the service message                                                               0.07s
+  ✓ conflict without confirmation does not record and keeps what was typed                                       0.10s
+  ✓ conflict with confirmation records                                                                           0.06s
+  ✓ no conflict form when the time is free                                                                       0.06s
+  ✓ invalid date or time returns with error on the field                                                         0.12s
+  ✓ past date returns with error linked to date and time                                                         0.07s
+  ✓ visitor goes to login                                                                                        0.07s
+  ✓ patient and admin cannot access                                                                              0.09s
+  ✓ unapproved psychologist cannot open or post                                                                  0.06s
+  ✓ notes with script are escaped in the html                                                                    0.09s
+  ✓ patient select only has own active bonds                                                                     0.08s
+  ✓ page without active bond explains instead of showing the form                                                0.05s
+  ✓ fields have labels and navigation links both ways                                                            0.06s
+  ✓ agenda never queries the reports table                                                                       0.09s
+
+   PASS  Tests\Feature\PsychologistApprovalReportTest
+  ✓ rejected professional with old bond cannot read shared reports                                               0.07s
+
+   PASS  Tests\Feature\PsychologistPanelLoginTest
+  ✓ root redirects to psychologist login                                                                         0.02s
+  ✓ pending psychologist returns to form with message and no session                                             0.04s
+  ✓ rejected psychologist returns to form with message and no session                                            0.05s
+  ✓ message appears on login form                                                                                0.04s
+  ✓ approved psychologist still logs in                                                                          0.03s
+  ✓ wrong password keeps generic message                                                                         0.23s
+
+   PASS  Tests\Feature\PsychologistRegistrationTest
+  ✓ registration requires valid crp and document                                                                 0.04s
+  ✓ registration stores private document and starts pending                                                      0.06s
+  ✓ crp cannot be claimed twice                                                                                  0.05s
+  ✓ non admin cannot approve                                                                                     0.04s
+  ✓ admin approval allows publication and catalog listing                                                        0.08s
+  ✓ admin cannot approve registration without document                                                           0.05s
+  ✓ pending professional cannot publish                                                                          0.03s
+  ✓ profile cannot publish honorarium written in reais                                                           0.03s
+  ✓ rejection requires reason and allows resubmission                                                            0.06s
+  ✓ only owner and admin can download document                                                                   0.07s
+
+   PASS  Tests\Feature\PsychologistTaskWebTest
+  ✓ patient without consent returns to form with message and typed values                                        0.05s
+  ✓ ended bond returns to form with message                                                                      0.04s
+  ✓ psychologist logs in and creates task from web form                                                          0.08s
+  ✓ patient and bad password cannot enter psychologist web                                                       0.44s
+  ✓ web task creation refuses other psychologist bond                                                            0.05s
+  ✓ unapproved psychologist cannot open task page                                                                0.04s
+
+   PASS  Tests\Feature\ReportPrivacyTest
+  ✓ list returns exactly the shared reports and counts only them                                                 0.10s
+  ✓ list items carry only id body and created at                                                                 0.11s
+  ✓ pagination never leaks through total or other pages                                                          0.14s
+  ✓ second page with default size matches the shared set                                                         0.07s
+  ✓ psychologist sees history of his own ended bond but never another psychologists                              0.09s
+  ✓ ended bond of the same psychologist is merged in the listing                                                 0.07s
+  ✓ show returns each visible report with only id body and created at                                            0.11s
+  ✓ every hidden or unreachable report answers the same 404 as a missing one                                     0.13s
+  ✓ huge and non numeric ids are just 404                                                                        0.06s
+  ✓ without an active or ended bond the listing is 404 and audited                                               0.08s
+  ✓ listing a user that is not a patient is 404 with the same body                                               0.08s
+  ✓ allowed reads are audited with actor and target patient                                                      0.10s
+  ✓ patient and admin cannot use the psychologist routes                                                         0.11s
+  ✓ unpublished report vanishes without a trace and new private one changes nothing                              0.11s
+  ✓ every psychologist and admin route is classified                                                             0.07s
+  ✓ every route that reads reports passes the privacy exercise                                                   0.19s
+  ✓ only patient side classes reference the reports model or table                                               0.11s
+  ✓ the allowlist has no typos                                                                                   0.08s
+  ✓ psychologist side classes read through the view                                                              0.08s
+  ✓ the static scan itself catches what it should                                                                0.07s
+  ✓ report body is encrypted at rest in table and view but readable through the api                              0.13s
+  ✓ no report in the massa is readable at rest                                                                   0.12s
+  ✓ the view hides private and unpublished even when read raw                                                    0.09s
+
+   PASS  Tests\Feature\ReportTest
+  ✓ report defaults to shared and binds to the active bond                                                       0.08s
+  ✓ report can be created as private                                                                             0.05s
+  ✓ report goes to the active bond even with an older ended one                                                  0.08s
+  ✓ patient without acceptance gets 403 and nothing is saved                                                     0.06s
+  ✓ revoked acceptance gets 403                                                                                  0.06s
+  ✓ no published term at all means 403                                                                           0.07s
+  ✓ acceptance of another user does not count                                                                    0.08s
+  ✓ newer general term without acceptance blocks again                                                           0.07s
+  ✓ term not yet effective and ai term are ignored                                                               0.08s
+  ✓ patient without bond gets 409                                                                                0.07s
+  ✓ ended and pending bonds do not allow reports                                                                 0.09s
+  ✓ consent guard comes before bond guard                                                                        0.07s
+  ✓ invalid input gets 422 and nothing is saved                                                                  0.08s
+  ✓ body at the limit is accepted                                                                                0.09s
+  ✓ psychologist and admin cannot post reports                                                                   0.08s
+  ✓ list returns all own reports newest first                                                                    0.06s
+  ✓ list paginates and limits per page                                                                           0.08s
+  ✓ list does not include other patients reports                                                                 0.07s
+  ✓ list keeps reports of ended bonds for the owner                                                              0.05s
+  ✓ list flags reports used in analysis without n plus one                                                       0.09s
+  ✓ patient cannot see edit or unpublish another patients report                                                 0.07s
+  ✓ unknown report id gets 404                                                                                   0.06s
+  ✓ private report cannot become shared                                                                          0.04s
+  ✓ shared report cannot be made private by patch                                                                0.05s
+  ✓ patch with the current value changes nothing                                                                 0.05s
+  ✓ patch validates visibility                                                                                   0.04s
+  ✓ unpublish marks the report and keeps the shape                                                               0.04s
+  ✓ unpublish is idempotent and keeps the first timestamp                                                        0.04s
+  ✓ private report cannot be unpublished                                                                         0.04s
+  ✓ unpublish reports when the report was used in analysis                                                       0.04s
+  ✓ every report route requires a token                                                                          0.03s
+
+   PASS  Tests\Feature\RoleMiddlewareTest
+  ✓ allowed role passes                                                                                          0.08s
+  ✓ several roles can be listed                                                                                  0.03s
+  ✓ other role gets 403 in contract format                                                                       0.03s
+  ✓ patient cannot reach staff route                                                                             0.04s
+  ✓ without token it is 401 not 403                                                                              0.03s
+
+   PASS  Tests\Feature\ScaleDemoSeederTest
+  ✓ it builds a large dataset once on top of the default seed                                                    1.37s
+
+   PASS  Tests\Feature\SuspendedRoleAccessTest
+  ✓ suspended admin with old token cannot open api queue                                                         0.05s
+  ✓ suspended admin with existing web session cannot open panel                                                  0.04s
+  ✓ suspended patient with old token cannot use chat                                                             0.05s
+  ✓ suspended user with old token cannot use consent                                                             0.04s
+  ✓ suspended user with old token cannot read me but can log out                                                 0.05s
+
+   PASS  Tests\Feature\TaskTest
+  ✓ psychologist creates and updates task only for own active bond                                               0.14s
+  ✓ task creation rejects past due date and missing title                                                        0.06s
+  ✓ patient lists own tasks and completion is idempotent                                                         0.14s
+  ✓ ended bond is read only and archived tasks are hidden                                                        0.09s
+  ✓ role and authentication gates all task routes                                                                0.07s
+  ✓ unapproved psychologist cannot use tasks even with old active bond                                           0.08s
+  ✓ creation requires patients current general consent                                                           0.06s
+
+   PASS  Tests\Feature\TrustedProxyTest
+  ✓ redirect keeps https when proxy says the request was https                                                   0.03s
+
+  Tests:    364 passed (5539 assertions)
+  Duration: 31.31s
+
+exit=0

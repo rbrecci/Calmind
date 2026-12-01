@@ -17,7 +17,7 @@ use Illuminate\Database\Seeder;
 // Massa para ensaiar a apresentacao sem montar tudo pela API: medicacao em cada estado, aceite do
 // termo de IA e uma analise ja confirmada, no vinculo da paciente de demonstracao.
 // Pode rodar de novo num banco ja semeado: o que existe nao e duplicado.
-// Nao cria notificacao: o app ainda nao tem texto para os tipos de medicacao.
+// Nao cria notificacao.
 class PresentationSeeder extends Seeder
 {
     // O resumo semeado NAO saiu da IA. O prefixo impede que seja apresentado como se fosse.

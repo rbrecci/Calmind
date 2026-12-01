@@ -1,6 +1,6 @@
 import { ApiError } from '../api/types.ts';
 import type { PatientApi, PatientNotification } from '../api/patient/types.ts';
-import { loadPatientPages } from './load-pages.ts';
+import { loadFirstItems, loadPatientPages } from './load-pages.ts';
 
 const NOTIFICATIONS = {
   'message.received': { text: 'Você recebeu uma mensagem', destination: '/chat' },
@@ -13,6 +13,9 @@ const NOTIFICATIONS = {
   'bond.accepted': { text: 'Seu pedido de vínculo foi aceito', destination: '/home' },
   'bond.rejected': { text: 'Seu pedido de vínculo não foi aceito', destination: '/home' },
   'bond.ended': { text: 'Um vínculo foi encerrado', destination: '/home' },
+  // CA-16.1: nem o nome do remédio entra no texto.
+  'medication.registered': { text: 'Há um registro de medicação para confirmar', destination: '/medications' },
+  'medication.reminder': { text: 'Lembrete de adesão: confira os horários de hoje', destination: '/medications' },
 } as const;
 
 function known(type: string) {
@@ -26,6 +29,17 @@ export function notificationText(type: string): string {
 export function notificationDestination(type: string) {
   return known(type)?.destination ?? '/notifications';
 }
+
+export function loadUnreadNotifications(api: Pick<PatientApi, 'notifications'>, limit: number) {
+  return loadFirstItems((query) => api.notifications({ ...query, unread: true }), limit);
+}
+
+// Marca como lida antes de procurar o destino: se a busca falhar, ela não volta para a lista.
+export async function openNotification(api: Pick<PatientApi, 'bonds' | 'messages' | 'readNotification'>, notification: PatientNotification) {
+  await api.readNotification(notification.id);
+  return notificationRoute(api, notification);
+}
+
 export async function notificationRoute(api: Pick<PatientApi, 'bonds' | 'messages'>, notification: PatientNotification) {
   if (notification.type !== 'message.received') return notificationDestination(notification.type);
   const bonds = await loadPatientPages(api.bonds);

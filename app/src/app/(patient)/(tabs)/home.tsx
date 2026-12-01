@@ -6,7 +6,7 @@ import { imageHeaders } from '@/api';
 import { patientApi } from '@/api/patient';
 import type { PatientBond } from '@/api/patient/types';
 import {
-  Button, CoverCard, EmptyState, formatDateTime, Hero, Icon, Palette, ScrollingHeaderScreen, Shortcut, Skeleton, Spacing, Text,
+  Button, CoverCard, EmptyState, formatDateTime, Hero, Icon, ListItem, Palette, ScrollingHeaderScreen, Shortcut, Spacing, Text,
 } from '@/design-system';
 import { FontFamily } from '@/design-system/typography';
 import { SideHeader } from '@/navigation/side-header';
@@ -107,7 +107,7 @@ export default function PatientHome() {
           accessibilityLabel={pending ? `Tarefas, ${pending} ${pending === 1 ? 'pendente' : 'pendentes'}` : 'Tarefas'}
           onPress={() => router.navigate('/(patient)/(tabs)/tasks')} />
       </View>
-      {loading && !data ? <Skeleton variant="home" /> : null}
+      <ListItem tone="patient" icon="pill" title="Medicação" onPress={() => router.push('/(patient)/medications')} />
     </ScrollingHeaderScreen>;
 }
 

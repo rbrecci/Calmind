@@ -12,13 +12,17 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `fonts.ts` | Carrega as fontes empacotadas no app |
 | `text.tsx`, `button.tsx`, `text-field.tsx`, `screen.tsx`, `list-item.tsx` | Componentes base |
 | `choice-group.tsx` | Escolha de uma opção entre poucas, em chips, em trilho segmentado (`segmented`) ou em abas de conteúdo (`tabs`); a escolhida fica cheia na cor do lado |
-| `message-composer.tsx` | Rodapé das conversas: campo branco e botão quadrado com a seta na mesma linha |
-| `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`), grupo de um dia com o separador (`MessageDay`) e o agrupamento das mensagens por dia (`groupMessagesByDay`) |
+| `message-composer.tsx` | Rodapé das conversas: anexo, campo branco e botão quadrado na mesma linha (grava áudio com o campo vazio, envia com texto ou anexo), a conferência do anexo e o gravador |
+| `attachment.tsx` | Anexos da conversa: miniatura que abre em tela cheia, áudio com tocar e pausar, cartão de PDF com "Abrir" e os estados de carregando e de erro |
+| `conversation-list.tsx`, `conversation-items.ts` | A conversa em lista invertida (`ConversationList`): abre na mensagem mais recente, carrega as anteriores ao rolar para cima e anima só o que chega; as regras sem tela ficam no `.ts` |
+| `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`, com `children` para o que vai acima do texto), separador de dia e o agrupamento das mensagens por dia |
 | `expandable-card.tsx` | Cartão compacto que abre no lugar (`ExpandableCard`): título e etiqueta fechado, o resto aberto |
+| `text-menu.tsx` | Lista em texto que abre no lugar (`TextMenu`), discreta, sem fundo nem borda, como os logins de demonstração do login |
 | `check-card.tsx` | Aceite em cartão tocável inteiro (`CheckCard`), com caixa de marcar e etiqueta opcional |
 | `choice-card.tsx` | Cartão grande tocável para escolher um caminho (`ChoiceCard`), do branco ao tom claro do lado |
 | `back-header.tsx` | Seta de voltar e título numa linha (`BackHeader`), nas etapas do cadastro antes do login |
 | `error-banner.tsx` | Erro do formulário inteiro em bloco no topo dele (`ErrorBanner`), como a falha do login |
+| `notice.tsx` | Aviso permanente com ícone de informação (`Notice`), sem botão de fechar: não prescrição na medicação e o rótulo da sugestão de IA. Vai no `header` do `Screen` |
 | `format-date.ts` | Formatação de data e hora para tela, na hora local do aparelho, a linha de prazo da tarefa (`formatTaskDate`) e a etiqueta de prazo (`taskDeadlineTag`) |
 | `counts.ts` | Contagem de não lidas em texto (`formatUnread`) e contador de aba (`tabBadge`) |
 | `confirmation.ts` | Variante dos botões de uma confirmação, comum ou destrutiva |
@@ -30,10 +34,11 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `calendar.ts`, `month-calendar.tsx` | Contas de dia e mês e o calendário de um mês (`MonthCalendar`), com o fundo pelo humor e o ponto de relato |
 | `mood.tsx` | Os três humores e a escolha do dia (`MoodPicker`) |
 | `report-feed.tsx` | Relatos agrupados por dia em cartões compactos (`ReportFeed`), com "Ler mais" e "Mostrar mais" |
+| `show-more.tsx`, `pagination.ts` | Lista longa de 20 em 20 (`PagedList`), o botão "Mostrar mais" (`ShowMore`) e as contas das duas coisas |
 | `skeleton.tsx` | Esqueleto de carregamento (`Skeleton`), um desenho por tipo de tela |
 | `action-sheet.tsx` | Folha que sobe do rodapé (`ActionSheet`), como o editar do perfil |
 | `section.tsx` | Grupo com título (`Section`), como na tela de conta |
-| `appear.tsx` | `Appear`, caixa que esmaece ao montar (cartões; `rise` sobe 8 pontos, nas mensagens), e `SkipInitialAppear`, que deixa parado o que já estava ali |
+| `appear.tsx` | `Appear`, caixa que esmaece ao montar (cartões; `rise` sobe 8 pontos, nas mensagens) |
 | `motion.ts` | Curvas de movimento (ease-out e ease-in-out) nos dois formatos que o Reanimated pede |
 | `app-header.tsx` | Cabeçalho das telas depois do login (`AppHeader`): barra na cor do lado com a base arredondada, ícone e título no centro, avatar ou voltar à esquerda, sino e engrenagem à direita |
 | `tab-bar.tsx` | Barra de abas flutuante (`TabBar`), que entra no `tabBar` dos layouts de abas |
@@ -115,11 +120,13 @@ As outras props valem com `scroll`:
 | Prop | O que faz | Quem usa |
 |------|-----------|----------|
 | `refreshing`, `onRefresh` | Arrastar para baixo recarrega a tela (`RefreshControl`). Substitui botão de "Atualizar"; o "Tentar de novo" do erro continua na tela | Início, tarefas e agenda do paciente |
+| `header` | Fica fixo no topo, fora da rolagem | Aviso das telas de medicação e rótulo da revisão do resumo de IA |
 | `footer` | Fica fixo embaixo, fora da rolagem e acima do teclado (`KeyboardAvoidingView`), sem faixa nem borda, sobre o fundo da tela. Numa aba ele para acima da barra de abas | Campo de mensagem das duas conversas; botão principal dos formulários (cadastro, CRP, consentimento, novo relato) |
-| `stickToEnd` | Rolagem abre no fim e volta para ele quando o conteúdo cresce ou o teclado abre | As duas conversas |
 
 ```tsx
-<Screen scroll stickToEnd footer={<MessageComposer tone="patient" value={draft} onChangeText={setDraft} onSend={send} />}>{mensagens}</Screen>
+<Screen edgeToEdge footer={<MessageComposer tone="patient" value={draft} onChangeText={setDraft} onSend={send} />}>
+  <ConversationList tone="patient" messages={messages} ready hasOlder={hasOlder} loadOlder={older} renderMessage={balao} />
+</Screen>
 ```
 
 ## Qual botão usar
@@ -164,10 +171,10 @@ Duas props opcionais cobrem o item que resume algo:
 |-----------|--------|----------------|----------|
 | `chips` (padrão) | Chips soltos com contorno Dark +1 | `radiogroup` e `radio` com `checked` | Modalidade da agenda |
 | `segmented` | Opções coladas num trilho cinza; a solta sem borda, texto de apoio | `radiogroup` e `radio` com `checked` | "Compartilhado \| Só para mim" do novo relato |
-| `tabs` | Chips em pílula, sem rótulo visível: o `label` vira o nome do grupo | `tablist` e `tab` com `selected` | Relatos, Tarefas e Consultas no prontuário |
+| `tabs` | Chips em pílula, sem rótulo visível: o `label` vira o nome do grupo | `tablist` e `tab` com `selected` | Seções do prontuário, tarefas do paciente, as duas agendas e os vínculos do psicólogo |
 
-`tabs` troca o conteúdo na mesma tela, sem navegar: as três listas do prontuário carregam juntas,
-e a aba só escolhe qual aparece.
+`tabs` troca o conteúdo na mesma tela, sem navegar: as listas carregam juntas, e a aba só escolhe
+qual aparece.
 
 ## Campo de texto
 
@@ -185,6 +192,11 @@ servidor) vai em `ErrorBanner`, no topo do formulário: fundo no tom claro do Da
 - Separador de dia centralizado entre os grupos, "Segunda, 17/11" (`formatDayHeading`).
   `groupMessagesByDay` junta as mensagens seguidas do mesmo dia local, na ordem que a conversa já
   tem.
+- A lista (`ConversationList`) é invertida e vai num `Screen` com `edgeToEdge`: abre já no fim,
+  acompanha o que chega só quando a pessoa está perto do fim e carrega as anteriores sozinha. Erro
+  nas anteriores só repete pelo "Tentar de novo".
+- Avisos, erros e as outras conversas (`notices`) ficam acima da lista, fora da rolagem dela.
+  Esqueleto e estado vazio (`placeholder`) ocupam o lugar da lista, que invertida os viraria.
 - No balão (`MessageBubble`) a hora fica pequena no canto, sem a data. "Lida" ou "Enviada" só na
   última mensagem minha. A data completa e o estado vão no nome lido pelo leitor de tela.
 - A hora no meu balão é Dark: o cinza de apoio reprova sobre o rosa (2,7:1).
@@ -193,7 +205,7 @@ servidor) vai em `ErrorBanner`, no topo do formulário: fundo no tom claro do Da
 
 ## Tarefas do paciente
 
-Seções "Pendentes" e "Concluídas", sem contador no título (R2). Cada tarefa é um `ExpandableCard`:
+Abas "Pendentes" e "Concluídas", sem contador no rótulo (R2). Cada tarefa é um `ExpandableCard`:
 fechado, o título e a etiqueta de prazo; aberto, a descrição e "Marcar como concluída". A primeira
 pendente começa aberta, tocar em outra abre aquela e tocar na aberta fecha. A concluída tem o título
 em cinza, e não transparência, que derrubaria o contraste.
@@ -222,13 +234,14 @@ comemorativo**: sem confete, quique, overshoot, pulo, brilho ou chacoalhar.
 | `Illustration` | entrada de opacidade e 8 pontos para cima em 400 ms; depois translateY de 0 a -4 e volta, 4 s por ida, sem fim | ease-out na entrada, ease-in-out no respiro | O respiro é o que tira a tela vazia do "morto" sem chamar atenção |
 | `Loading` | opacidade do logo entre 1 e 0,4, 1,2 s por ida, sem fim | ease-in-out | Mostra que algo anda; o texto "Carregando" segue para o leitor de tela |
 | `Card` (os de lista do paciente e do psicólogo) | opacidade de 0 a 1 em 220 ms ao montar | ease-out | O conteúdo que chega não aparece de estalo. Só na montagem: recarregar a mesma lista com as mesmas keys não repete |
-| Mensagem nova na conversa | opacidade e 8 pontos para cima em 200 ms | ease-out | Marca o que acabou de chegar. As que já estavam na conversa ao abrir não animam (`SkipInitialAppear`) |
+| Mensagem nova na conversa | opacidade e 8 pontos para cima em 200 ms | ease-out | Marca o que acabou de chegar. As que já estavam ao abrir e as que montam ao rolar não animam |
+| Topo do início ao rolar | barra compacta desce e o destaque esmaece, no passo do dedo; ao soltar no meio, a rolagem encaixa | a da própria rolagem | Nada muda de tamanho no caminho. Com "reduzir movimento" fica só o esmaecimento, sem encaixe |
 
 | O que não anima | Por quê |
 |-----------------|---------|
 | Troca de aba | Acontece dezenas de vezes por dia e precisa ser imediata |
 | Tela inteira, entrada e saída de tela | Mesma razão; a navegação já tem a transição do sistema |
-| Cartão que muda de seção (tarefa concluída) | As seções são listas separadas, então o cartão remonta e já esmaece no lugar novo. Transição de layout faria todos os cartões deslizarem a cada "Carregando..." do topo |
+| Cartão que muda de aba (tarefa concluída) | As abas são listas separadas, então o cartão remonta e já esmaece no lugar novo. Transição de layout faria todos os cartões deslizarem a cada "Carregando..." do topo |
 
 **Reduzir movimento.** Com o ajuste ligado no aparelho, fica só o esmaecimento (opacity). Saem o
 deslocamento, a escala e o loop: o botão não encolhe, a ilustração só esmaece e não respira, o

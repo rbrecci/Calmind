@@ -30,8 +30,9 @@ class BondFactory extends Factory
         return $this->state(['status' => 'active', 'responded_at' => now(), 'accepted_at' => now()]);
     }
 
+    // Encerrado depois de ativo, como BondService::end deixa. Recusa e cancelamento nao tem accepted_at
     public function ended(): static
     {
-        return $this->state(['status' => 'ended', 'ended_at' => now()]);
+        return $this->state(['status' => 'ended', 'responded_at' => now(), 'accepted_at' => now(), 'ended_at' => now()]);
     }
 }

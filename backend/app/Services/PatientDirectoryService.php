@@ -45,7 +45,7 @@ class PatientDirectoryService
 
     public function patients(User $user, string $status, int $page, int $perPage): LengthAwarePaginator
     {
-        return $this->psychologistBonds($user)->where('bonds.status', $status)->with('patient.user')
+        return $this->psychologistBonds($user)->where('bonds.status', $status)->readable()->with('patient.user')
             ->withCount([
                 'messages as unread_messages' => fn (Builder $query) => $query->whereNull('read_at')->where('sender_user_id', '!=', $user->id),
                 'tasks as overdue_tasks' => fn (Builder $query) => $query->whereNull('archived_at')->whereNull('completed_at')->where('due_date', '<', today()->toDateString()),
@@ -57,7 +57,7 @@ class PatientDirectoryService
 
     public function patient(User $user, int $patientUserId): Bond
     {
-        $bond = $this->psychologistBonds($user)->whereIn('status', ['active', 'ended'])
+        $bond = $this->psychologistBonds($user)->readable()
             ->whereHas('patient', fn (Builder $query) => $query->where('user_id', $patientUserId))
             ->with('patient.user')->orderByRaw("CASE status WHEN 'active' THEN 0 ELSE 1 END")->orderByDesc('id')->first();
 

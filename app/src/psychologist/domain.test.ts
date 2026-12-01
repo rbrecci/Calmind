@@ -12,6 +12,7 @@ import {
   localAppointmentIso,
   mergeMessages,
   notificationText,
+  recordIsEmpty,
   patientSummaryView,
   recordAppointments,
   registrationGate,
@@ -309,5 +310,22 @@ describe('notificationText de medicação', () => {
     assert.equal(notificationText('medication.confirmed'), 'Um paciente confirmou um registro de medicação');
     assert.equal(notificationText('medication.refused'), 'Um paciente recusou um registro de medicação');
     assert.equal(notificationText('medication.suspended'), 'Um paciente suspendeu uma medicação em uso');
+  });
+});
+
+describe('recordIsEmpty', () => {
+  const today = new Date(2026, 10, 15);
+
+  test('sem relato nenhum e sem humor no mês atual, mostra o estado vazio', () => {
+    assert.equal(recordIsEmpty({ total: 0, moods: [] }, new Date(2026, 10, 1), today), true);
+  });
+
+  test('com relato ou humor, mostra o calendário', () => {
+    assert.equal(recordIsEmpty({ total: 2, moods: [] }, new Date(2026, 10, 1), today), false);
+    assert.equal(recordIsEmpty({ total: 0, moods: [{}] }, new Date(2026, 10, 1), today), false);
+  });
+
+  test('em outro mês vazio, mantém o calendário para o psicólogo poder voltar', () => {
+    assert.equal(recordIsEmpty({ total: 0, moods: [] }, new Date(2026, 9, 1), today), false);
   });
 });

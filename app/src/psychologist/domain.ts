@@ -81,6 +81,13 @@ export function recordAppointments(appointments: Appointment[], now = Date.now()
 }
 
 // O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
+// Estado vazio do prontuário: sem relato compartilhado nenhum e sem humor no mês. Só no mês atual,
+// porque o estado vazio tira o calendário, e com ele as setas de voltar ao mês que tinha humor.
+export function recordIsEmpty(data: { total: number; moods: unknown[] }, month: Date, today = new Date()): boolean {
+  const isCurrentMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
+  return isCurrentMonth && data.total === 0 && !data.moods.length;
+}
+
 export function lastOwnMessageId(messages: Message[]): number | null {
   return [...messages].reverse().find((message) => message.mine)?.id ?? null;
 }

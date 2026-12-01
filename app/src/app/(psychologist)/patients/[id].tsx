@@ -8,7 +8,7 @@ import {
   ChoiceGroup, capitalizeFirst, dayKey, EmptyState, formatDateTime, formatDayKey, formatMonth, formatShortDate, Icon, ListItem, MonthCalendar, monthRange,
   PagedList, ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
 } from '@/design-system';
-import { composeRecord, recordAppointments } from '@/psychologist/domain';
+import { composeRecord, recordAppointments, recordIsEmpty } from '@/psychologist/domain';
 import { GuardianConsentSection } from '@/psychologist/guardian-consent';
 import { collectPages } from '@/psychologist/resource';
 import { TaskForm } from '@/psychologist/task-form';
@@ -53,7 +53,7 @@ function ReportsSection({ patientId, month, onMonthChange, data, error, retry }:
     marks[key] = { ...marks[key], count: (marks[key]?.count ?? 0) + 1 };
   }
   const visible = (current?.reports ?? []).filter((report) => !selected || dayKey(report.created_at) === selected);
-  if (current && current.total === 0 && !current.moods.length) {
+  if (current && recordIsEmpty(current, month)) {
     return <EmptyState illustration="relatos" title="Nenhum relato compartilhado" />;
   }
   return <>

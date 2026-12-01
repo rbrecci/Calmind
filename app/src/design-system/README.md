@@ -17,6 +17,7 @@ Fonte de verdade: [`docs/identidade-visual.md`](../../../docs/identidade-visual.
 | `conversation-list.tsx`, `conversation-items.ts` | A conversa em lista invertida (`ConversationList`): abre na mensagem mais recente, carrega as anteriores ao rolar para cima e anima só o que chega; as regras sem tela ficam no `.ts` |
 | `conversation.tsx`, `message-days.ts` | Balão de mensagem (`MessageBubble`, com `children` para o que vai acima do texto), separador de dia e o agrupamento das mensagens por dia |
 | `expandable-card.tsx` | Cartão compacto que abre no lugar (`ExpandableCard`): título e etiqueta fechado, o resto aberto |
+| `text-menu.tsx` | Lista em texto que abre no lugar (`TextMenu`), discreta, sem fundo nem borda, como os logins de demonstração do login |
 | `check-card.tsx` | Aceite em cartão tocável inteiro (`CheckCard`), com caixa de marcar e etiqueta opcional |
 | `choice-card.tsx` | Cartão grande tocável para escolher um caminho (`ChoiceCard`), do branco ao tom claro do lado |
 | `back-header.tsx` | Seta de voltar e título numa linha (`BackHeader`), nas etapas do cadastro antes do login |

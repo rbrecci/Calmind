@@ -49,5 +49,6 @@ export { StatusTag, type StatusTagProps } from './status-tag';
 export { TabBar, type TabBarProps } from './tab-bar';
 export { Text, type TextColor, type TextProps } from './text';
 export { TextField, type TextFieldProps } from './text-field';
+export { TextMenu, type TextMenuProps } from './text-menu';
 export { ButtonVariants, Colors, MaxContentWidth, MinTouchTarget, NeutralGradient, Palette, Radius, RoleColors, Spacing } from './tokens';
 export { Typography, type TextVariant } from './typography';

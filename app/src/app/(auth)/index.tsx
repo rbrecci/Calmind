@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { api, ApiError, type FieldErrors, type LoginInput, type Role } from '@/api';
-import { BackHeader, Button, ChoiceCard, Colors, ErrorBanner, Logo, RoleColors, Screen, Spacing, Text, TextField } from '@/design-system';
+import { BackHeader, Button, ChoiceCard, Colors, ErrorBanner, Logo, RoleColors, Screen, Spacing, Text, TextField, TextMenu } from '@/design-system';
 import { DEMO_ACCOUNTS, demoCredentials, demoEnv, isDemoLoginEnabled } from '@/auth/demo-accounts';
 import { authErrorMessage, buildRegisterInput, isMinor, validateRegisterForm } from '@/auth/register-form';
 import { useSession } from '@/session/session-context';
@@ -101,20 +101,14 @@ export default function EntryScreen() {
             <View style={styles.line} />
           </View>
           <Button minHeight={FIELD_HEIGHT} label="Criar conta" disabled={submitting} onPress={() => goTo('choice')} />
-          <Text variant="small" color="textSecondary" style={styles.center}>
-            No cadastro você escolhe se é paciente ou psicólogo.
-          </Text>
           {isDemoLoginEnabled(demoEnv) ? (
-            <>
-              <Text variant="small" color="textSecondary" style={styles.center}>Entrar como (versão de teste)</Text>
-              {DEMO_ACCOUNTS.map((account) => {
+            <TextMenu label="Entrar como (versão de teste)" disabled={submitting}
+              items={DEMO_ACCOUNTS.flatMap((account) => {
                 const credentials = demoCredentials(demoEnv, account.key);
-                return credentials ? (
-                  <Button key={account.key} variant="secondary" label={account.label} disabled={submitting}
-                    onPress={() => submitLogin(credentials)} />
-                ) : null;
-              })}
-            </>
+                return credentials
+                  ? [{ key: account.key, label: account.label, onPress: () => submitLogin(credentials) }]
+                  : [];
+              })} />
           ) : null}
         </>
       ) : step === 'choice' ? (

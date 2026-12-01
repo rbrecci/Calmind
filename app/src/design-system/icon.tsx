@@ -2,8 +2,10 @@ import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { ArticleIcon } from 'phosphor-react-native/src/icons/Article';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
+import { CaretDownIcon } from 'phosphor-react-native/src/icons/CaretDown';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import { CaretUpIcon } from 'phosphor-react-native/src/icons/CaretUp';
 import { ChartBarIcon } from 'phosphor-react-native/src/icons/ChartBar';
 import { ChatCircleIcon } from 'phosphor-react-native/src/icons/ChatCircle';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
@@ -60,7 +62,8 @@ import { Colors } from './tokens';
 // Imports individuais evitam incluir o catálogo inteiro no pacote do aplicativo.
 const icons = {
   'arrow-right': ArrowRightIcon, article: ArticleIcon, bell: BellIcon,
-  calendar: CalendarBlankIcon, 'caret-left': CaretLeftIcon, 'caret-right': CaretRightIcon,
+  calendar: CalendarBlankIcon, 'caret-down': CaretDownIcon, 'caret-left': CaretLeftIcon,
+  'caret-right': CaretRightIcon, 'caret-up': CaretUpIcon,
   chat: ChatCircleIcon, 'chart-bar': ChartBarIcon, check: CheckIcon, flame: FireIcon, gear: GearSixIcon,
   house: HouseIcon, key: KeyIcon, 'list-checks': ListChecksIcon, search: MagnifyingGlassIcon,
   pencil: PencilSimpleIcon, timer: TimerIcon, user: UserIcon, 'user-plus': UserPlusIcon, users: UsersIcon,

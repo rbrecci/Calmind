@@ -30,8 +30,9 @@ export function demoCredentials(env: DemoEnv, key: string | undefined): LoginInp
 }
 
 // O Expo só embute EXPO_PUBLIC_* lidas por extenso (process.env.NOME); por isso o objeto é
-// montado aqui, e não com process.env inteiro.
+// montado aqui, e não com process.env inteiro. A senha fica atrás da flag porque o Expo a
+// embute no APK sempre que é lida: com a flag desligada, o ramo morto sai do bundle.
 export const demoEnv: DemoEnv = {
   EXPO_PUBLIC_DEMO_LOGIN: process.env.EXPO_PUBLIC_DEMO_LOGIN,
-  EXPO_PUBLIC_DEMO_PASSWORD: process.env.EXPO_PUBLIC_DEMO_PASSWORD,
+  EXPO_PUBLIC_DEMO_PASSWORD: process.env.EXPO_PUBLIC_DEMO_LOGIN === 'true' ? process.env.EXPO_PUBLIC_DEMO_PASSWORD : undefined,
 };

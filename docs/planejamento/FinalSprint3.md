@@ -1,16 +1,16 @@
 # Calmind: fechamento da Sprint 3
 
-Estado em 29/11/2026. **Apresentação: sexta 04/12/2026.** Código congela na segunda 30/11 à noite.
+Estado em 01/12/2026. **Apresentação: sexta 04/12/2026.** Código congela na segunda 30/11 à noite.
 
 ## Resumo
 
-A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças. Em 29/11 foram feitos os ajustes de tela e as telas de medicação e IA; depois entraram anexo, áudio e ditado, e o servidor foi atualizado. Em 29/11 o app foi testado no celular, com anexo, áudio, ditado, foto e capa funcionando. Falta limpar o banco, gerar o APK da banca e fechar a documentação.
+A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR #26) e recebeu a massa grande de teste. O app foi testado no celular contra ela, e o teste levantou mudanças. Em 29/11 foram feitos os ajustes de tela e as telas de medicação e IA; depois entraram anexo, áudio e ditado, e o servidor foi atualizado. Em 29/11 o app foi testado no celular, com anexo, áudio, ditado, foto e capa funcionando. Em 01/12 entrou o code review (fuso do servidor, vínculo recusado legível pelo psicólogo, idade no cadastro e outras correções), os logins de demonstração foram para um menu discreto no login, o servidor foi atualizado com o banco limpo e o APK da apresentação foi gerado com esse menu. Falta fechar a documentação.
 
 ## Entregáveis
 
 | Entregável | Estado | O que falta |
 |---|---|---|
-| Sistema completo | Backend completo nos requisitos Must; medicação, IA, anexo, áudio e ditado feitos em 29/11 | Limpar o banco e gerar o APK da banca |
+| Sistema completo | Backend completo nos requisitos Must; medicação, IA, anexo, áudio e ditado feitos em 29/11; code review em 01/12 | Entrar uma vez com cada conta de demonstração para aceitar o termo antes da apresentação |
 | Relatório de testes | [Escrito](../testes/relatorio-de-testes.md) em 29/11, com a coleção completa do Postman rodada no mesmo dia | Revisão da equipe |
 | Documento ABNT | Parado em 23/10 | Atualizar com o estado atual |
 | Manual do usuário | [Dois manuais escritos](../manual/README.md), conferidos no código em 29/11 | Sem outra revisão prevista. Os passos não foram seguidos um a um no celular |
@@ -26,14 +26,13 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 
 **Fica como evolução futura:** push, preferências de notificação, chat em tempo real, denúncias (RF-18, RF-45), nova versão de termo pelo administrador (RF-46), aceite do contrato de serviço (RF-48), exportação dos dados (RF-31) e política de retenção (RF-47). Também ficou de fora do app a "sequência de dias" do protótipo.
 
-**Testes automatizados (29/11):** 364 no backend e 445 no app, todos passando (a [saída versionada do app](../testes/2026-11-29-app.txt), com 444, é de antes do commit `db97f62`). Coleção completa do Postman na API local: [206 requisições, 388 asserções, 0 falhas](../testes/2026-11-29-newman-completo.txt), com IA simulada. Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
+**Testes automatizados (29/11):** 364 no backend e 445 no app, todos passando (a [saída versionada do app](../testes/2026-11-29-app.txt), com 444, é de antes do commit `db97f62`). Depois do code review de 01/12: 369 no backend e 437 no app, todos passando. Coleção completa do Postman na API local: [206 requisições, 388 asserções, 0 falhas](../testes/2026-11-29-newman-completo.txt), com IA simulada. Roteiro do [RNF-61](../testes/2026-11-04-roteiro-rnf-61.md): 18 de 18 em 04/11, antes dos redesenhos.
 
 **Nunca testado:** iPhone, upload de documento do cadastro pelo celular, leitor de tela e o roteiro do RNF-61 depois dos redesenhos.
 
 **Pendências conhecidas, sem bloquear a demonstração:**
 - Em 27/11 o app caiu com `Maximum update depth exceeded` nas abas do psicólogo. A causa provável foi corrigida (o layout desmontava a navegação a cada atualização do acesso), mas a queda **não foi reproduzida**: se voltar, ligue o celular no cabo e leia `adb shell dumpsys dropbox --print data_app_crash`.
 - No prontuário as consultas aparecem da mais antiga para a mais nova, e a próxima fica no fim.
-- O servidor tem a massa grande, com contas na senha do seed do repositório. **Limpe o banco antes da apresentação** ([hospedagem](../engenharia/hospedagem-alwaysdata.md#1-atualizar-o-servidor)).
 - Conferir no celular se vínculo recusado não aparece como "Conversa anterior".
 - Lembretes nascem quando o app abre as notificações, porque não há agendador.
 - Em Xiaomi com modo escuro, o MIUI escurece a splash.
@@ -42,7 +41,7 @@ A API publicada na alwaysdata foi atualizada em 27/11 com os ajustes do app (PR 
 
 | Quem | Tarefas |
 |---|---|
-| Rafael | Fazer as mudanças levantadas no teste de 27/11. Limpar o banco do servidor e gerar o APK da banca. Gerar o APK reserva do [plano B](../engenharia/ambiente-apresentacao.md). Guardar cópia da `APP_KEY` do servidor |
+| Rafael | Fazer as mudanças levantadas no teste de 27/11. Gerar o APK reserva do [plano B](../engenharia/ambiente-apresentacao.md). Guardar cópia da `APP_KEY` do servidor |
 | Caio | Telas que faltam. Testar o fluxo do paciente no celular. Board e atas prontos para a banca. Perguntar ao professor sobre o escopo de 2026 (DA-16) e o formato de entrega |
 | Mariana | Testar o fluxo do psicólogo no celular e o upload de documento do cadastro |
 | Zanetti | Lista de requisitos Must: atendido, parcial ou cortado. Revisar o que o ABNT diz sobre Policies e expiração de token (a expiração por inatividade está implementada; a única Policy é a de foto de perfil, o resto fica nos middlewares e Services) |

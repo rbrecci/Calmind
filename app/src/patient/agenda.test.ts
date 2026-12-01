@@ -27,6 +27,12 @@ test('agrupa consultas no dia do aparelho e separa próximas e passadas', () => 
   assert.deepEqual(data.map((a) => a.id), [1, 2, 3]);
 });
 
+test('consulta às 23:30 de Brasília fica no próprio dia, e não no seguinte em UTC', () => {
+  const late = { ...appointment, scheduled_at: '2026-11-03T23:30:00-03:00' };
+  const result = groupAppointments([late], new Date('2026-11-01T12:00:00-03:00'));
+  assert.deepEqual(result.upcoming.map((group) => group.day), ['2026-11-03']);
+});
+
 test('agenda vazia e todos os estados do contrato têm representação', () => {
   assert.deepEqual(groupAppointments([]), { upcoming: [], past: [] });
   assert.deepEqual(['scheduled', 'rescheduled', 'cancelled', 'done'].map((s) => appointmentStatus(s as Appointment['status'])), ['Agendada', 'Reagendada', 'Cancelada', 'Realizada']);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ApiError } from '@/api';
-import { Appear, Button, Colors, confirmationVariants, Radius, Screen, Spacing, Text, TextField, type ButtonVariant, type ConfirmationKind, type IconName } from '@/design-system';
+import { Button, Colors, confirmationVariants, Radius, Screen, Spacing, Text, TextField, type ButtonVariant, type ConfirmationKind, type IconName } from '@/design-system';
 import type { TextFieldProps } from '@/design-system/text-field';
 import { createResource, type ResourceState } from './resource';
 
@@ -17,9 +17,7 @@ export function Page({ children, header, footer, onRefresh }: {
   return <Screen scroll header={header} footer={footer} refreshing={refreshing} onRefresh={refresh}>{children}</Screen>;
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <Appear style={styles.card}>{children}</Appear>;
-}
+export { Card } from '@/design-system';
 
 export function Action({ label, onPress, disabled = false, loading = false, variant, accessibilityLabel, style, icon }: {
   icon?: IconName; label: string; onPress: () => void; disabled?: boolean; loading?: boolean; variant?: ButtonVariant; accessibilityLabel?: string;
@@ -84,7 +82,6 @@ export function useConfirmation() {
 
 const styles = StyleSheet.create({
   group: { gap: Spacing.two },
-  card: { borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.two },
   modal: { flex: 1, justifyContent: 'center', padding: Spacing.four, backgroundColor: Colors.surface },
   dialog: { padding: Spacing.four, backgroundColor: Colors.background, borderRadius: Radius.md, gap: Spacing.three },
 });

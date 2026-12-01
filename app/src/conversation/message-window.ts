@@ -1,5 +1,5 @@
-// Regras da conversa que os dois lados dividem: quais mensagens buscar na abertura e quando a
-// lista da tela mudou de verdade.
+// Regras da conversa que os dois lados dividem: quais mensagens buscar na abertura, quando a
+// lista da tela mudou de verdade e em qual mensagem mostrar o estado de leitura.
 
 export const MESSAGE_PAGE_SIZE = 50;
 // Abaixo disso a última página mostraria pouco da conversa, e a anterior vem junto.
@@ -18,6 +18,11 @@ export function mergeMessages<T extends { id: number; read_at: string | null }>(
     changed = true;
   }
   return changed ? [...byId.values()].sort((a, b) => a.id - b.id) : current;
+}
+
+// O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
+export function lastOwnMessageId<T extends { id: number; mine: boolean }>(messages: T[]): number | null {
+  return [...messages].reverse().find((message) => message.mine)?.id ?? null;
 }
 
 // A API só lista em ordem crescente: `meta.total` diz qual é a última página, e dali se volta.

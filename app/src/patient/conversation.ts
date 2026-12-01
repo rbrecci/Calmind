@@ -13,11 +13,6 @@ export function historyFor(current: ConversationHistory | null, bondId: number):
   return current?.bondId === bondId ? current : { bondId, messages: [], lastId: 0, firstPage: 1, loaded: false };
 }
 
-// O estado de leitura vale para a conversa até ali, então basta mostrá-lo na última mensagem própria.
-export function lastOwnMessageId(messages: Message[]): number | null {
-  return [...messages].reverse().find((message) => message.mine)?.id ?? null;
-}
-
 export async function deliverMessage(api: Pick<PatientApi, 'sendMessage'>, bondId: number, body: string, attachment?: AttachmentUpload) {
   try {
     return { status: 'sent' as const, message: await api.sendMessage(bondId, body, attachment) };

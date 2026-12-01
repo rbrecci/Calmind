@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 
-import { Appear, Button, Colors, confirmationVariants, MaxContentWidth, Radius, Screen, Skeleton, Spacing, Text, type ConfirmationKind, type SkeletonVariant } from '@/design-system';
+import { Button, Card, Colors, confirmationVariants, MaxContentWidth, Radius, Screen, Skeleton, Spacing, Text, type ConfirmationKind, type SkeletonVariant } from '@/design-system';
 
 export function PatientPage({ children, onRefresh, header, footer }: {
   children: ReactNode; onRefresh?: () => Promise<void>; header?: ReactNode; footer?: ReactNode;
@@ -18,9 +18,7 @@ export function PatientPage({ children, onRefresh, header, footer }: {
   </Screen>;
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <Appear style={styles.card}>{children}</Appear>;
-}
+export { Card };
 
 // `initial`: ainda não há nada da tela para mostrar, e o carregando ocupa o lugar do conteúdo.
 // No recarregamento o conteúdo antigo continua na tela, e o aviso fica em texto para não empurrá-lo.
@@ -67,7 +65,6 @@ export function ConfirmationDialog({ title, message, error, confirm, cancel, bus
 }
 
 const styles = StyleSheet.create({
-  card: { padding: Spacing.three, gap: Spacing.two, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md },
   // O Dark da identidade a 60%, para a tela de trás recuar.
   backdrop: { flex: 1, justifyContent: 'center', padding: Spacing.four, backgroundColor: `${Colors.text}99` },
   dialog: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.four, backgroundColor: Colors.background, borderRadius: Radius.md, gap: Spacing.three },

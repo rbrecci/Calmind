@@ -10,8 +10,8 @@ import { messageDescription } from '@/conversation/attachment';
 import { useStopAudioOnLeave } from '@/conversation/audio';
 import { ChatComposer } from '@/conversation/chat-composer';
 import { MessageAttachmentView, UploadPreview } from '@/conversation/message-attachment';
+import { lastOwnMessageId } from '@/conversation/message-window';
 import { createChatController, type ChatState } from '@/psychologist/chat-state';
-import { lastOwnMessageId } from '@/psychologist/domain';
 import { Action, ErrorNotice, useResource } from '@/psychologist/ui';
 
 export default function PatientChat() {

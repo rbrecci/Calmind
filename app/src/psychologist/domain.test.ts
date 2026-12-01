@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { ApiError } from '../api/types.ts';
-import type { Appointment, Message, PatientDetail, PatientSummary, SharedReport, Task } from '../api/psychologist/types.ts';
+import type { Appointment, PatientDetail, PatientSummary, SharedReport, Task } from '../api/psychologist/types.ts';
 import {
   accessDestination,
   composeRecord,
   formatDueDate,
   isAppointmentConflict,
-  lastOwnMessageId,
   localAppointmentIso,
   notificationText,
   recordIsEmpty,
@@ -215,15 +214,6 @@ describe('splitAppointments', () => {
 
   test('agenda vazia tem as duas seções vazias', () => {
     assert.deepEqual(splitAppointments([], Date.now()), { upcoming: [], previous: [] });
-  });
-});
-
-describe('lastOwnMessageId', () => {
-  test('o estado de leitura aparece só na última mensagem própria', () => {
-    const message: Message = { id: 1, bond_id: 8, sender_user_id: 2, mine: true, body: 'Oi', sent_at: '2026-10-29T08:00:00-03:00', read_at: null };
-    assert.equal(lastOwnMessageId([message, { ...message, id: 4 }, { ...message, id: 5, mine: false }]), 4);
-    assert.equal(lastOwnMessageId([{ ...message, mine: false }]), null);
-    assert.equal(lastOwnMessageId([]), null);
   });
 });
 

@@ -8,6 +8,7 @@ import {
   ChoiceGroup, capitalizeFirst, dayKey, EmptyState, formatDateTime, formatDayKey, formatMonth, formatShortDate, Icon, ListItem, MonthCalendar, monthRange,
   PagedList, ReportFeed, Skeleton, Spacing, StatusTag, statusTagKind, Text, type DayMark,
 } from '@/design-system';
+import { appointmentStatus } from '@/patient/agenda';
 import { composeRecord, recordAppointments, recordIsEmpty } from '@/psychologist/domain';
 import { GuardianConsentSection } from '@/psychologist/guardian-consent';
 import { collectPages } from '@/psychologist/resource';
@@ -105,8 +106,7 @@ function RecordSections({ data, month, onMonthChange, monthData, monthError, rel
         <View style={row}>
           <Icon name="calendar" size={20} />
           <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'presencial' ? 'Presencial' : appointment.modality === 'online' ? 'Online' : null].filter(Boolean).join(' · ')}</Text>
-          <StatusTag kind={statusTagKind(appointment.status)}
-            label={({ scheduled: 'Agendada', rescheduled: 'Reagendada', cancelled: 'Cancelada', done: 'Realizada' })[appointment.status]} />
+          <StatusTag kind={statusTagKind(appointment.status)} label={appointmentStatus(appointment.status)} />
         </View>
         {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}
       </Card>} />

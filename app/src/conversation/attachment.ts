@@ -1,4 +1,5 @@
 // Regras do anexo da conversa (contrato 3.8.3), sem tela nem módulo nativo.
+import { appendFile } from '../api/http.ts';
 import { ApiError, type AttachmentKind, type AttachmentUpload, type MessageAttachment } from '../api/types.ts';
 
 export const MAX_ATTACHMENT_BYTES = 1024 * 1024;
@@ -41,12 +42,7 @@ export function validateAttachment({ mimeType, size }: { mimeType: string; size:
 export function messageForm(body: string, attachment: AttachmentUpload, form: FormData = new FormData()): FormData {
   const text = body.trim();
   if (text) form.append('body', text);
-  if (attachment.file) form.append('attachment', attachment.file, attachment.name);
-  else {
-    // O fetch do Expo lê `bytes`; o do React Native lê `uri`. O DOM tipa a parte como Blob.
-    const { uri, name, mimeType: type, bytes } = attachment;
-    form.append('attachment', { uri, name, type, bytes } as unknown as Blob);
-  }
+  appendFile(form, 'attachment', attachment);
   return form;
 }
 

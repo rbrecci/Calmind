@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadRecentMessages, mergeMessages } from './message-window.ts';
+import { lastOwnMessageId, loadRecentMessages, mergeMessages } from './message-window.ts';
 
 const item = (id: number, read_at: string | null = null) => ({ id, read_at });
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
@@ -57,4 +57,12 @@ test('sem mensagem nova nem leitura nova, a lista continua a mesma', () => {
   assert.notEqual(read, current);
   assert.equal(read[1].read_at, 'agora');
   assert.deepEqual(mergeMessages(current, [item(3), item(0)]).map((message) => message.id), [0, 1, 2, 3]);
+});
+
+test('o estado de leitura aparece só na última mensagem própria', () => {
+  const own = (id: number, mine = true) => ({ id, mine });
+  assert.equal(lastOwnMessageId([own(1), own(2), own(3, false)]), 2);
+  assert.equal(lastOwnMessageId([own(1), own(4), own(5, false)]), 4);
+  assert.equal(lastOwnMessageId([own(1, false)]), null);
+  assert.equal(lastOwnMessageId([]), null);
 });

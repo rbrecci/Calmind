@@ -6,6 +6,7 @@ export { Appear, type AppearProps } from './appear';
 export { Avatar, type AvatarProps } from './avatar';
 export { BackHeader, type BackHeaderProps } from './back-header';
 export { Button, type ButtonProps, type ButtonTone, type ButtonVariant } from './button';
+export { Card } from './card';
 export { CheckCard, type CheckCardProps } from './check-card';
 export { ChoiceCard, type ChoiceCardProps } from './choice-card';
 export { ChoiceGroup, type ChoiceGroupProps, type ChoiceGroupVariant, type ChoiceOption } from './choice-group';

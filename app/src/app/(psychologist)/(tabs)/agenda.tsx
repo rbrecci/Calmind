@@ -6,14 +6,10 @@ import { ApiError } from '@/api';
 import { psychologistApi } from '@/api/psychologist';
 import type { Appointment, AppointmentInput } from '@/api/psychologist/types';
 import { ChoiceGroup, Colors, EmptyState, formatDateTime, Icon, PagedList, Radius, RoleColors, Skeleton, Spacing, StatusTag, statusTagKind, Text } from '@/design-system';
-import { calendarDays } from '@/patient/agenda';
+import { appointmentStatus, calendarDays } from '@/patient/agenda';
 import { isAppointmentConflict, localAppointmentIso, splitAppointments } from '@/psychologist/domain';
 import { collectPages } from '@/psychologist/resource';
 import { Action, Card, ErrorNotice, Field, Page, useConfirmation, useResource } from '@/psychologist/ui';
-
-const statusText: Record<Appointment['status'], string> = {
-  scheduled: 'Agendada', rescheduled: 'Reagendada', cancelled: 'Cancelada', done: 'Realizada',
-};
 
 const TABS = [
   { value: 'upcoming', label: 'Próximas' },
@@ -177,7 +173,7 @@ export default function Agenda() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
         <Icon name="calendar" size={20} />
         <Text variant="h5">{appointment.patient.name}</Text>
-        <StatusTag kind={statusTagKind(appointment.status)} label={statusText[appointment.status]} />
+        <StatusTag kind={statusTagKind(appointment.status)} label={appointmentStatus(appointment.status)} />
       </View>
       <Text>{[formatDateTime(appointment.scheduled_at), appointment.modality === 'online' ? 'Online' : appointment.modality === 'presencial' ? 'Presencial' : null].filter(Boolean).join(' · ')}</Text>
       {appointment.notes ? <Text color="textSecondary">{appointment.notes}</Text> : null}

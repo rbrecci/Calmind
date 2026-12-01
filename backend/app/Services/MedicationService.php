@@ -78,7 +78,7 @@ class MedicationService
 
             app(NotificationService::class)->create($bond->patient->user_id, 'medication.registered', $medication->id);
 
-            return $medication->refresh()->load("schedules");
+            return $medication->refresh()->load('schedules');
         });
     }
 

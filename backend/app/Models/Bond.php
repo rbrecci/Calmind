@@ -105,9 +105,4 @@ class Bond extends BaseModel
     {
         return $this->hasMany(Analysis::class);
     }
-
-    public function contractAcceptances(): HasMany
-    {
-        return $this->hasMany(ContractAcceptance::class);
-    }
 }

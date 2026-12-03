@@ -1249,7 +1249,7 @@ Isso é decisão de projeto, não omissão, e apoia-se em dois pontos. O primeir
 
 ## 10. Pendências
 
-Não há pendências abertas. As decisões estão em [decisões](planejamento/decisoes.md).
+Não há pendências abertas. As decisões estão em [decisões](decisoes.md).
 
 RNF-68 exige, e a redação garante, que nenhum requisito aqui dependa de uma tecnologia específica.
 

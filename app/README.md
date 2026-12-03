@@ -29,14 +29,12 @@ npm test    # testes do mock (node:test, sem dependência extra)
 
 Ele é uma casca: telas, navegação e chamadas HTTP. **Nenhuma regra de negócio vive aqui.** O Laravel decide se um relato é privado, se um vínculo pode existir ou se a análise de IA pode rodar. O RNF-57 proíbe regra duplicada nos clientes, e o motivo é prático: regra em dois lugares vira regra diferente em dois lugares.
 
-## Spike inicial (histórico)
-
-O plano de arranque está em [`../docs/planejamento/arranque-react-native.md`](../docs/planejamento/arranque-react-native.md). A notificação agendada com o app fechado, prevista ali, não faz parte do produto entregue (RF-28 parcial).
+A notificação agendada com o app fechado não faz parte do produto entregue (RF-28 parcial).
 
 ## Três coisas que custam um dia se descobertas tarde
 
-1. **O celular não enxerga o `localhost` do notebook.** Decisão DA-01 em [`../docs/planejamento/decisoes.md`](../docs/planejamento/decisoes.md).
-2. **Android 9+ bloqueia `http://` sem TLS.** O sintoma é erro de rede genérico, que parece bug de código. A decisão DA-03 está fechada: liberado em `app.json` só para demonstração, sai com HTTPS.
+1. **O celular não enxerga o `localhost` do notebook.** Ver a decisão DA-01 em [`../docs/decisoes.md`](../docs/decisoes.md).
+2. **Android 9+ bloqueia `http://` sem TLS.** O sintoma é erro de rede genérico, que parece bug de código. Pela decisão DA-03, o `app.json` bloqueia tráfego sem TLS (`usesCleartextTraffic: false`) e a API é servida por HTTPS.
 3. **A URL da API não pode ser fixa no código.** APK apontando para o IP do notebook de alguém funciona na casa dessa pessoa e morre no dia da apresentação. Use variável de ambiente.
 
 ## Token

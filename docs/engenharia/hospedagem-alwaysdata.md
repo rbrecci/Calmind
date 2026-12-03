@@ -1,6 +1,6 @@
 # Hospedagem da API: alwaysdata com repasse pela Vercel
 
-É a hospedagem da apresentação ([DA-01](../planejamento/decisoes.md)), aprovada nos testes de aceite em 27/11/2026.
+É a hospedagem do sistema entregue ([DA-01](../decisoes.md)), aprovada nos testes de aceite em 27/11/2026.
 
 | Item | Valor |
 |---|---|

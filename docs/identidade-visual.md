@@ -276,11 +276,8 @@ rede.
 | Arquivo de design, telas e estilos | Figma: `figma.com/design/lpg2qDhPuOmKfvLAPFOVKA/Calmind` |
 | Logotipo, 5 variantes em PNG | [`prototipo/assets/`](prototipo/assets/) |
 | Ilustrações do app, em SVG, e o script que as gera | [`prototipo/assets/ilustracoes/`](prototipo/assets/ilustracoes/) |
-| Telas em PDF, uma por arquivo | [`prototipo/telas-pdf/`](prototipo/telas-pdf/) |
 | Protótipo vigente, de 25/11 | [`prototipo/telas-25-11/`](prototipo/telas-25-11/) |
-| Wireframes navegáveis das 16 telas | [`prototipo/wireframes.html`](prototipo/wireframes.html) |
-| Mapa de UX do fluxo entre as telas | [`prototipo/fluxo-ux.html`](prototipo/fluxo-ux.html) |
-| Scripts que montam as telas no Figma | [`prototipo/figma/`](prototipo/figma/) |
+| Wireframes, mapa de UX e telas em PDF das fases anteriores | branches `sprint/1` e `sprint/2` |
 
 ---
 

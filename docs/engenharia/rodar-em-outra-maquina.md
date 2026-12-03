@@ -1,6 +1,6 @@
 # Subir o Calmind numa máquina e gerar o APK
 
-Banco, API, túnel público e app num computador que acabou de clonar o repositório, e o build do APK. Para a apresentação este é o [plano B](ambiente-apresentacao.md): o servidor oficial é o da [alwaysdata](hospedagem-alwaysdata.md). Requisitos e erros do backend estão em [setup-backend.md](setup-backend.md).
+Banco, API, túnel público e app num computador que acabou de clonar o repositório, e o build do APK. O sistema publicado fica na [alwaysdata](hospedagem-alwaysdata.md). Requisitos e erros do backend estão em [setup-backend.md](setup-backend.md).
 
 ## 1. O que o git não traz
 

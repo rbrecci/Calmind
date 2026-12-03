@@ -1,6 +1,6 @@
 # Relatório de testes do Calmind
 
-Sprint 3. Escrito em 29/11/2026 e atualizado em 03/12/2026. Reúne as evidências desta pasta.
+Entrega final. Reúne as evidências desta pasta, de 04/11 a 03/12/2026.
 
 ## 1. Resumo
 
@@ -162,4 +162,4 @@ Também não há, neste repositório, evidência de:
 
 ## 8. Evidências anteriores
 
-O histórico das rodadas, inclusive as que falharam e foram corrigidas, está no [índice desta pasta](README.md). A correção das falhas da Sprint 2 está descrita no [resumo da validação de 23/10](2026-10-23-resumo-validacao-sprint2.md). As provas do modelo no banco estão em [`testes-do-modelo.sql`](../diagramas/testes-do-modelo.sql).
+As rodadas das fases anteriores, inclusive as que falharam e foram corrigidas, estão na branch `sprint/2` e no histórico de commits. As provas do modelo no banco estão em [`testes-do-modelo.sql`](../diagramas/testes-do-modelo.sql).

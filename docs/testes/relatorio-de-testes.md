@@ -137,7 +137,7 @@ Não foram informados como testados: confirmar, recusar e suspender medicação 
 ### Não testado
 
 - No celular, se um vínculo recusado aparece como "Conversa anterior".
-- Execução automática das suítes a cada integração: o repositório não tem esse workflow; elas são rodadas manualmente.
+- Execução a cada integração (RNF-08 e RNF-53, atendidos parcialmente). As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha.
 - Envio do documento do CRP no cadastro do psicólogo, pelo celular.
 - iPhone.
 - Leitor de tela.

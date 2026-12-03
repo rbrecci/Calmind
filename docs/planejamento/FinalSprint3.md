@@ -16,7 +16,7 @@ O APK da apresentação, gerado em 01/12, inclui o menu de logins de demonstraç
 
 | Entregável | Estado |
 |---|---|
-| Sistema | Entregue e congelado, com RF-16, RF-28 e RF-36 parciais |
+| Sistema | Entregue e congelado, com RF-16, RF-28, RF-36, RNF-08 e RNF-53 parciais |
 | [Relatório de testes](../testes/relatorio-de-testes.md) | Escrito em 29/11 e atualizado em 03/12 com as suítes do código congelado |
 | [Documento ABNT](../documento-final/README.md) | O arquivo versionado descreve o estado de 23/10 |
 | [Manuais do usuário](../manual/README.md) | Escritos e conferidos no código em 29/11. Os passos não foram seguidos um a um no celular |
@@ -33,6 +33,8 @@ O APK da apresentação, gerado em 01/12, inclui o menu de logins de demonstraç
 | RF-16, notificações | Preferências por tipo e push |
 | RF-28, lembrete de medicação | Envio no horário |
 | RF-36, prontuário consolidado | Tela da linha do tempo; ela existe só na API |
+
+Também são parciais o RNF-08 e o RNF-53. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha.
 
 O texto completo de cada status está no [documento de requisitos](../documento-requisitos.md). O repositório não traz a conferência, um a um, dos demais requisitos Must.
 

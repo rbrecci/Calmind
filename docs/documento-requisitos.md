@@ -1046,7 +1046,7 @@ Assunções adotadas na Sprint 1 e seu desfecho. Nenhuma está em aberto.
 |---|---------|----------|
 | A1 | Ambiente de teste e desempenho | Há ambiente local. Não há evidência versionada de medição de desempenho (RNF-41 a RNF-45) |
 | A2 | Divisão entre web e mobile | Aplicativo móvel para paciente e psicólogo; painel web para administrador e psicólogo |
-| A3 | Suíte automatizada | As suítes existem e são executadas manualmente. O repositório não tem execução automática a cada integração, prevista no RNF-08 e no RNF-53 |
+| A3 | Suíte automatizada | RNF-08 e RNF-53 atendidos parcialmente. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha. |
 | A4 | Sessão e convite | Sessão expira após 30 minutos de inatividade (RNF-09); 5 tentativas de convite por 15 minutos (RNF-06); convite válido por 7 dias (RNF-05) |
 | A5 | Retenção e exclusão | RNF-14 atendido pela [política de retenção](politica-de-retencao.md). RNF-15 é evolução futura |
 | A6 | Contrato de prestação de serviços | Firmado fora da plataforma. A disponibilização prevista no RNF-24 não foi implementada |
@@ -1242,6 +1242,8 @@ Isso é decisão de projeto, não omissão, e apoia-se em dois pontos. O primeir
 **9.12 Retenção e exclusão (RNF-14, RNF-15, RF-47).** Há [política declarada](politica-de-retencao.md), com exclusão em 31/12/2026. Não há rotina de exclusão no sistema, e os prazos para dados reais não são definidos.
 
 **9.13 Outros itens não implementados.** Denúncias (RF-18, RF-45), exportação dos dados (RF-31), publicação de nova versão de termo pelo administrador (RF-46) e chat em tempo real.
+
+**9.14 Execução dos testes (RNF-08, RNF-53).** Atendidos parcialmente. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha.
 
 ---
 

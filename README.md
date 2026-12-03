@@ -19,7 +19,7 @@ Pesquisa de campo com três entrevistadas sem relação entre si, duas psicólog
 Desenvolvimento encerrado: o produto entregue é o código do commit `571501f` (01/12/2026), congelado em 03/12/2026. API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo).
 
 - **No app:** cadastro, aprovação de psicólogo, consentimento, catálogo, convite e vínculo, relatos com opção privada, calendário com o humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, medicação em uso, consentimento de IA, resumo por IA, anexo e áudio na conversa e ditado no relato.
-- **Parciais:** RF-16 (notificações), RF-28 (lembrete de medicação) e RF-36 (prontuário consolidado).
+- **Parciais:** RF-16 (notificações), RF-28 (lembrete de medicação), RF-36 (prontuário consolidado), RNF-08 e RNF-53 (testes executados manualmente).
 - **Publicação:** API em `https://calmind-api.vercel.app` ([como funciona](docs/engenharia/hospedagem-alwaysdata.md)).
 
 Detalhes: [estado final](docs/planejamento/FinalSprint3.md), [limitações](docs/documento-requisitos.md#9-limitações-conhecidas) e [decisões](docs/planejamento/decisoes.md). O que fazer com o repositório depois do encerramento: [`AO-FINALIZAR.md`](AO-FINALIZAR.md).

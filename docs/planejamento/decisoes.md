@@ -27,3 +27,4 @@
 | DA-20 | **Contrato de prestação de serviços:** firmado entre o profissional e o paciente fora da plataforma | 03/12 | [requisitos, A-10](../documento-requisitos.md#57-assunções-dos-requisitos-funcionais) |
 | DA-21 | **Requisitos Must parciais:** RF-16, RF-28 e RF-36, sem mudança de prioridade | 03/12 | [requisitos, seção 9](../documento-requisitos.md#9-limitações-conhecidas) |
 | DA-22 | **Congelamento:** o produto entregue é o código do commit `571501f` (01/12), com congelamento declarado em 03/12 e exceção de emergência até o fim da apresentação | 03/12 | [estado da entrega](FinalSprint3.md#congelamento) |
+| DA-23 | **Execução dos testes:** RNF-08 e RNF-53 atendidos parcialmente. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha | 03/12 | [requisitos, seção 9](../documento-requisitos.md#9-limitações-conhecidas) |

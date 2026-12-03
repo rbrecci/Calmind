@@ -4,7 +4,7 @@
 **Calmind** — Saúde Mental & Acolhimento
 Plataforma de apoio à relação paciente–psicólogo
 
-> Documento de trabalho. Consolida o que foi definido, as decisões tomadas com suas justificativas e as pendências em aberto. Serve de base para o Documento de Requisitos formal (entregável da Sprint 1).
+> Registro da Sprint 1. Consolida o que foi definido e as decisões tomadas com suas justificativas, e serviu de base ao Documento de Requisitos. O estado do produto entregue está em [estado final](planejamento/FinalSprint3.md): um aplicativo único com telas por papel, e não dois aplicativos, mais o painel web.
 
 ---
 
@@ -238,7 +238,7 @@ Os relatos do paciente são dado de saúde. Enviá-los a um serviço de IA exige
 
 | O que você procura | Onde está |
 |--------------------|-----------|
-| Decisões ainda em aberto | [`planejamento/decisoes-abertas.md`](planejamento/decisoes-abertas.md) |
+| Decisões do projeto, todas fechadas | [`planejamento/decisoes.md`](planejamento/decisoes.md) |
 | Situação de cada entregável da regulamentação | tabela no [`README.md`](../README.md) da raiz |
 | Decisões de stack já fechadas | [`planejamento/arranque-react-native.md`](planejamento/arranque-react-native.md), seção 8 |
 

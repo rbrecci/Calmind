@@ -215,7 +215,7 @@ mysql -u root --force --table tcc_schema_test < docs/diagramas/testes-do-modelo.
 
 ---
 
-## 7. O que falta neste modelo
+## 7. O que este modelo não cobre
 
 Registrado para não passar por pronto o que não está:
 
@@ -225,8 +225,10 @@ Registrado para não passar por pronto o que não está:
 
 3. **O responsável legal não é entidade.** Ele não tem conta, não autentica e não aparece em `users`. É um trio de colunas em `patients` mais o registro em `guardian_consents`. Modelá-lo como usuário abriria a porta para dar acesso a ele, que é exatamente o que DEC-17 proíbe.
 
-4. **Anexo em relato ou mensagem** não existe. Não há requisito pedindo, e acrescentar depois é barato.
+4. **Anexo existe só na mensagem** (`attachment_path`, `attachment_mime` e `attachment_size` em `messages`, com o arquivo cifrado em disco privado). Relato não tem anexo.
 
-5. **Índices de desempenho** estão só nos caminhos óbvios: chaves estrangeiras, código de convite e as consultas por vínculo e por período. O RNF-41 e o RNF-43 vão dizer se falta algum, e isso só se descobre medindo, na semana 11.
+5. **Índices de desempenho** estão só nos caminhos óbvios: chaves estrangeiras, código de convite e as consultas por vínculo e por período. Não há evidência versionada de medição de desempenho (RNF-41 a RNF-45).
 
 6. **Soft delete** não foi adotado em lugar nenhum. O RF-14 exige preservar histórico, e o modelo faz isso por estado (`ended`), não por exclusão lógica.
+
+7. **Tabelas sem uso no produto entregue:** `service_contracts` e `contract_acceptances` (RF-48), `complaints` (RF-18 e RF-45) e `notification_preferences` (CA-16.2).

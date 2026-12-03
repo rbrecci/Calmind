@@ -1,6 +1,6 @@
 # Ao finalizar o desenvolvimento
 
-**Fazer quando o desenvolvimento estiver concluído.** Registrado em 27/11/2026.
+O desenvolvimento foi encerrado em 03/12/2026. A documentação foi corrigida primeiro na `main`; a `sprint/3` é criada depois da atualização do ABNT. Registrado em 27/11, revisto em 03/12.
 
 ## Situação
 

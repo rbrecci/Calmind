@@ -1,6 +1,6 @@
 # Hospedagem da API: alwaysdata com repasse pela Vercel
 
-É a hospedagem da apresentação ([DA-01](../planejamento/decisoes-abertas.md)), aprovada nos testes de aceite em 27/11/2026.
+É a hospedagem da apresentação ([DA-01](../planejamento/decisoes.md)), aprovada nos testes de aceite em 27/11/2026.
 
 | Item | Valor |
 |---|---|
@@ -31,6 +31,8 @@ Mudou o `.env`? Rode a última linha de novo. Antes de migrar, vale guardar uma 
 **Última atualização: 01/12/2026** (`main` em `5922fdb`, com o code review de 01/12): banco limpo com `migrate:fresh` e semeado pela seção 4.4, sem a massa de escala de 27/11; fuso em `America/Sao_Paulo`. A cópia anterior ficou em `~/antes-apresentacao.sql`. No banco novo só a Elizabeth vem com o termo aceito; as outras contas aceitam no primeiro login.
 
 Para voltar o banco ao estado de partida (**apaga tudo o que foi criado nos testes**): `php artisan migrate:fresh --force` e depois a seção 4.4.
+
+**Exclusão em 31/12/2026:** conforme a [política de retenção](../politica-de-retencao.md), Rafael Brecci apaga o banco, os arquivos e as cópias de segurança do servidor, inclusive `~/antes-apresentacao.sql`.
 
 ## 2. Testes de aceite
 

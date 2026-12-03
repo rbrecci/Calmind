@@ -2,12 +2,14 @@
 
 Saídas datadas de execução, com o comando usado.
 
-**[Relatório de testes da Sprint 3](relatorio-de-testes.md)** (escrito em 29/11): o que foi testado, o resultado e o que não foi testado.
+**[Relatório de testes da Sprint 3](relatorio-de-testes.md)** (escrito em 29/11, atualizado em 03/12): o que foi testado, o resultado e o que não foi testado.
 
 ## Mais recentes
 
 | Evidência | O que prova | Resultado |
 |-----------|-------------|-----------|
+| [php artisan test, 03/12](2026-12-03-php-artisan-test.txt) | Suíte do backend no código congelado | 369 testes, 5570 asserções |
+| [npm test, tsc e lint, 03/12](2026-12-03-app.txt) | App no código congelado | 437 testes; tsc e lint sem erro |
 | [php artisan test, 29/11](2026-11-29-php-artisan-test.txt) | Suíte do backend, com o `ReportPrivacyTest` (RNF-08) | 364 testes, 5539 asserções |
 | [npm test, tsc e lint, 29/11](2026-11-29-app.txt) | App, antes do commit `db97f62` (a suíte passou depois a 445 testes) | 444 testes; tsc sem erro; lint com 0 erros e 1 aviso |
 | [Newman, coleção completa, 29/11](2026-11-29-newman-completo.txt) | Pastas 01 a 14 numa execução só, já com anexo na conversa, contra a API local no commit `894433d`, banco `calmind_test`. **A IA foi simulada** | 206 requisições, 388 asserções, 0 falhas |

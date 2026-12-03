@@ -1,6 +1,6 @@
 # Apresentação final
 
-Sexta 04/12/2026. Slides em PowerPoint, PDF ou Canva, fechados até 02/12. Dois ensaios com o APK instalado no celular ([checklist](../engenharia/ambiente-apresentacao.md)).
+Sexta 04/12/2026. Slides em PowerPoint, PDF ou Canva. Dois ensaios com o APK instalado no celular ([checklist](../engenharia/ambiente-apresentacao.md)).
 
 Não esquecer nos slides:
 

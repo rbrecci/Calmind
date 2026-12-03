@@ -30,4 +30,4 @@ Além do `index.html`, o rodapé leva a páginas próprias, todas com o mesmo he
 | `trabalhe-conosco.html` | Vagas e banco de talentos |
 | `precos.html` | Gratuidade para o paciente (sem valores de profissionais) |
 
-Os textos de Privacidade, Termos, LGPD e Código de Ética são conteúdo-base e precisam de revisão jurídica antes de qualquer uso real. Os e-mails `@calmind.example` são canais de demonstração, e o formulário de contato não envia nada: ele monta a mensagem para abrir no e-mail ou copiar.
+Os textos de Privacidade, Termos, LGPD e Código de Ética são conteúdo demonstrativo, sem revisão jurídica, e não valem para uso real. Os e-mails `@calmind.example` são canais de demonstração, e o formulário de contato não envia nada: ele monta a mensagem para abrir no e-mail ou copiar.

@@ -2,7 +2,7 @@
 
 **Calmind**: Saúde Mental & Acolhimento. Revisão de 27/11/2026.
 
-O calendário até a apresentação está em [`FinalSprint3.md`](FinalSprint3.md). Este arquivo guarda o que não muda: sprints, disponibilidade e ritos.
+O estado da entrega está em [`FinalSprint3.md`](FinalSprint3.md). Este arquivo guarda sprints, disponibilidade e ritos.
 
 ## Sprints
 

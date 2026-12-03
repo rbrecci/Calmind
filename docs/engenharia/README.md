@@ -11,6 +11,6 @@
 | [`hospedagem-alwaysdata.md`](hospedagem-alwaysdata.md) | Servidor publicado: atualizar, testar, montar do zero |
 | [`ambiente-apresentacao.md`](ambiente-apresentacao.md) | Planos de contingência e checklist de 04/12 |
 
-Commit e Pull Request: [`CONTRIBUTING.md`](../../CONTRIBUTING.md). Decisões: [`decisoes-abertas.md`](../planejamento/decisoes-abertas.md).
+Commit e Pull Request: [`CONTRIBUTING.md`](../../CONTRIBUTING.md). Decisões: [`decisoes.md`](../planejamento/decisoes.md).
 
 Código gerado com ferramenta de IA entra como código do grupo: leia antes de commitar, porque a banca pergunta.

@@ -1,6 +1,6 @@
 # Documentação técnica final, em ABNT
 
-O documento é o [`CALMIND_ABNT.docx`](CALMIND_ABNT.docx), com a versão em PDF em [`CALMIND_ABNT.pdf`](CALMIND_ABNT.pdf). É a versão final, de 03/12/2026, com 87 páginas, e descreve o produto entregue.
+O documento é o [`CALMIND_ABNT.docx`](CALMIND_ABNT.docx), com a versão em PDF em [`CALMIND_ABNT.pdf`](CALMIND_ABNT.pdf). É a versão final, de 03/12/2026, com 88 páginas, e descreve o produto entregue.
 
 ## O que o documento registra
 

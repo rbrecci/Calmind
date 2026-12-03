@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração | Calmind</title>
+  <link rel="icon" type="image/png" href="assets/calmind-logo.png">
+  <link rel="stylesheet" href="style.css?v=dashboard3">
+  <script src="admin-auth.js" defer></script>
+</head>
+<body class="admin-dashboard" data-admin-demo>
+  <header class="admin-dashboard-header">
+    <a href="index.html" aria-label="Calmind, início"><img src="assets/calmind-logo.png" width="52" height="52" alt="Calmind"></a>
+    <span class="admin-dashboard-label">Painel Administrativo</span>
+    <button id="admin-logout" class="button button-outline" type="button">Sair</button>
+  </header>
+  <main class="admin-dashboard-main">
+    <div class="admin-dashboard-heading"><div><h1>Olá, Gestor!</h1><p>Acompanhe o que acontece no Calmind.</p></div></div>
+    <section aria-label="Resumo" class="admin-stat-grid">
+      <article class="admin-stat"><p>Pacientes cadastrados</p><strong>128</strong><span>Contas de pacientes</span></article>
+      <article class="admin-stat"><p>Psicólogos cadastrados</p><strong>24</strong><span>Profissionais na plataforma</span></article>
+      <article class="admin-stat"><p>Cadastros pendentes</p><strong>3</strong><span>Aguardando análise</span></article>
+    </section>
+    <section class="admin-chart" aria-labelledby="chart-title">
+      <div class="admin-chart-heading"><h2 id="chart-title">Cadastros por mês</h2><p>Novos cadastros nos últimos seis meses</p></div>
+      <div class="admin-chart-bars" role="img" aria-label="Cadastros por mês: janeiro, 12; fevereiro, 18; março, 15; abril, 23; maio, 28; junho, 32.">
+        <div class="admin-chart-column"><span>12</span><div class="admin-chart-bar" style="--bar-height:37.5%"></div><span>Jan</span></div>
+        <div class="admin-chart-column"><span>18</span><div class="admin-chart-bar" style="--bar-height:56.25%"></div><span>Fev</span></div>
+        <div class="admin-chart-column"><span>15</span><div class="admin-chart-bar" style="--bar-height:46.875%"></div><span>Mar</span></div>
+        <div class="admin-chart-column"><span>23</span><div class="admin-chart-bar" style="--bar-height:71.875%"></div><span>Abr</span></div>
+        <div class="admin-chart-column"><span>28</span><div class="admin-chart-bar" style="--bar-height:87.5%"></div><span>Mai</span></div>
+        <div class="admin-chart-column"><span>32</span><div class="admin-chart-bar" style="--bar-height:100%"></div><span>Jun</span></div>
+      </div>
+    </section>
+    <section class="admin-activity" aria-labelledby="activity-title">
+      <div class="admin-activity-heading"><div><h2 id="activity-title">Cadastros recentes</h2></div></div>
+      <div class="admin-table-wrap"><table><thead><tr><th>Nome</th><th>Perfil</th><th>Situação</th></tr></thead><tbody>
+        <tr><td>Ana Oliveira</td><td>Psicóloga</td><td><span class="admin-status pending">Em análise</span></td></tr>
+        <tr><td>Lucas Santos</td><td>Paciente</td><td><span class="admin-status active">Ativo</span></td></tr>
+        <tr><td>Mariana Costa</td><td>Psicóloga</td><td><span class="admin-status active">Ativo</span></td></tr>
+      </tbody></table></div>
+    </section>
+  </main>
+</body>
+</html>

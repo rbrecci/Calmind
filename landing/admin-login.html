@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso administrativo | Calmind</title>
+  <link rel="icon" type="image/png" href="assets/calmind-logo.png">
+  <link rel="stylesheet" href="style.css?v=admin12">
+</head>
+<body class="admin-login-page">
+  <main class="admin-login-main">
+    <section class="admin-login-card" aria-labelledby="login-title">
+      <div class="admin-login-heading">
+        <h1 id="login-title">Bem-vindo de volta.</h1>
+        <p class="admin-intro">Acesse a área administrativa do Calmind.</p>
+      </div>
+      <form class="admin-login-form" id="admin-login-form">
+        <label for="admin-email">E-mail</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com" required>
+        <label for="admin-password">Senha</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+        <button class="button button-gradient" type="submit">Entrar</button>
+        <p class="admin-login-notice" id="admin-login-notice" role="status"></p>
+      </form>
+    </section>
+    <div class="admin-login-brand" aria-hidden="true"><img src="assets/calmind-logo.png" alt=""></div>
+  </main>
+  <script src="admin-auth.js" defer></script>
+</body>
+</html>

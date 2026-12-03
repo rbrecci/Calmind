@@ -142,14 +142,14 @@ verde do lado do paciente e o rosa do lado do psicólogo. A marca não escolhe l
 5. **A palavra "Calmind" escrita ao lado do símbolo** é composta em Quicksand SemiBold, nunca em
    outra fonte, e sempre em `Dark` ou em branco — nunca em rosa, nunca em verde.
 
-### 4.3 Pendências do ativo
+### 4.3 Estado do ativo
 
-| # | Pendência |
+| Item | Estado na entrega |
 |---|---|
-| 1 | Exportar o símbolo em **SVG**. Hoje só existe PNG, e a landing page precisa de vetor |
-| 2 | Corrigir `callmind` para `calmind` nos três nomes de arquivo |
-| 3 | ~~Gerar o **ícone do aplicativo**~~ Feito em 24/11/2026: o símbolo sem textura sobre branco em `app/assets/images/` (`icon.png`, ícone adaptativo do Android com frente, fundo e monocromático, e `splash-icon.png`). As densidades saem do `expo prebuild` |
-| 4 | Montar o **lockup horizontal** (símbolo mais a palavra) como arquivo único, para cabeçalho e slide |
+| Símbolo | Entregue em PNG. Não há versão em SVG |
+| Nomes de arquivo | Os três arquivos mantêm a grafia `callmind` |
+| Ícone do aplicativo | Feito em 24/11/2026: o símbolo sem textura sobre branco em `app/assets/images/` (`icon.png`, ícone adaptativo do Android com frente, fundo e monocromático, e `splash-icon.png`). As densidades saem do `expo prebuild` |
+| Lockup horizontal | Não foi produzido como arquivo único |
 
 ### 4.4 Ilustrações
 
@@ -284,9 +284,7 @@ rede.
 
 ---
 
-## 8. Pendências de identidade
+## 8. Limitações de identidade
 
-| # | Pendência | Responsável |
-|---|---|---|
-| 1 | Logo em SVG, nomes de arquivo corrigidos e lockup horizontal (seção 4.3) | Zanetti |
-| 2 | A paleta não tem neutro aprovado para *placeholder* e texto desabilitado; hoje se usa `Dark +1` (6,3:1) | Grupo |
+- Não há logo em SVG nem lockup horizontal, e os arquivos mantêm a grafia `callmind` (seção 4.3).
+- A paleta não tem neutro próprio para *placeholder* e texto desabilitado; o produto usa `Dark +1` (6,3:1).

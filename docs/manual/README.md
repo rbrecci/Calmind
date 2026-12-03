@@ -1,6 +1,6 @@
 # Manual do usuário
 
-Entregável obrigatório (item 2.1 da regulamentação), com prazo em 01/12. São dois:
+Entregável obrigatório (item 2.1 da regulamentação). São dois:
 
 | Manual | Responsável | Estado |
 |--------|-------------|--------|

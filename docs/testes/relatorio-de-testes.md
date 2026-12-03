@@ -1,11 +1,13 @@
 # Relatório de testes do Calmind
 
-Sprint 3. Escrito em 29/11/2026. Reúne as evidências desta pasta e a rodada de 29/11.
+Sprint 3. Escrito em 29/11/2026 e atualizado em 03/12/2026. Reúne as evidências desta pasta.
 
 ## 1. Resumo
 
 | O que | Quando | Resultado | Evidência |
 |---|---|---|---|
+| **Suíte do backend, no código congelado** | 03/12 | 369 testes, 5570 asserções, todos passando | [saída](2026-12-03-php-artisan-test.txt) |
+| **App, no código congelado** (`npm test`, `tsc`, lint) | 03/12 | 437 testes, todos passando; `tsc` e lint sem erro | [saída](2026-12-03-app.txt) |
 | Suíte do backend (`php artisan test`) | 29/11 | 364 testes, 5539 asserções, todos passando | [saída](2026-11-29-php-artisan-test.txt) |
 | Suíte do app (`npm test`) | 29/11 | 444 testes em 59 grupos, todos passando | [saída](2026-11-29-app.txt) |
 | Checagem de tipos (`npx tsc --noEmit`) | 29/11 | Sem erro | [saída](2026-11-29-app.txt) |
@@ -16,7 +18,7 @@ Sprint 3. Escrito em 29/11/2026. Reúne as evidências desta pasta e a rodada de
 
 As duas suítes de 29/11 rodaram sobre o commit `9705052`, e a coleção do Postman sobre o `894433d`.
 
-Depois dessas rodadas, o commit `db97f62` passou a permitir parar de compartilhar sem vínculo ativo, e a suíte do app foi a 445 testes, todos passando; a saída versionada, com 444, é de antes da mudança.
+O código congelado (`571501f`) é posterior a essas rodadas: inclui a retirada de compartilhamento sem vínculo ativo (`db97f62`) e o code review de 01/12, que adicionou e removeu testes. As suítes foram rodadas de novo em 03/12, com PHP 8.4.1, MySQL 8.0.40 temporário e Node 24.12.0. A coleção do Postman não foi rodada de novo. As seções 3 a 5 detalham a rodada de 29/11.
 
 **Leia junto a seção 7:** ela diz o que não foi testado e até onde cada resultado vale.
 
@@ -134,6 +136,8 @@ Não foram informados como testados: confirmar, recusar e suspender medicação 
 
 ### Não testado
 
+- No celular, se um vínculo recusado aparece como "Conversa anterior".
+- Execução a cada integração (RNF-08 e RNF-53, atendidos parcialmente). As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha.
 - Envio do documento do CRP no cadastro do psicólogo, pelo celular.
 - iPhone.
 - Leitor de tela.

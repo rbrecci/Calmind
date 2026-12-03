@@ -66,7 +66,7 @@ EXPO_PUBLIC_USE_MOCK=false
 EXPO_PUBLIC_API_URL=https://calmind-api.vercel.app/api/v1
 ```
 
-Para falar com a API desta máquina, troque a URL por `https://lettuce-impeach-arose.ngrok-free.dev/api/v1`. `EXPO_PUBLIC_DEMO_LOGIN` e `EXPO_PUBLIC_DEMO_PASSWORD` só são preenchidos em APK de teste.
+Para falar com a API desta máquina, troque a URL por `https://lettuce-impeach-arose.ngrok-free.dev/api/v1`. `EXPO_PUBLIC_DEMO_LOGIN` e `EXPO_PUBLIC_DEMO_PASSWORD` são preenchidos só em APK de uso interno da equipe, o que inclui o da apresentação (DA-18).
 
 ## 4. Banco
 

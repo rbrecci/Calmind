@@ -2,7 +2,7 @@
 
 **TCC · Técnico em Desenvolvimento de Sistemas · SENAI-SP · 4º termo**
 **Calmind**: Saúde Mental & Acolhimento
-Revisão de 27/11/2026. As seções 3.1 a 3.7 são a base (19/08); a seção 3.8 reúne o que entrou depois.
+Revisão de 03/12/2026. As seções 3.1 a 3.7 são a base (19/08); a seção 3.8 reúne o que entrou depois.
 
 > A versão executável deste contrato é a coleção `Calmind.postman_collection.json`, na mesma pasta. Este documento traz o que a coleção não expressa bem: as convenções que valem para **todos** os endpoints.
 >
@@ -461,7 +461,7 @@ Evento visível no app, sem push (CA-16.3). A notificação carrega **tipo e ide
 
 Objeto: `{ "id": 5, "type": "message.received", "resource_id": 40, "created_at": "2026-10-29T08:15:00-03:00", "read_at": null }`. `GET` devolve `{data, meta}`, mais novas primeiro; `unread=1` filtra as não lidas. `POST .../read` devolve o objeto (200); de outro usuário, 404. `read-all` devolve `{ "read": n }`.
 
-Tipos e quem recebe. Os tipos de evento são gravados pelo servidor no momento do evento. Os dois lembretes (`task.due_soon` e `appointment.upcoming`) não têm evento: como o sistema não tem agendador nem push, eles são gerados quando o usuário lista as notificações (só na primeira página), uma vez por recurso e por alteração. Consulta remarcada depois do lembrete gera um lembrete novo; listar de novo sem alteração não repete.
+Tipos e quem recebe. Os tipos de evento são gravados pelo servidor no momento do evento. Os lembretes (`task.due_soon`, `appointment.upcoming` e `medication.reminder`) não têm evento: como o sistema não tem agendador nem push, eles são gerados quando o usuário lista as notificações (só na primeira página), uma vez por recurso e por alteração. Consulta remarcada depois do lembrete gera um lembrete novo; listar de novo sem alteração não repete.
 
 | `type` | Destinatário | `resource_id` |
 |--------|--------------|---------------|
@@ -481,11 +481,11 @@ Cada notificação traz também `actor_name`: o nome de quem pediu o vínculo em
 
 **Limite de tentativas (27/11).** `POST /auth/login` responde 429, com `Retry-After`, depois de 5 falhas em 1 minuto para o mesmo e-mail e IP, ou 30 falhas em 15 minutos para o mesmo e-mail. O acerto zera a contagem. Os logins do painel web usam o mesmo limite. `POST /auth/register` aceita 20 pedidos por minuto por IP.
 
-Preferências de notificação (CA-16.2) e push ficam fora desta versão.
+Não há teto de frequência (DA-13). Preferências de notificação (CA-16.2) e push ficam fora do produto.
 
-### 3.8.6 Telas que o app ainda não tem
+### 3.8.6 Telas do app
 
-Medicação, consentimento de IA e análise (3.8.8 e 3.8.9) têm tela no app desde 29/11. A linha do tempo consolidada do prontuário (3.8.10) existe só na API: no app, o psicólogo chega a cada parte pelo prontuário. As listas "O que o app precisa fazer" abaixo ficam como registro. O que fica fora do produto está na seção 5.
+Medicação, consentimento de IA e análise (3.8.8 e 3.8.9) têm tela no app. A linha do tempo consolidada do prontuário (3.8.10) existe só na API: no app, o psicólogo chega a cada parte pelo prontuário. O que fica fora do produto está na seção 5.
 
 ### 3.8.7 Foto de perfil e capa (acrescentado em 25/11/2026)
 
@@ -555,13 +555,6 @@ Um item de `doses` traz `medication_id`, `name`, `dosage`, `scheduled_for`, `tak
 
 **Auditoria (RF-17).** Fica no servidor e não tem tela: cada leitura de medicação, de relato compartilhado e de prontuário (`GET /psychologist/patients/{id}`) pelo psicólogo grava quem, o quê, qual paciente e quando, inclusive a tentativa negada. A trilha só aceita inserção e nenhum endpoint a altera ou apaga. Não há endpoint para consultá-la.
 
-**O que o app precisa fazer (Caio):**
-
-1. **Psicólogo.** Formulário "Registrar medicação em uso" (nome, dose, origem da prescrição obrigatória, dias e horários) e lista por paciente com o estado de cada registro. Mostrar `refusal_reason` quando recusada, e `suspended_at` com o texto "suspensa pelo paciente" quando `suspended_by` for `patient`. Usar o vocabulário "registrar medicação em uso" e "lembrete de adesão", nunca "prescrever".
-2. **Paciente.** Cartão de medicação a confirmar com os botões Confirmar e Recusar (a recusa abre campo de motivo, obrigatório), lista das medicações com Suspender nas ativas, e a lista de `doses` do dia com botão "Tomei" que chama `intakes`.
-3. **Aviso permanente** do `notice` em todas as telas de medicação dos dois lados.
-4. **Notificações.** Os cinco tipos novos precisam de texto e de destino de toque (a tela da medicação).
-
 ### 3.8.9 Análise semanal por IA (acrescentado em 26/11/2026)
 
 RF-04, RF-41 e RF-42. **Só o psicólogo usa, e só quando pede.** Não existe rota de paciente: a sugestão de IA nunca aparece para ele (CA-42.3). Nenhum evento (relato novo, fim de semana, véspera de consulta) aciona a IA (CA-41.2).
@@ -597,14 +590,6 @@ Depois de confirmada, `summary` é a versão mais recente e `versions` traz toda
 **A sugestão expira em 60 minutos.** Quem abandona a tela sem confirmar nem descartar perde a sugestão: depois desse prazo ela vira `discarded` sozinha, sem agendador (CA-42.2). O app deve avisar isso na tela de revisão e tratar o 404 como "sugestão expirada, gere de novo".
 
 **Consentimento de IA (RF-04).** As rotas já existem na seção 3.2: `GET /consent-terms/current?type=ai_analysis`, `POST /consent-acceptances` e `POST /consent-acceptances/{id}/revoke`. O termo de IA é separado do geral e só o paciente o aceita. Revogar vale na hora: a próxima análise é recusada com 403 (CA-04.3). **O app do paciente precisa de uma tela para ler, aceitar e revogar esse termo.** Hoje não existe essa tela, e sem ela nenhuma análise passa do 403.
-
-**O que o app precisa fazer (Caio):**
-
-1. **Paciente.** Tela "Uso de IA" com o texto do termo `ai_analysis`, botão Aceitar e, quando já aceito, botão Revogar. Explicar em linguagem simples que só os relatos marcados como compartilhados são resumidos, e só quando o psicólogo pede.
-2. **Psicólogo.** No prontuário do paciente, botão "Gerar resumo da semana" com seletor de período. Mostrar um carregamento (a chamada leva alguns segundos) e tratar 403 ("o paciente não autorizou a IA"), 422 ("sem relatos compartilhados no período") e 502 ("serviço indisponível, tente de novo").
-3. **Revisão.** Tela com o `label` sempre visível, o `summary` editável e dois botões: Confirmar (manda o texto editado em `body`) e Descartar. Aviso de que a sugestão some em 60 minutos.
-4. **Histórico.** Lista das análises confirmadas do paciente e, na análise, as versões anteriores quando houve edição.
-5. **Rótulo "gerado por IA"** em todo texto que veio de sugestão (`origin: "ai_suggestion"`), mesmo depois de confirmado e editado.
 
 **Configuração do servidor** (`backend/.env`, nunca no repositório): `AI_PROVIDER=gemini`, `GEMINI_API_KEY=<chave do Google AI Studio>` e `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`). Com `AI_PROVIDER=simulated` o fluxo roda sem chave e sem rede, e o texto vem marcado como `[SIMULADO, sem IA real]`.
 
@@ -649,8 +634,6 @@ Cada item da `timeline` traz `type`, `at` (a data usada na ordem), `id` e `data`
 
 **Menor de idade (CA-36.5):** `is_minor` vem `true` e `guardian` traz nome, telefone e parentesco do responsável. O app deve exibir esse contato no topo do prontuário.
 
-**O que o app precisa fazer (Caio):** a tela de prontuário do psicólogo pode trocar as várias chamadas por esta uma (ou manter as abas e usar esta só para a visão geral). Mostrar a `timeline` com um ícone por `type`, agrupar por dia usando `at`, e oferecer um seletor de período com 30 dias como padrão.
-
 ---
 
 ## 4. A regra que este contrato existe para proteger
@@ -661,7 +644,7 @@ Cada item da `timeline` traz `type`, `at` (a data usada na ordem), `id` e `data`
 
 ## 5. Fora deste contrato
 
-Ficam como evolução futura:
+Ficam como evolução futura, junto com a tela da linha do tempo do prontuário:
 
 | Bloco | Requisitos |
 |-------|------------|
@@ -670,4 +653,4 @@ Ficam como evolução futura:
 | Aceite do contrato de serviço | RF-48 |
 | Exportação dos dados | RF-31 |
 | Política de retenção | RF-47 |
-| Push, preferências de notificação e chat em tempo real | CA-16.2 |
+| Push, preferências e teto de notificação e chat em tempo real | CA-16.2, RNF-48 |

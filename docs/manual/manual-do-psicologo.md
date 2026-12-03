@@ -53,7 +53,7 @@ Na tela **Antes de começar**, leia, marque **Li e aceito o termo** e toque em *
 2. Toque em **Selecionar documento** e escolha o comprovante em PDF, JPG ou PNG, de até **5 MB**.
 3. Toque em **Enviar para análise**.
 
-O envio do documento pelo celular ainda não foi testado (ver o [relatório de testes](../testes/relatorio-de-testes.md)).
+O envio do documento pelo celular não foi testado (ver o [relatório de testes](../testes/relatorio-de-testes.md)).
 
 ### Aprovação
 

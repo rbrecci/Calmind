@@ -13,14 +13,17 @@ Para a apresentação de **sexta 04/12/2026**. A API fica na [alwaysdata, com re
 
 ## 2. Checklist até quinta 03/12
 
-- [ ] APK final (plano A) com `USE_MOCK=false`, `DEMO_LOGIN=false` e senha vazia, instalado nos celulares do grupo.
+- [ ] APK final (plano A), de 01/12, com `USE_MOCK=false` e o menu de logins de demonstração (`DEMO_LOGIN=true`), instalado nos celulares do grupo. Não distribuir fora da equipe.
+- [ ] Entrar uma vez com cada conta de demonstração e aceitar o termo.
 - [ ] APK reserva (plano B) com a URL do ngrok, instalado em pelo menos um celular.
 - [ ] [Testes de aceite](hospedagem-alwaysdata.md#2-testes-de-aceite) do servidor passando.
-- [ ] No celular de verdade, pela rede móvel e pelo Wi-Fi: login, convite, relato, tarefa, chat, agenda, e o que já tiver tela de medicação, IA e prontuário.
+- [ ] No celular de verdade, pela rede móvel e pelo Wi-Fi: login, convite, relato, tarefa, chat, agenda, e medicação, IA e prontuário.
 - [ ] Ensaio do plano B no notebook: MySQL, API e túnel ligados, `curl` respondendo 401.
 - [ ] Vídeo do fluxo do paciente e do psicólogo gravado e guardado em dois lugares.
 - [ ] [Vídeo em repetição](../apresentacao/README.md#vídeo-em-repetição) rodado no computador do projetor, voltando ao início sem pausa.
 - [ ] Definidos o local, o projetor e o celular da demonstração.
+
+**Exceção de emergência:** até o fim da apresentação, o código só muda se uma falha impedir a demonstração; a mudança exige novo APK, novo ensaio do roteiro e registro do commit.
 
 ## 3. Na manhã de 04/12
 

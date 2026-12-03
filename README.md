@@ -14,15 +14,15 @@ Pesquisa de campo com três entrevistadas sem relação entre si, duas psicólog
 
 **Hipótese central:** a qualidade do tratamento depende tanto do que acontece na sessão quanto do que acontece entre as sessões, e é esse intervalo que não tem ferramenta. O produto ataca o intervalo, não a sessão.
 
-## Estado atual
+## Estado da entrega
 
-API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo).
+Desenvolvimento encerrado: o produto entregue é o código do commit `571501f` (01/12/2026), congelado em 03/12/2026. API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo).
 
 - **No app:** cadastro, aprovação de psicólogo, consentimento, catálogo, convite e vínculo, relatos com opção privada, calendário com o humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, medicação em uso, consentimento de IA, resumo por IA, anexo e áudio na conversa e ditado no relato.
-- **Só na API, ainda sem tela:** a linha do tempo consolidada do prontuário. A auditoria de leitura não tem tela.
+- **Parciais:** RF-16 (notificações), RF-28 (lembrete de medicação), RF-36 (prontuário consolidado), RNF-08 e RNF-53 (testes executados manualmente).
 - **Publicação:** API em `https://calmind-api.vercel.app` ([como funciona](docs/engenharia/hospedagem-alwaysdata.md)).
 
-Detalhes, pendências e calendário: [`FinalSprint3.md`](docs/planejamento/FinalSprint3.md). O que fazer quando o desenvolvimento terminar: [`AO-FINALIZAR.md`](AO-FINALIZAR.md).
+Detalhes: [estado final](docs/planejamento/FinalSprint3.md), [limitações](docs/documento-requisitos.md#9-limitações-conhecidas) e [decisões](docs/planejamento/decisoes.md). O que fazer com o repositório depois do encerramento: [`AO-FINALIZAR.md`](AO-FINALIZAR.md).
 
 ## Os quatro compromissos que o produto não quebra
 
@@ -48,17 +48,17 @@ Detalhes, pendências e calendário: [`FinalSprint3.md`](docs/planejamento/Final
 
 | Exigência | Sprint | Onde | Estado |
 |-----------|--------|------|--------|
-| Identidade da marca e branding | 1 | [identidade visual](docs/identidade-visual.md) e [modelo de negócio](docs/modelo-de-negocio-calmind.md) | Pronto; logo em SVG pendente |
+| Identidade da marca e branding | 1 | [identidade visual](docs/identidade-visual.md) e [modelo de negócio](docs/modelo-de-negocio-calmind.md) | Pronto; logo entregue em PNG |
 | Requisitos (49 RF, 68 RNF, 52 RN) | 1 | [documento de requisitos](docs/documento-requisitos.md) | Pronto |
 | Diagramas de modelagem | 1 | [`docs/diagramas/`](docs/diagramas/) | MER, DER e estados prontos |
 | Wireframes e protótipo | 1 | [`docs/prototipo/`](docs/prototipo/): 16 [wireframes](docs/prototipo/wireframes.html), [mapa de UX](docs/prototipo/fluxo-ux.html), [PDFs](docs/prototipo/telas-pdf/) e o [protótipo de 25/11](docs/prototipo/telas-25-11/) | Pronto |
 | Coleta e análise dos requisitos | 1 | [`docs/pesquisa/`](docs/pesquisa/) e [documento base](docs/documento-base-sprint1.md) | 2 sínteses de pacientes no repositório; as das psicólogas não estão versionadas |
 | Backend, frontend e primeiros testes | 2 | [`Sprint2.md`](docs/planejamento/Sprint2.md) | Entregue em 23/10 |
-| Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Em fechamento |
-| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | Falta atualizar (parado em 23/10) |
+| Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Entregue, com RF-16, RF-28 e RF-36 parciais |
+| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | O arquivo descreve o estado de 23/10 |
 | Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Escrito; conferido no código em 29/11, não passo a passo no celular |
-| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, com a coleção do Postman do mesmo dia (388 asserções, 0 falhas, IA simulada) |
-| Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | Pendente; 04/12/2026 |
+| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, atualizado em 03/12 |
+| Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | 04/12/2026 |
 
 O protótipo representa o produto planejado e não comprova que cada tela foi implementada.
 
@@ -81,13 +81,13 @@ app/        app Expo + React Native
 landing/    página de divulgação
 proxy/      repasse da Vercel para o servidor da API
 docs/
-├── identidade-visual.md, modelo-de-negocio-calmind.md
+├── identidade-visual.md, modelo-de-negocio-calmind.md, politica-de-retencao.md
 ├── documento-base-sprint1.md, documento-requisitos.md
 ├── api/            contrato e coleção do Postman
 ├── diagramas/      MER, DER, DDL e provas do modelo
 ├── engenharia/     setup, arquitetura, hospedagem e apresentação
 ├── pesquisa/       roteiros, formulário e sínteses anonimizadas
-├── planejamento/   cronograma, decisões, Sprint 2 e fechamento da Sprint 3
+├── planejamento/   cronograma, decisões, Sprint 2 e estado final
 ├── prototipo/      wireframes, telas, logo e scripts do Figma
 ├── testes/         evidências datadas
 └── documento-final/, manual/, apresentacao/

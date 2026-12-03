@@ -17,15 +17,15 @@ A premissa fundamental do Calmind é de que a qualidade do tratamento psicológi
 
 O Calmind ataca justamente este "entre-sessões", atuando como uma ponte de continuidade e acolhimento clínico:
 
-*   **Para o Paciente:** Oferece um porto seguro digital para registros de relatos diários (diário livre), organização e marcação de tarefas prescritas, lembretes de adesão a medicações preexistentes e um canal seguro para comunicação assíncrona com seu terapeuta.
-*   **Para o Psicólogo:** Atua como centralizador de gestão de pauta e histórico. Fornece uma visão consolidada do prontuário (relatos compartilhados, tarefas cumpridas e medicação) e disponibiliza resumos automáticos gerados por Inteligência Artificial sob demanda, otimizando o preparo clínico e economizando tempo de sessão antes gasto apenas com recapitulações.
+*   **Para o Paciente:** Oferece um porto seguro digital para registros de relatos diários (diário livre), organização e marcação de tarefas prescritas, lembretes de adesão a medicações preexistentes (exibidos dentro do app, sem push) e um canal seguro para comunicação assíncrona com seu terapeuta.
+*   **Para o Psicólogo:** Atua como centralizador de gestão de pauta e histórico. Reúne, a partir do prontuário, relatos compartilhados, tarefas, consultas e medicação e disponibiliza resumos automáticos gerados por Inteligência Artificial sob demanda, otimizando o preparo clínico e economizando tempo de sessão antes gasto apenas com recapitulações.
 
 ---
 
 ### 3. Atores do Ecossistema
 *   **Paciente:** Usuário em acompanhamento. Restrito a no máximo **1 vínculo ativo** por vez para espelhar a prática clínica e simplificar a modelagem. Idade mínima de **12 anos** (autonomia de escrita e regime de consentimento LGPD diferenciado).
 *   **Psicólogo:** Profissional validado com CRP ativo (aprovado manualmente por um administrador). Pode manter **N vínculos ativos** com múltiplos pacientes.
-*   **Administrador:** Perfil de controle interno. Responsável por triar e aprovar os cadastros de novos psicólogos com seus documentos e gerenciar denúncias (previsto nos requisitos, ainda não implementado).
+*   **Administrador:** Perfil de controle interno. Responsável por triar e aprovar os cadastros de novos psicólogos com seus documentos e gerenciar denúncias (previsto nos requisitos e fora do produto entregue).
 *   **Responsável Legal (Não-Ator):** Não possui conta ou login. Informado de forma obrigatória para pacientes menores de idade (12 a 17 anos), sendo o consentimento obtido fora do sistema e registrado administrativamente pelo psicólogo.
 
 ---
@@ -54,6 +54,6 @@ A marca Calmind e sua operação se diferenciam por quatro compromissos inegoci�
 ### 6. Segurança e Conformidade Legal (LGPD & CFP)
 *   **Dados de Saúde:** Tratados sob regime de dados pessoais sensíveis (Art. 11, LGPD), exigindo consentimento geral destacado de saúde do paciente, além de um consentimento específico, separado e revogável a qualquer momento para o envio de dados à IA (pseudonimizados na camada de envio).
 *   **Segurança de Dados:** Tráfego 100% criptografado (TLS), dados de saúde criptografados em repouso no banco e tokens de autenticação armazenados em áreas nativas seguras dos celulares (Keystore no Android e Keychain no iOS), rejeitando armazenamento em texto claro (AsyncStorage).
-*   **Prescrição Responsável:** A marca se posiciona estritamente fora do escopo de prescrever medicamentos (uma atribuição estritamente médica/psiquiátrica). O psicólogo apenas registra medicações preexistentes informadas e o paciente deve confirmar voluntariamente para ativar os lembretes de tomada de dose. Telas de medicação exibem de forma permanente avisos legais claros de não-prescrição.
+*   **Prescrição Responsável:** A marca se posiciona estritamente fora do escopo de prescrever medicamentos (uma atribuição estritamente médica/psiquiátrica). O psicólogo apenas registra medicações preexistentes informadas e o paciente deve confirmar voluntariamente para ativar os lembretes de tomada de dose, exibidos dentro do app. Telas de medicação exibem de forma permanente avisos legais claros de não-prescrição.
 
 ---

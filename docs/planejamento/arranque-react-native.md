@@ -44,9 +44,8 @@ O roteiro do dia continua o mesmo, com duas mudanças.
 **A pergunta ao professor mudou.** Não é mais "web sozinho atende o item 2.2", porque vocês não precisam mais dessa resposta. As perguntas que sobraram:
 
 1. Qual o formato exato da entrega da Sprint 1: documento único em PDF, repositório, board, ou os três?
-2. Existe versão 2026 do escopo, com datas e pesos de nota? O rodapé do PDF diz 2024.
-3. Data exata da apresentação final.
-4. Há exigência sobre a loja de aplicativos, ou entregar o APK instalável basta? Presumimos que APK basta, mas essa presunção custa caro se estiver errada.
+2. Data exata da apresentação final.
+3. Há exigência sobre a loja de aplicativos, ou entregar o APK instalável basta? Presumimos que APK basta, mas essa presunção custa caro se estiver errada.
 
 **O diagrama de arquitetura agora é definitivo.** Rafael e Zanetti desenham com os quatro elementos reais: app React Native, API Laravel, banco MySQL e painel web. O RNF-57 exige um único serviço central, então o diagrama precisa mostrar que a regra de negócio vive só no Laravel e que os dois clientes apenas consomem.
 
@@ -79,7 +78,7 @@ Manhã e início da tarde seguem o plano: fechamento até as 11h, montagem do pa
 
 **Decidido: Calmind, com o slogan "Saúde Mental & Acolhimento".** Vale para o APK, a landing page, a capa em ABNT e os slides. O nome de exibição no aparelho é `Calmind`.
 
-Com isso saem do bloqueio a capa do documento final, a landing page e a apresentação. **Segue em aberto:** o identificador do pacote, no formato `com.<grupo>.calmind`, que precisa fechar antes do primeiro build assinado.
+Com isso saem do bloqueio a capa do documento final, a landing page e a apresentação. O identificador do pacote ficou `com.tccsenai.calmind` (DA-02).
 
 ### D3. Um repositório ou dois
 

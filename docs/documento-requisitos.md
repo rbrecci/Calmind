@@ -9,7 +9,7 @@ Entregável da Sprint 1
 
 ## 1. Objetivo deste documento
 
-Este documento especifica os requisitos funcionais e não funcionais da plataforma, numerados e priorizados por MoSCoW, mais as regras de negócio do domínio, e serve de contrato de escopo entre o grupo, o orientador e a banca. Ele responde O QUE o sistema faz, SOB QUE CONDIÇÕES e SOB QUE RESTRIÇÕES, não COMO será construído: nenhuma linguagem, framework, banco de dados ou provedor aparece aqui, porque essa definição pertence à documentação técnica e segue aberta na pendência 8.2 do documento base.
+Este documento especifica os requisitos funcionais e não funcionais da plataforma, numerados e priorizados por MoSCoW, mais as regras de negócio do domínio, e serve de contrato de escopo entre o grupo, o orientador e a banca. Ele responde O QUE o sistema faz, SOB QUE CONDIÇÕES e SOB QUE RESTRIÇÕES, não COMO será construído: nenhuma linguagem, framework, banco de dados ou provedor aparece aqui, porque essa definição pertence à [documentação técnica](engenharia/README.md).
 
 A fonte de tudo o que está escrito aqui é o `documento-base-sprint1.md`, que consolida a pesquisa de campo, a visão do produto, as decisões tomadas com suas justificativas e as restrições legais. Todo requisito é rastreável a uma dor levantada em campo (D-01 a D-06), a uma funcionalidade do MVP (P-0x, S-0x), a uma decisão registrada (DEC-01 a DEC-15) ou a uma restrição legal e ética da seção 7 daquele documento. O que precisou ser derivado para fechar um fluxo está marcado como "derivado" e explicado nas seções de assunções.
 
@@ -19,7 +19,7 @@ A pesquisa de campo com três entrevistadas sem relação entre si, duas psicól
 
 A hipótese central do produto é que a qualidade do tratamento depende tanto do que acontece na sessão quanto do que acontece entre as sessões, e é justamente esse intervalo que não tem ferramenta. A plataforma ataca esse intervalo.
 
-São dois aplicativos distintos sobre um backend e uma base de dados compartilhados. O aplicativo do paciente concentra registro, lembretes e execução. O aplicativo do psicólogo concentra gestão, atribuição de tarefas e preparação de sessão. A plataforma opera em dois modos: como ferramenta de continuidade, quando o paciente já tem psicólogo e entra por convite, e como facilitador de acesso, quando o paciente busca um profissional no catálogo.
+É um aplicativo móvel único, com telas separadas por papel, e um painel web, sobre um backend e uma base de dados compartilhados. O lado do paciente concentra registro, lembretes e execução. O lado do psicólogo concentra gestão, atribuição de tarefas e preparação de sessão. A plataforma opera em dois modos: como ferramenta de continuidade, quando o paciente já tem psicólogo e entra por convite, e como facilitador de acesso, quando o paciente busca um profissional no catálogo.
 
 O ciclo semanal é o coração do produto: o psicólogo atribui tarefas após a sessão, o paciente registra relatos livres ao longo da semana e cumpre as tarefas, o psicólogo solicita a análise de IA antes da próxima sessão, revisa o resumo e prepara a pauta. A IA é acionada por decisão humana, nunca automaticamente.
 
@@ -34,6 +34,10 @@ O ciclo semanal é o coração do produto: o psicólogo atribui tarefas após a 
 | Serviço de IA | Não é ator de caso de uso: é componente acionado por outro ator, e nunca age por iniciativa própria. |
 
 ## 4. Convenções de leitura
+
+**"Os dois aplicativos".** A expressão, usada em requisitos escritos na Sprint 1, designa os dois lados (paciente e psicólogo) do aplicativo único entregue.
+
+**Estado na entrega.** A linha "Estado na entrega" registra o que ficou parcial ou não implementado no produto congelado em 03/12/2026. A ausência da linha não é uma conferência do requisito.
 
 **Numeração.** Requisitos funcionais recebem identificador RF-nn, contínuo e único em todo o documento, sem reinício por seção. Requisitos não funcionais recebem RNF-nn e regras de negócio recebem RN-nn, na mesma regra. Um identificador nunca é reaproveitado: se um requisito for descartado em sprint futura, o número fica vago e o motivo é registrado.
 
@@ -171,7 +175,7 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 |-------|----------|
 | Ator | Psicólogo |
 | Prioridade | Should |
-| Origem | 8.1 item 3 (pendência, hipótese conservadora) |
+| Origem | Documento base, 8.1 item 3; fechado na DA-08 |
 | Descrição | O sistema permite ao psicólogo revogar um código de convite que ainda não foi consumido, tornando o código inutilizável imediatamente. |
 
 **Critérios de aceitação**
@@ -287,6 +291,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Origem | D-02, D-03, P-10 |
 | Descrição | O sistema notifica os usuários sobre eventos do ciclo semanal: nova mensagem, nova tarefa atribuída, tarefa prestes a vencer, consulta próxima, lembrete de medicação, solicitação e resposta de vínculo. |
 
+**Estado na entrega:** atendido parcialmente. Os eventos do ciclo semanal geram notificação dentro do app para o destinatário, sem conteúdo clínico (CA-16.1), e permanecem visíveis ali (CA-16.3). Os lembretes são criados quando o usuário consulta a lista. Preferências por tipo de notificação (CA-16.2) e push não foram implementados.
+
 **Critérios de aceitação**
 - CA-16.1 Dado um evento notificável, quando ele ocorre, então o sistema envia notificação ao destinatário correto contendo apenas o tipo do evento, sem conteúdo clínico no texto da notificação.
 - CA-16.2 Dado um usuário que desativou determinado tipo de notificação nas preferências, quando o evento ocorre, então o sistema não envia a notificação daquele tipo e mantém o registro do evento na aplicação.
@@ -315,6 +321,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Origem | 2.1 (Administrador trata denúncias) |
 | Descrição | O sistema permite que um usuário denuncie conduta inadequada da outra parte do vínculo ou de um perfil do catálogo, encaminhando a denúncia ao administrador. |
 
+**Estado na entrega:** não implementado. Evolução futura.
+
 **Critérios de aceitação**
 - CA-18.1 Dado um usuário autenticado, quando registra denúncia informando motivo e descrição, então o sistema cria a denúncia em estado aberto e a torna visível ao administrador.
 - CA-18.2 Dado um usuário que registra denúncia sem informar o motivo, quando confirma o envio, então o sistema recusa o registro e sinaliza o campo obrigatório.
@@ -330,6 +338,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Prioridade | Should |
 | Origem | Seção 7 (Resolução CFP nº 9/2024), RNF-24 |
 | Descrição | O sistema apresenta às duas partes o contrato de prestação de serviços na ativação do vínculo e registra o aceite de cada uma, com data, hora e versão do texto aceito. |
+
+**Estado na entrega:** não implementado. O contrato de prestação de serviços é firmado entre o profissional e o paciente fora da plataforma, sob responsabilidade do profissional. O Calmind entregue não apresenta o contrato nem registra o aceite: o RF-48 e a parte do RNF-24 relativa à disponibilização do contrato não foram implementados. As tabelas `service_contracts` e `contract_acceptances` existem no modelo sem uso. O aceite dentro da plataforma é evolução futura e depende de texto validado com profissional.
 
 **Critérios de aceitação**
 - CA-48.1 Dado um vínculo recém ativado, quando cada parte acessa o vínculo pela primeira vez, então o sistema apresenta o contrato vigente e registra o aceite daquela parte com data, hora e versão.
@@ -496,6 +506,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Origem | D-03, P-09, DEC-10, 6.2 |
 | Descrição | O sistema envia ao paciente lembretes nos dias e horários registrados para cada medicação em uso ativa, e permite que ele marque a tomada como realizada. |
 
+**Estado na entrega:** atendido parcialmente. O paciente vê as doses do dia, marca a tomada com data e hora, e só medicação ativa gera lembrete; a falta de marcação não é presumida como tomada (CA-28.2 a CA-28.4). O envio no horário (CA-28.1) não foi implementado: não há push, notificação local nem agendador, e o lembrete é criado quando o usuário abre as notificações. O app não deve ser usado como único lembrete de medicação.
+
 **Critérios de aceitação**
 - CA-28.1 Dado um registro de medicação ativo com dias e horários definidos, quando chega o horário previsto, então o sistema envia o lembrete ao paciente.
 - CA-28.2 Dado um lembrete recebido, quando o paciente marca a tomada como realizada, então o sistema registra data e hora da marcação.
@@ -539,6 +551,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Prioridade | Could |
 | Origem | Seção 7 (LGPD), 7.1, derivado |
 | Descrição | O sistema permite que o paciente solicite a exportação dos próprios dados registrados na plataforma, incluindo seus relatos privados, que constam apenas na exportação destinada a ele. |
+
+**Estado na entrega:** não implementado. Evolução futura.
 
 **Critérios de aceitação**
 - CA-31.1 Dado um paciente autenticado, quando solicita a exportação, então o sistema gera um arquivo com relatos, tarefas, consultas e registros de medicação vinculados a ele e o disponibiliza somente a ele.
@@ -614,6 +628,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Prioridade | Must |
 | Origem | D-04, S-05, 7.1 |
 | Descrição | O sistema apresenta ao psicólogo a visão consolidada de um paciente vinculado, reunindo relatos compartilhados, situação das tarefas, consultas, registros de medicação e análises confirmadas, em ordem cronológica. |
+
+**Estado na entrega:** atendido parcialmente. No app, o psicólogo acessa a partir do prontuário os relatos compartilhados, tarefas, consultas, medicações e análises, em seções e telas separadas, com auditoria do acesso, bloqueio sem vínculo, nenhum indício de relato privado e contato do responsável legal de menor (CA-36.2 a CA-36.5). A linha do tempo cronológica consolidada existe na API e não tem tela no app nem no painel web. Na aba Consultas, a ordem é da mais antiga para a mais nova.
 
 **Critérios de aceitação**
 - CA-36.1 Dado um paciente com vínculo ativo, quando o psicólogo abre o prontuário, então o sistema exibe relatos compartilhados, tarefas com situação, consultas, registros de medicação e análises confirmadas do período.
@@ -754,6 +770,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Origem | 2.1 |
 | Descrição | O sistema apresenta ao administrador as denúncias abertas e permite registrar a análise, a decisão e a eventual suspensão de conta, com justificativa. |
 
+**Estado na entrega:** não implementado. Evolução futura.
+
 **Critérios de aceitação**
 - CA-45.1 Dado uma denúncia aberta, quando o administrador registra a decisão com justificativa, então o sistema encerra a denúncia e notifica o denunciante sobre a conclusão, sem expor dados pessoais do denunciado.
 - CA-45.2 Dado uma decisão de suspensão de conta, quando ela é aplicada, então o usuário suspenso não consegue autenticar e os vínculos ativos dele passam a somente leitura, com o histórico preservado.
@@ -768,6 +786,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Origem | 7.1, derivado |
 | Descrição | O sistema permite ao administrador publicar novas versões dos termos de consentimento, numeradas e datadas, disparando novo aceite dos usuários e preservando o histórico de aceites anteriores. |
 
+**Estado na entrega:** não implementado. Evolução futura.
+
 **Critérios de aceitação**
 - CA-46.1 Dado um novo texto de termo, quando o administrador o publica, então o sistema atribui número de versão e data de vigência e passa a exigir o aceite dessa versão dos usuários.
 - CA-46.2 Dado uma versão já publicada, quando o administrador tenta editá-la, então o sistema recusa a edição e exige a publicação de uma nova versão.
@@ -781,6 +801,8 @@ Autenticação, consentimento, vínculo, chat, notificações e restrições tra
 | Prioridade | Could |
 | Origem | 7.1, derivado |
 | Descrição | O sistema permite ao administrador consultar os prazos de retenção definidos e executar a exclusão de dados de uma conta mediante solicitação do titular, mantendo o registro do ato de exclusão. |
+
+**Estado na entrega:** não implementado: não há rotina de exclusão no sistema. A [política de retenção](politica-de-retencao.md) define o prazo. Evolução futura.
 
 **Critérios de aceitação**
 - CA-47.1 Dado uma solicitação de exclusão de um titular, quando o administrador a executa, então o sistema remove os dados pessoais do titular e mantém apenas o registro do ato de exclusão, com data e responsável.
@@ -831,60 +853,22 @@ Requisitos que não atacam dor diretamente e existem por obrigação legal, éti
 
 ---
 
-### 5.7 Assunções e pontos em aberto dos requisitos funcionais
+### 5.7 Assunções dos requisitos funcionais
 
-Os itens abaixo correspondem a pendências declaradas na seção 8.1 do documento base ou a lacunas de fluxo. Em todos, adotou-se a hipótese mais conservadora para não travar a Sprint 1.
+Assunções adotadas na Sprint 1 e seu desfecho. Nenhuma está em aberto.
 
-#### A-01 Critérios de busca do catálogo (pendência 8.1, item 2)
-
-**Assunção:** RF-09 assume filtros por abordagem, especialidade, modalidade de atendimento e região, sem qualquer critério de preço e sem ordenação por popularidade ou avaliação. A ordenação padrão é neutra, sem privilegiar profissional algum.
-**Se a decisão for outra:** acrescentar ou remover filtros altera apenas os critérios de CA-09.1 e CA-09.4. A proibição de preço, nota e ranking (CA-09.3) não é negociável, pois decorre de DEC-06 e das orientações de CRPs sobre divulgação.
-
-#### A-02 Prazo de expiração do código de convite (pendência 8.1, item 3)
-
-**Assunção:** o código expira em prazo curto e definido, contado da geração, e o sistema exibe a data de expiração ao psicólogo no momento da geração (RF-06). Como o valor exato não está decidido, o requisito trata o prazo como parâmetro de configuração e não fixa o número de dias.
-**Se a decisão for outra:** um prazo mais longo ou a ausência de expiração afeta CA-06.1 e CA-07.2, e enfraquece a mitigação de risco descrita em 7.1. Recomenda-se fechar o valor antes da Sprint 2.
-
-#### A-03 Revogação do código de convite (pendência 8.1, item 3)
-
-**Assunção:** a revogação é permitida e está descrita em RF-08, priorizada como Should. O convite já consumido não é revogável; o caminho nesse caso é o encerramento de vínculo (CA-08.2).
-**Se a decisão for outra:** se a revogação for descartada, RF-08 sai do escopo e a mitigação de código vazado passa a depender apenas da expiração de A-02, o que aumenta o risco descrito em 7.1.
-
-#### A-04 Plataforma de cada aplicativo (pendência 8.1, item 1)
-
-**Assunção:** nenhum RF depende da plataforma escolhida. A proposta de 6.4 (psicólogo em web, paciente em mobile) afeta apenas a especificação de interface e os requisitos não funcionais.
-**Se a decisão for outra:** a única funcionalidade sensível a isso é a notificação (RF-16), cujo meio de entrega muda conforme a plataforma, sem alterar o comportamento observável descrito.
-
-#### A-05 Denúncia de conduta (derivado)
-
-**Assunção:** o documento base define que o administrador trata denúncias (seção 2.1), mas não descreve o fluxo. RF-18 e RF-45 foram derivados para fechar esse caminho, com o mínimo: registro com motivo obrigatório, análise, decisão com justificativa e suspensão de conta.
-**Se a decisão for outra:** se a equipe optar por tratar denúncias fora da plataforma, RF-18 e RF-45 saem do escopo e o documento precisa registrar o canal externo.
-
-#### A-06 Consentimento versionado e gestão de versões (derivado a partir de 7.1)
-
-**Assunção:** RF-03, RF-04 e RF-46 assumem dois consentimentos independentes, o geral de tratamento de dados de saúde e o específico de envio de relatos ao serviço de IA, cada um com número de versão e data. A revogação do consentimento de IA é permitida e vale a partir do momento da revogação, sem efeito retroativo sobre análises já confirmadas.
-**Se a decisão for outra:** unificar os dois consentimentos em um só termo contraria a exigência de consentimento específico e destacado apontada em 6.5 e no art. 11 da LGPD, e não é recomendado.
-
-#### A-07 Exportação e retenção de dados (derivado a partir de 7.1)
-
-**Assunção:** RF-31 e RF-47 foram derivados apenas para tornar testável a exclusão de relato privado das exportações, exigida por 7.1, e para dar destino à política de retenção citada no mesmo ponto. Ambos entram como Could.
-**Se a decisão for outra:** se saírem do escopo das três sprints, a regra de exclusão de relato privado da exportação continua valendo por CA-23.4, que independe de RF-31.
-
-#### A-08 Bloqueio da promoção de relato privado para compartilhado (derivado)
-
-**Assunção:** CA-22.3 impede converter um relato já gravado como privado em compartilhado. DEC-13 define a escolha no momento da postagem e DEC-15 trata apenas do caminho inverso, a despublicação. A leitura conservadora é que o sentido privado para compartilhado não foi previsto e fica bloqueado, evitando ambiguidade sobre o que o psicólogo já viu.
-**Se a decisão for outra:** liberar essa conversão exige decidir como a análise semanal trata relatos promovidos depois do período analisado, e altera CA-22.3 e CA-41.1.
-
-#### A-09 Limite de tentativas de código de convite (derivado de 7.1)
-
-**Assunção:** CA-07.3 assume bloqueio temporário por dispositivo após um número definido de tentativas, tratado como parâmetro de configuração. O documento base exige o limite em 7.1, mas não fixa o valor.
-**Se a decisão for outra:** o valor escolhido afeta apenas o critério, não o comportamento descrito.
-
-#### A-10 Contrato de prestação de serviços (derivado da Resolução CFP nº 9/2024)
-
-**Assunção:** RF-48 assume que o contrato é apresentado e aceito dentro da plataforma, na ativação do vínculo, com versionamento igual ao dos termos de consentimento. Ficou como Should porque o texto do contrato depende de validação com profissional, e o aceite pendente sinaliza sem bloquear o atendimento em curso.
-**Se a decisão for outra:** se o grupo optar por manter o contrato fora da plataforma, RF-48 sai do escopo e o documento precisa registrar onde o contrato é firmado, porque a exigência da Resolução CFP nº 9/2024 continua valendo e o RNF-24 perde a contrapartida funcional.
-
+| # | Assunto | Desfecho |
+|---|---------|----------|
+| A-01 | Filtros do catálogo | Abordagem, especialidade, modalidade e região, sem preço nem ordenação por avaliação (DA-11) |
+| A-02 | Prazo do convite | 7 dias (DA-08) |
+| A-03 | Revogação do convite | Permitida enquanto o código não foi usado (DA-08, RF-08) |
+| A-04 | Plataforma | Um aplicativo móvel para paciente e psicólogo, mais o painel web |
+| A-05 | Denúncia de conduta | RF-18 e RF-45 não implementados. Evolução futura |
+| A-06 | Consentimento versionado | Dois consentimentos independentes, geral e de IA. A publicação de nova versão pelo administrador (RF-46) não foi implementada |
+| A-07 | Exportação e retenção | RF-31 e RF-47 não implementados. O prazo está na [política de retenção](politica-de-retencao.md) |
+| A-08 | Relato privado virar compartilhado | A conversão fica bloqueada (CA-22.3) |
+| A-09 | Tentativas de código de convite | 5 tentativas por 15 minutos (RNF-06) |
+| A-10 | Contrato de prestação de serviços | Firmado fora da plataforma, entre profissional e paciente (DA-20) |
 
 ---
 
@@ -1054,30 +1038,24 @@ Os itens abaixo correspondem a pendências declaradas na seção 8.1 do document
 
 ---
 
-### 6.12 Assunções e pontos em aberto dos requisitos não funcionais
+### 6.12 Assunções dos requisitos não funcionais
 
-Nenhum RNF deste documento depende de uma tecnologia específica ter sido escolhida. A seção 8.2 do documento base segue aberta (frontend web, mobile, backend, banco, provedor e modelo de IA, notificações, repositório e board, padrão de commits, idioma do código) e os requisitos acima foram redigidos para permanecer verificáveis qualquer que seja a definição. As assunções abaixo estão registradas para revisão quando a stack fechar.
+Assunções adotadas na Sprint 1 e seu desfecho. Nenhuma está em aberto.
 
-**Assunções feitas:**
+| # | Assunto | Desfecho |
+|---|---------|----------|
+| A1 | Ambiente de teste e desempenho | Há ambiente local. Não há evidência versionada de medição de desempenho (RNF-41 a RNF-45) |
+| A2 | Divisão entre web e mobile | Aplicativo móvel para paciente e psicólogo; painel web para administrador e psicólogo |
+| A3 | Suíte automatizada | RNF-08 e RNF-53 atendidos parcialmente. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha. |
+| A4 | Sessão e convite | Sessão expira após 30 minutos de inatividade (RNF-09); 5 tentativas de convite por 15 minutos (RNF-06); convite válido por 7 dias (RNF-05) |
+| A5 | Retenção e exclusão | RNF-14 atendido pela [política de retenção](politica-de-retencao.md). RNF-15 é evolução futura |
+| A6 | Contrato de prestação de serviços | Firmado fora da plataforma. A disponibilização prevista no RNF-24 não foi implementada |
+| A7 | Massa de teste do RNF-43 | Dimensionamento arbitrário do grupo, sem projeção de uso real |
+| A8 | Exportação de dados (RNF-18) | Não implementada. Passa a Must se houver uso com dado real |
+| A9 | Acessibilidade | Meta restrita ao subconjunto da WCAG 2.1 do RNF-35. Leitor de tela não foi testado |
+| A10 | Pseudonimização (RNF-29) | Cobre os campos estruturados enviados à IA; o texto livre do paciente pode conter identificadores |
 
-1. **A1.** Assumi que existirá pelo menos um ambiente de teste local controlado pelo grupo, no qual as medições de desempenho (RNF-41 a RNF-45) possam ser feitas de forma repetível. Sem esse ambiente, os números viram estimativa e precisam ser rebaixados a Could.
-2. **A2.** Assumi a proposta da seção 6.4 (aplicativo do psicólogo em web, aplicativo do paciente em mobile) ao redigir RNF-59 e RNF-61. A pendência 8.1.1 ainda não confirmou essa divisão; se ela mudar, os dois requisitos precisam ser reescritos, embora a exigência de sincronização permaneça.
-3. **A3.** Assumi que haverá suíte de testes automatizados executada a cada integração, pressuposto de RNF-08, RNF-50 e RNF-53. A ferramenta é irrelevante para os requisitos, mas a existência da suíte não é: sem ela, o critério de verificação de RNF-08 não se sustenta e o isolamento do relato privado ficaria comprovado apenas por inspeção manual, o que é fraco demais para a garantia prometida em DEC-12.
-4. **A4.** Assumi prazos numéricos ainda não decididos como meta de projeto, sinalizados no texto: expiração de sessão em 30 minutos (RNF-09) e limite de 5 tentativas de convite por 15 minutos (RNF-06). A validade do código de convite está aberta na pendência 8.1.3 e por isso RNF-05 fala em "prazo definido" sem fixar o número.
-5. **A5.** Assumi que a política de retenção e exclusão (RNF-14) ainda será escrita pelo grupo. O documento base exige a política mas não define prazos por categoria de dado, e o conflito com a preservação do histórico de vínculos encerrados (seção 3.2) precisa ser resolvido dentro dela, motivo pelo qual RNF-15 ficou como Should.
-6. **A6.** Assumi que o texto do contrato de prestação de serviços exigido pela Resolução CFP nº 9/2024 depende de validação com profissional antes de entrar no produto, o que justifica RNF-24 como Should e não Must.
-7. **A7.** Assumi que a massa de teste de RNF-43 (20 psicólogos, 100 pacientes, 2.000 relatos, 5.000 mensagens) é dimensionamento arbitrário do grupo, escolhido para ser gerável por script simples. Não representa projeção de uso real, que o projeto não tem base para estimar.
-8. **A8.** Assumi que a exportação de dados do titular (RNF-18) pode ficar fora do MVP sem prejuízo legal para um sistema que opera apenas com dados fictícios (RNF-63). Se em algum momento o projeto for usado com dado real, RNF-18 sobe imediatamente para Must.
-9. **A9.** Assumi, em RNF-35, um subconjunto de critérios da WCAG 2.1 nível AA (contraste, alvo de toque, foco visível, rótulo de campo) em vez da conformidade integral. Conformidade completa é inviável de auditar no prazo de 3 sprints, e prometer o que não se audita enfraquece o documento.
-10. **A10.** Assumi que a pseudonimização (RNF-29) cobre apenas os campos estruturados enviados ao serviço de IA. O texto livre escrito pelo paciente pode conter identificadores que a plataforma não tem como remover com garantia, e essa limitação precisa constar da transparência exigida por RNF-27.
-
-**Pontos em aberto que impedem fechar RNF nesta sprint:**
-
-- Prazo de expiração e regra de revogação do código de convite (pendência 8.1.3), que fecha o número de RNF-05.
-- Critérios de busca do catálogo (pendência 8.1.2), que podem gerar RNF adicional de desempenho de consulta.
-- Divisão de papéis e cronograma das 3 sprints (pendência 8.3), que ainda não permitem afirmar quais Could são alcançáveis.
-- Idioma do código (pendência 8.2), pré-requisito de RNF-52.
-
+O envio com registro e reenvio de notificações (RNF-48) não foi implementado, porque não há push.
 
 ---
 
@@ -1198,8 +1176,9 @@ porque são as que não podem depender de ninguém lembrar de escrever o `WHERE`
 provas em [`diagramas/testes-do-modelo.sql`](diagramas/testes-do-modelo.sql) verificam exatamente
 isso, contra o banco e sem uma linha de PHP no caminho.
 
-As 20 regras marcadas como **aplicação** são dívida de teste: cada uma precisa de teste automatizado
-na suíte da Sprint 2, porque nada no esquema as segura.
+As 20 regras marcadas como **aplicação** não têm garantia no esquema. Este documento não traz a
+conferência, regra a regra, da cobertura de teste delas; o que foi testado está no
+[relatório de testes](testes/relatorio-de-testes.md).
 
 ---
 
@@ -1213,7 +1192,7 @@ na suíte da Sprint 2, porque nada no esquema as segura.
 
 A concentração em Must é alta e isso é consequência do domínio, não falta de critério de corte: dado de saúde é dado pessoal sensível, e a maior parte dos requisitos vem de restrição legal ou ética que não admite negociação de prioridade. A folga real do grupo está em desempenho, acessibilidade estendida e nos direitos do titular que dependem de dado real, que este projeto não usa.
 
-Somam-se a esses **52 regras de negócio** (seção 7), que não recebem prioridade MoSCoW porque não são escopo negociável: são a condição sob a qual o escopo é válido. Delas, 30 têm garantia no próprio esquema do banco, 2 são garantidas pela ausência deliberada de estrutura no modelo — não existe tabela de avaliação nem tabela financeira — e 20 vivem só na aplicação. Essas 20 são a dívida de teste automatizado da Sprint 2.
+Somam-se a esses **52 regras de negócio** (seção 7), que não recebem prioridade MoSCoW porque não são escopo negociável: são a condição sob a qual o escopo é válido. Delas, 30 têm garantia no próprio esquema do banco, 2 são garantidas pela ausência deliberada de estrutura no modelo — não existe tabela de avaliação nem tabela financeira — e 20 vivem só na aplicação.
 
 ### 8.1 Requisitos que sustentam os trilhos éticos do produto
 
@@ -1234,32 +1213,43 @@ O isolamento do relato privado merece destaque: RNF-08 exige que a garantia viva
 
 Registradas aqui por decisão de projeto. Documentar o que foi cortado, e por quê, é parte da entrega.
 
-**8.1 Limite de uso de outros aplicativos (RF-32, RNF-66).** O bloqueio ou limitação de aplicativos de terceiros no dispositivo do paciente exige, em uma das plataformas móveis, recursos de sistema sujeitos a política restritiva de loja e, na outra, autorização especial concedida pelo fabricante mediante aprovação. Inviável no prazo e no contexto acadêmico. Fica como evolução futura, com a análise de viabilidade registrada.
+**9.1 Limite de uso de outros aplicativos (RF-32, RNF-66).** O bloqueio ou limitação de aplicativos de terceiros no dispositivo do paciente exige, em uma das plataformas móveis, recursos de sistema sujeitos a política restritiva de loja e, na outra, autorização especial concedida pelo fabricante mediante aprovação. Inviável no prazo e no contexto acadêmico. Fica como evolução futura, com a análise de viabilidade registrada.
 
-**8.2 Validação automática do registro profissional (RNF-67).** O conselho federal mantém o cadastro nacional de profissionais como consulta pública, mas não há interface pública documentada para consulta programática. A alternativa por raspagem de páginas é frágil e juridicamente discutível. O MVP valida formato do número e da região, exige documento comprobatório e submete o cadastro à aprovação de administrador (RF-33, RF-44). A consulta automatizada fica documentada como evolução futura.
+**9.2 Validação automática do registro profissional (RNF-67).** O conselho federal mantém o cadastro nacional de profissionais como consulta pública, mas não há interface pública documentada para consulta programática. A alternativa por raspagem de páginas é frágil e juridicamente discutível. O MVP valida formato do número e da região, exige documento comprobatório e submete o cadastro à aprovação de administrador (RF-33, RF-44). A consulta automatizada fica documentada como evolução futura.
 
-**8.3 Ausência de Responsável Técnico (RNF-25).** A Nota Técnica CRP-PR 002/2022 recomenda que profissionais se vinculem apenas a plataformas que tenham psicólogo como Responsável Técnico registrado no conselho regional. O modelo proposto neste TCC não conta com esse profissional. A limitação é declarada abertamente: em uso real, seria pré-requisito de operação.
+**9.3 Ausência de Responsável Técnico (RNF-25).** A Nota Técnica CRP-PR 002/2022 recomenda que profissionais se vinculem apenas a plataformas que tenham psicólogo como Responsável Técnico registrado no conselho regional. O modelo proposto neste TCC não conta com esse profissional. A limitação é declarada abertamente: em uso real, seria pré-requisito de operação.
 
-**8.4 Operação apenas com dados fictícios (RNF-63).** O sistema não recebe dados de paciente real em nenhum ambiente do projeto. Isso é o que permite priorizar como Could alguns direitos do titular, como a exportação de dados (RF-31, RNF-18). Se o projeto for usado com dado real, esses requisitos sobem imediatamente para Must.
+**9.4 Operação apenas com dados fictícios (RNF-63).** O sistema não recebe dados de paciente real em nenhum ambiente do projeto. Isso é o que permite priorizar como Could alguns direitos do titular, como a exportação de dados (RF-31, RNF-18). Se o projeto for usado com dado real, esses requisitos sobem imediatamente para Must.
 
-**8.6 O responsável legal não acessa a plataforma (RF-49, DEC-17).** O produto atende pacientes a partir de 12 anos e, para menores de 18, exige no cadastro o contato de um responsável legal, disponível ao psicólogo. O responsável não recebe conta, não autentica e não visualiza nada: nem relato, nem conversa, nem prontuário. A devolutiva a ele é ato do profissional, fora da plataforma.
+**9.5 O responsável legal não acessa a plataforma (RF-49, DEC-17).** O produto atende pacientes a partir de 12 anos e, para menores de 18, exige no cadastro o contato de um responsável legal, disponível ao psicólogo. O responsável não recebe conta, não autentica e não visualiza nada: nem relato, nem conversa, nem prontuário. A devolutiva a ele é ato do profissional, fora da plataforma.
 
 Isso é decisão de projeto, não omissão, e apoia-se em dois pontos. O primeiro é clínico: o relato só tem valor terapêutico se o paciente puder escrever sem plateia, e o compromisso do relato privado perderia sentido justamente na faixa etária em que os assuntos mais difíceis envolvem a própria família. O segundo é ético: no atendimento a criança e adolescente cabe ao psicólogo informar ao responsável o estritamente essencial, em benefício de quem é atendido, e um painel de acesso amplo passaria por cima desse julgamento profissional.
 
 **A contrapartida está declarada:** o consentimento do responsável ocorre fora do sistema e entra nele por registro do psicólogo (RF-49). A plataforma comprova que o registro existe, quem o fez e quando, mas não comprova o ato do consentimento em si. Um portal do responsável, com visão restrita de agenda e medicação, fica documentado como evolução futura.
 
-**8.5 Dobro de frontend (RNF-34, RNF-57, RNF-58, RNF-61).** Dois aplicativos com 3 sprints e um grupo de estudantes é risco real. As mitigações adotadas são backend, banco, autenticação e contrato de interface compartilhados, design system único, e a proposta de o aplicativo do psicólogo ser web, com menos telas, e o do paciente ser mobile. A confirmação dessa divisão segue pendente.
+**9.6 Um aplicativo e um painel web (RNF-34, RNF-57, RNF-58, RNF-61).** O produto entregue é um aplicativo móvel único, com telas separadas por papel, e um painel web para o administrador e o psicólogo, sobre um único backend. O painel do psicólogo cobre tarefas e agenda.
+
+**9.7 Conteúdo de risco (DA-12).** O Calmind não detecta, classifica nem alerta sobre conteúdo de risco em relatos ou mensagens. O app não é serviço de emergência: informa isso no termo de consentimento e mantém na conta o acesso a "Preciso de ajuda agora" (CVV 188 e SAMU 192). A detecção de risco fica fora do produto entregue e exigiria protocolo definido com profissional de psicologia.
+
+**9.8 Notificações (RF-16, RNF-48, DA-13).** RF-16 atendido parcialmente: não há push, preferências por tipo nem teto de frequência. Cada evento gera uma notificação, visível apenas dentro do app. Os lembretes são criados quando o usuário consulta a lista. A tabela `notification_preferences` existe no modelo sem uso. Um teto passa a ser necessário se o push for implementado.
+
+**9.9 Lembrete de medicação (RF-28).** Atendido parcialmente: o lembrete não é enviado no horário (CA-28.1). O app não deve ser usado como único lembrete de medicação.
+
+**9.10 Prontuário consolidado (RF-36).** Atendido parcialmente: a linha do tempo cronológica existe na API e não tem tela no app nem no painel web.
+
+**9.11 Contrato de prestação de serviços (RF-48, RNF-24).** Firmado fora da plataforma, sob responsabilidade do profissional. O Calmind não apresenta o contrato nem registra o aceite.
+
+**9.12 Retenção e exclusão (RNF-14, RNF-15, RF-47).** Há [política declarada](politica-de-retencao.md), com exclusão em 31/12/2026. Não há rotina de exclusão no sistema, e os prazos para dados reais não são definidos.
+
+**9.13 Outros itens não implementados.** Denúncias (RF-18, RF-45), exportação dos dados (RF-31), publicação de nova versão de termo pelo administrador (RF-46) e chat em tempo real.
+
+**9.14 Execução dos testes (RNF-08, RNF-53).** Atendidos parcialmente. As regras têm testes automatizados, executados manualmente; não há execução a cada integração nem bloqueio em caso de falha.
 
 ---
 
-## 10. Pendências abertas
+## 10. Pendências
 
-Revisão de 27/11/2026. Plataforma, filtros do catálogo, prazo do convite, idioma do código, papéis e cronograma, abertos na primeira versão, foram decididos ([registro](planejamento/decisoes-abertas.md)). Continuam sem definição, e os requisitos correspondentes não foram implementados:
-
-| # | Pendência | Requisitos afetados |
-|---|-----------|---------------------|
-| 1 | Prazos por categoria de dado na política de retenção | RF-47, RNF-14, RNF-15 |
-| 2 | Texto do contrato de prestação de serviços, validado com profissional | RF-48, RNF-24 |
+Não há pendências abertas. As decisões estão em [decisões](planejamento/decisoes.md).
 
 RNF-68 exige, e a redação garante, que nenhum requisito aqui dependa de uma tecnologia específica.
 

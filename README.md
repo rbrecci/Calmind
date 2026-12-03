@@ -16,13 +16,13 @@ Pesquisa de campo com três entrevistadas sem relação entre si, duas psicólog
 
 ## Estado da entrega
 
-Desenvolvimento encerrado: o produto entregue é o código do commit `571501f` (01/12/2026), congelado em 03/12/2026. API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo).
+O produto entregue é o código do commit `571501f` (01/12/2026): API Laravel e MySQL, painel web em Blade (administrador e psicólogo) e app React Native com Expo (paciente e psicólogo). O índice da entrega final está em [`Sprint3.md`](Sprint3.md).
 
 - **No app:** cadastro, aprovação de psicólogo, consentimento, catálogo, convite e vínculo, relatos com opção privada, calendário com o humor do dia, tarefas, chat, agenda, notificações dentro do app, perfil com foto e banner, tela de conta, medicação em uso, consentimento de IA, resumo por IA, anexo e áudio na conversa e ditado no relato.
 - **Parciais:** RF-16 (notificações), RF-28 (lembrete de medicação), RF-36 (prontuário consolidado), RNF-08 e RNF-53 (testes executados manualmente).
 - **Publicação:** API em `https://calmind-api.vercel.app` ([como funciona](docs/engenharia/hospedagem-alwaysdata.md)).
 
-Detalhes: [estado final](docs/planejamento/FinalSprint3.md), [limitações](docs/documento-requisitos.md#9-limitações-conhecidas) e [decisões](docs/planejamento/decisoes.md). O que fazer com o repositório depois do encerramento: [`AO-FINALIZAR.md`](AO-FINALIZAR.md).
+Detalhes: [limitações](docs/documento-requisitos.md#9-limitações-conhecidas) e [decisões](docs/decisoes.md).
 
 ## Os quatro compromissos que o produto não quebra
 
@@ -41,26 +41,25 @@ Detalhes: [estado final](docs/planejamento/FinalSprint3.md), [limitações](docs
 | Testar a API no Postman | importar [`Calmind.postman_collection.json`](docs/api/Calmind.postman_collection.json) e rodar pelo Runner; [contrato](docs/api/contrato-api.md) |
 | Ver o modelo de dados | [MER](docs/diagramas/modelo-de-dados.md), [DER](docs/diagramas/der.md) e [`schema.sql`](docs/diagramas/schema.sql) |
 | Provar o modelo no banco | [instruções](docs/diagramas/modelo-de-dados.md#6-verificação-o-modelo-foi-executado-não-só-desenhado) |
-| Aplicar uma entrevista | abrir [`formulario.html`](docs/pesquisa/formulario.html) no navegador ([roteiro](docs/pesquisa/roteiro-entrevistas.md)) |
 | Ver a landing page | abrir [`landing/index.html`](landing/index.html) |
 
 ## Entregáveis
 
-| Exigência | Sprint | Onde | Estado |
-|-----------|--------|------|--------|
-| Identidade da marca e branding | 1 | [identidade visual](docs/identidade-visual.md) e [modelo de negócio](docs/modelo-de-negocio-calmind.md) | Pronto; logo entregue em PNG |
-| Requisitos (49 RF, 68 RNF, 52 RN) | 1 | [documento de requisitos](docs/documento-requisitos.md) | Pronto |
-| Diagramas de modelagem | 1 | [`docs/diagramas/`](docs/diagramas/) | MER, DER e estados prontos |
-| Wireframes e protótipo | 1 | [`docs/prototipo/`](docs/prototipo/): 16 [wireframes](docs/prototipo/wireframes.html), [mapa de UX](docs/prototipo/fluxo-ux.html), [PDFs](docs/prototipo/telas-pdf/) e o [protótipo de 25/11](docs/prototipo/telas-25-11/) | Pronto |
-| Coleta e análise dos requisitos | 1 | [`docs/pesquisa/`](docs/pesquisa/) e [documento base](docs/documento-base-sprint1.md) | 2 sínteses de pacientes no repositório; as das psicólogas não estão versionadas |
-| Backend, frontend e primeiros testes | 2 | [`Sprint2.md`](docs/planejamento/Sprint2.md) | Entregue em 23/10 |
-| Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Entregue, com RF-16, RF-28 e RF-36 parciais |
-| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | Versão final de 03/12, também em [PDF](docs/documento-final/CALMIND_ABNT.pdf) |
-| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Escrito; conferido no código em 29/11, não passo a passo no celular |
-| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, atualizado em 03/12 |
-| Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | 04/12/2026 |
+| Exigência | Sprint | Onde |
+|-----------|--------|------|
+| Identidade da marca e branding | 1 | [identidade visual](docs/identidade-visual.md) e [modelo de negócio](docs/modelo-de-negocio-calmind.md) |
+| Requisitos (49 RF, 68 RNF, 52 RN) | 1 | [documento de requisitos](docs/documento-requisitos.md) |
+| Diagramas de modelagem | 1 | [`docs/diagramas/`](docs/diagramas/): MER, DER e estados |
+| Protótipo | 1 | [telas do protótipo](docs/prototipo/telas-25-11/) e [identidade visual](docs/identidade-visual.md) |
+| Coleta e análise dos requisitos | 1 | [`docs/pesquisa/`](docs/pesquisa/) e [documento base](docs/documento-base-sprint1.md) |
+| Backend, frontend e primeiros testes | 2 | branch [`sprint/2`](https://github.com/rbrecci/Calmind/tree/sprint/2) |
+| Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/), com RF-16, RF-28 e RF-36 parciais |
+| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) e [PDF](docs/documento-final/CALMIND_ABNT.pdf) |
+| Manual do usuário | 3 | [`docs/manual/`](docs/manual/) |
+| Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) |
+| Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) |
 
-O protótipo representa o produto planejado e não comprova que cada tela foi implementada.
+As entregas das Sprints 1 e 2 estão preservadas nas branches [`sprint/1`](https://github.com/rbrecci/Calmind/tree/sprint/1) e [`sprint/2`](https://github.com/rbrecci/Calmind/tree/sprint/2), com os wireframes, o mapa de UX e as evidências daquela fase.
 
 ## Equipe
 
@@ -82,14 +81,13 @@ landing/    página de divulgação
 proxy/      repasse da Vercel para o servidor da API
 docs/
 ├── identidade-visual.md, modelo-de-negocio-calmind.md, politica-de-retencao.md
-├── documento-base-sprint1.md, documento-requisitos.md
+├── documento-base-sprint1.md, documento-requisitos.md, decisoes.md
 ├── api/            contrato e coleção do Postman
 ├── diagramas/      MER, DER, DDL e provas do modelo
-├── engenharia/     setup, arquitetura, hospedagem e apresentação
+├── engenharia/     setup, arquitetura e hospedagem
 ├── pesquisa/       roteiros, formulário e sínteses anonimizadas
-├── planejamento/   cronograma, decisões, Sprint 2 e estado final
-├── prototipo/      wireframes, telas, logo e scripts do Figma
-├── testes/         evidências datadas
+├── prototipo/      telas do protótipo, logo e ilustrações
+├── testes/         relatório e evidências datadas
 └── documento-final/, manual/, apresentacao/
 ```
 

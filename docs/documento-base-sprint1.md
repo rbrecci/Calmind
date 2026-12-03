@@ -4,7 +4,7 @@
 **Calmind** — Saúde Mental & Acolhimento
 Plataforma de apoio à relação paciente–psicólogo
 
-> Registro da Sprint 1. Consolida o que foi definido e as decisões tomadas com suas justificativas, e serviu de base ao Documento de Requisitos. O estado do produto entregue está em [estado final](planejamento/FinalSprint3.md): um aplicativo único com telas por papel, e não dois aplicativos, mais o painel web.
+> Registro da Sprint 1. Consolida o que foi definido e as decisões tomadas com suas justificativas, e serviu de base ao Documento de Requisitos. O produto entregue é um aplicativo único com telas por papel, e não dois aplicativos, mais o painel web; ver o [`Sprint3.md`](../Sprint3.md).
 
 ---
 
@@ -238,9 +238,9 @@ Os relatos do paciente são dado de saúde. Enviá-los a um serviço de IA exige
 
 | O que você procura | Onde está |
 |--------------------|-----------|
-| Decisões do projeto, todas fechadas | [`planejamento/decisoes.md`](planejamento/decisoes.md) |
+| Decisões do projeto, todas fechadas | [`decisoes.md`](decisoes.md) |
 | Situação de cada entregável da regulamentação | tabela no [`README.md`](../README.md) da raiz |
-| Decisões de stack já fechadas | [`planejamento/arranque-react-native.md`](planejamento/arranque-react-native.md), seção 8 |
+| Arquitetura e stack | [`engenharia/`](engenharia/README.md) |
 
 O que este documento continua sendo dono: o problema, a visão, os fluxos, as 18 decisões de produto (DEC-01 a DEC-18), os riscos e as restrições legais. Isso não mudou e não sai daqui.
 

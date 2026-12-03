@@ -14,7 +14,7 @@
 
 ## Como conferir
 
-<!-- Onde a pessoa olha para ver se ficou bom. Ex: "abrir docs/prototipo/wireframes.html no navegador". -->
+<!-- Onde a pessoa olha para ver se ficou bom. Ex: "abrir landing/index.html no navegador". -->
 
 ## O que ficou de fora
 

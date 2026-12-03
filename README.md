@@ -55,7 +55,7 @@ Detalhes: [estado final](docs/planejamento/FinalSprint3.md), [limitações](docs
 | Coleta e análise dos requisitos | 1 | [`docs/pesquisa/`](docs/pesquisa/) e [documento base](docs/documento-base-sprint1.md) | 2 sínteses de pacientes no repositório; as das psicólogas não estão versionadas |
 | Backend, frontend e primeiros testes | 2 | [`Sprint2.md`](docs/planejamento/Sprint2.md) | Entregue em 23/10 |
 | Sistema completo | 3 | [`backend/`](backend/) e [`app/`](app/) | Entregue, com RF-16, RF-28 e RF-36 parciais |
-| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | O arquivo descreve o estado de 23/10 |
+| Documentação técnica em ABNT | 3 | [`CALMIND_ABNT.docx`](docs/documento-final/CALMIND_ABNT.docx) | Versão final de 03/12, também em [PDF](docs/documento-final/CALMIND_ABNT.pdf) |
 | Manual do usuário | 3 | [`docs/manual/`](docs/manual/) | Escrito; conferido no código em 29/11, não passo a passo no celular |
 | Relatório de testes | 3 | [`docs/testes/`](docs/testes/relatorio-de-testes.md) | Escrito em 29/11, atualizado em 03/12 |
 | Apresentação | 3 | [`docs/apresentacao/`](docs/apresentacao/) | 04/12/2026 |

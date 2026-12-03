@@ -18,7 +18,7 @@ O APK da apresentação, gerado em 01/12, inclui o menu de logins de demonstraç
 |---|---|
 | Sistema | Entregue e congelado, com RF-16, RF-28, RF-36, RNF-08 e RNF-53 parciais |
 | [Relatório de testes](../testes/relatorio-de-testes.md) | Escrito em 29/11 e atualizado em 03/12 com as suítes do código congelado |
-| [Documento ABNT](../documento-final/README.md) | O arquivo versionado descreve o estado de 23/10 |
+| [Documento ABNT](../documento-final/README.md) | Versão final de 03/12, em `.docx` e PDF |
 | [Manuais do usuário](../manual/README.md) | Escritos e conferidos no código em 29/11. Os passos não foram seguidos um a um no celular |
 | [Apresentação](../apresentacao/README.md) | 04/12. Não há arquivo de slides no repositório |
 

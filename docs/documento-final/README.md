@@ -1,19 +1,19 @@
 # Documentação técnica final, em ABNT
 
-O documento é o [`CALMIND_ABNT.docx`](CALMIND_ABNT.docx). A versão versionada descreve o estado de 23/10/2026. A nova versão é gerada pela Mariana a partir da documentação da `main`. **Só ela edita o arquivo**, para não dar conflito em binário.
+O documento é o [`CALMIND_ABNT.docx`](CALMIND_ABNT.docx), com a versão em PDF em [`CALMIND_ABNT.pdf`](CALMIND_ABNT.pdf). É a versão final, de 03/12/2026, com 87 páginas, e descreve o produto congelado.
 
-## O que o documento precisa refletir
+## O que o documento registra
 
-- Congelamento e status dos requisitos: [estado final](../planejamento/FinalSprint3.md). RF-16, RF-28, RF-36, RNF-08 e RNF-53 são parciais.
-- Todas as [decisões](../planejamento/decisoes.md) estão fechadas.
-- Um aplicativo móvel único, com telas por papel, mais o painel web; não são dois aplicativos.
-- O contrato de prestação de serviços é firmado fora da plataforma.
+- Congelamento e status dos requisitos, como no [estado final](../planejamento/FinalSprint3.md): RF-16, RF-28, RF-36, RNF-08 e RNF-53 parciais.
+- Um aplicativo móvel único, com telas por papel, mais o painel web.
 - Testes no código congelado, em 03/12: 369 no backend e 437 no app, todos passando ([evidências](../testes/README.md)).
-- Os manuais foram produzidos; o texto de 23/10 diz que não.
-- Medicação, IA, anexo, áudio e ditado estão no app; a hospedagem é a alwaysdata com repasse pela Vercel.
-- Não há push, aviso com o app fechado, controle de frequência de notificação, linha do tempo do prontuário no app, aceite de contrato no app nem detecção de conteúdo de risco.
-- [Política de retenção](../politica-de-retencao.md) e [limitações](../documento-requisitos.md#9-limitações-conhecidas).
-- Policies e sessão: a expiração por inatividade está implementada; a única Policy é a de foto de perfil, e o restante da autorização fica nos middlewares e Services.
+- Hospedagem na alwaysdata com repasse pela Vercel, na Figura 3 ([`arquitetura.png`](../diagramas/img/arquitetura.png)).
+- Limitações, política de retenção e itens fora da entrega, como no [documento de requisitos](../documento-requisitos.md#9-limitações-conhecidas).
+- Manuais do paciente e do psicólogo nos Apêndices B e C, iguais a [`../manual/`](../manual/README.md).
+
+Pendente: confirmar o título oficial da Nota Técnica CRP-PR 002/2022. A referência traz só o número, a cidade e o ano.
+
+## Fontes de cada assunto
 
 | Assunto | Fonte |
 |---------|-------|

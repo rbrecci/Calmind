@@ -4,83 +4,105 @@
 
 @push('styles')
     <style>
-        .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; }
-        table { width: 100%; border-collapse: separate; border-spacing: 0; }
-        caption { text-align: left; font-weight: 700; padding: 1rem 0; }
-        th, td { padding: .85rem; text-align: left; border-bottom: 1px solid #d7e4e2; vertical-align: top; }
-        thead { position: sticky; top: 0; z-index: 1; background: #edf5f3; }
-        tbody th { position: sticky; left: 0; background: #fff; }
-        .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-        .actions form { min-width: 12rem; flex: 1; }
-        .actions textarea { margin-block: .4rem; min-height: 4.5rem; }
+        .page { width: min(100% - 64px, 1180px); margin: 0 auto; padding: 48px 0 80px; }
+        .page-heading { margin-bottom: 32px; }
+        .page-heading h1 { font-size: 40px; margin-bottom: 10px; }
+        .page-heading p { color: var(--muted); font-size: 15px; }
+        .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 30px; }
+        .panel h2 { font-size: 24px; }
+        .count { display: inline-block; margin-left: 10px; padding: 4px 12px; border-radius: 30px; background: #fff4df; color: #79591b; font: 600 13px Poppins, sans-serif; vertical-align: middle; }
+        .table-wrapper { overflow-x: auto; margin-top: 20px; container-type: inline-size; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        th, td { padding: 18px 12px; border-bottom: 1px solid #edf0ed; vertical-align: top; }
+        thead th { font-size: 12px; font-weight: 400; color: #666; padding-block: 12px; }
+        tbody tr:last-child > * { border-bottom: 0; }
+        tbody th { font-weight: 600; }
+        tbody th small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+        .crp { display: inline-block; border-radius: 30px; padding: 6px 12px; background: #e9f4e9; color: #345d42; white-space: nowrap; }
+        .document { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; }
+        .document:hover { text-decoration: underline; }
+        .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+        .actions .button { min-height: 42px; font-size: 14px; }
+        details { flex: 1; min-width: 14rem; }
+        summary { list-style: none; display: inline-flex; }
+        summary::-webkit-details-marker { display: none; }
+        details[open] summary { margin-bottom: 10px; }
+        details textarea { min-height: 5rem; margin-bottom: 10px; }
+        .empty { padding: 28px 12px; color: var(--muted); text-align: center; }
         @container (width < 650px) {
             table, thead, tbody, tr, th, td { display: block; }
             thead { display: none; }
-            tr { border: 1px solid #d7e4e2; border-radius: .65rem; margin-bottom: 1rem; overflow: hidden; }
-            tbody th { left: auto; top: 0; background: #edf5f3; }
-            td::before { display: block; font-weight: 700; margin-bottom: .2rem; }
-            td:nth-child(2)::before { content: 'CRP'; }
-            td:nth-child(3)::before { content: 'Documento'; }
-            td:nth-child(4)::before { content: 'Ações'; }
+            tr { border: 1px solid #edf0ed; border-radius: 14px; margin-bottom: 14px; padding: 6px 4px; }
+            th, td { border-bottom: 0; padding-block: 10px; }
         }
+        @media (max-width: 700px) { .page { width: calc(100% - 40px); padding-top: 30px; } .page-heading h1 { font-size: 32px; } .panel { padding: 20px; } }
     </style>
 @endpush
 
 @section('content')
-    <h1>Cadastros profissionais pendentes</h1>
-    <p>Confira o comprovante e decida cada cadastro.</p>
+    <div class="page">
+        <div class="page-heading">
+            <h1>Cadastros profissionais</h1>
+            <p>Confira o documento do CRP e decida cada cadastro.</p>
+        </div>
 
-    @if (session('status'))
-        <div class="notice" role="status">{{ session('status') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="error" role="alert">{{ $errors->first() }}</div>
-    @endif
+        @if (session('status'))
+            <div class="notice" role="status">{{ session('status') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="error" role="alert">{{ $errors->first() }}</div>
+        @endif
 
-    <div class="card table-wrapper" tabindex="0" role="region" aria-labelledby="registrations-caption">
-        <table>
-            <caption id="registrations-caption">Fila de análise</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Profissional</th>
-                    <th scope="col">CRP</th>
-                    <th scope="col">Documento</th>
-                    <th scope="col">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($registrations as $registration)
-                    <tr>
-                        <th scope="row">
-                            {{ $registration->user->name }}<br>
-                            <small>{{ $registration->user->email }}</small>
-                        </th>
-                        <td>{{ $registration->crp_region }}/{{ $registration->crp_number }}</td>
-                        <td>
-                            @foreach ($registration->documents as $document)
-                                <a href="{{ route('admin.documents.show', $document->id) }}">{{ $document->original_name }}</a><br>
-                            @endforeach
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <form method="post" action="{{ route('admin.registrations.approve', $registration->id) }}">
-                                    @csrf
-                                    <button type="submit">Aprovar {{ $registration->user->name }}</button>
-                                </form>
-                                <form method="post" action="{{ route('admin.registrations.reject', $registration->id) }}">
-                                    @csrf
-                                    <label for="reason-{{ $registration->id }}">Justificativa para reprovar {{ $registration->user->name }}</label>
-                                    <textarea id="reason-{{ $registration->id }}" name="reason" required maxlength="2000"></textarea>
-                                    <button class="secondary" type="submit">Reprovar</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4">Nenhum cadastro pendente.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <section class="panel" aria-labelledby="registrations-title">
+            <h2 id="registrations-title">Aguardando análise <span class="count">{{ $registrations->total() }}</span></h2>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="registrations-title">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Profissional</th>
+                            <th scope="col">CRP</th>
+                            <th scope="col">Documento</th>
+                            <th scope="col">Decisão</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($registrations as $registration)
+                            <tr>
+                                <th scope="row">
+                                    {{ $registration->user->name }}
+                                    <small>{{ $registration->user->email }}</small>
+                                </th>
+                                <td><span class="crp">{{ $registration->crp_region }}/{{ $registration->crp_number }}</span></td>
+                                <td>
+                                    @foreach ($registration->documents as $document)
+                                        <a class="document" href="{{ route('admin.documents.show', $document->id) }}">{{ $document->original_name }}</a><br>
+                                    @endforeach
+                                </td>
+                                <td>
+                                    <div class="actions">
+                                        <form method="post" action="{{ route('admin.registrations.approve', $registration->id) }}">
+                                            @csrf
+                                            <button class="button button-gradient" type="submit" aria-label="Aprovar {{ $registration->user->name }}">Aprovar</button>
+                                        </form>
+                                        <details>
+                                            <summary class="button button-outline" aria-label="Reprovar {{ $registration->user->name }}">Reprovar</summary>
+                                            <form method="post" action="{{ route('admin.registrations.reject', $registration->id) }}">
+                                                @csrf
+                                                <label for="reason-{{ $registration->id }}">Justificativa</label>
+                                                <textarea id="reason-{{ $registration->id }}" name="reason" required maxlength="2000"></textarea>
+                                                <button class="button button-danger" type="submit">Confirmar reprovação</button>
+                                            </form>
+                                        </details>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td class="empty" colspan="4">Nenhum cadastro aguardando análise.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {{ $registrations->links() }}
     </div>
-    {{ $registrations->links() }}
 @endsection

@@ -21,38 +21,6 @@
     });
   }
 
-  var notice = document.querySelector('#notice');
-  if (notice) {
-    var closing = false;
-    var openNotice = function () {
-      closing = false;
-      notice.showModal();
-      requestAnimationFrame(function () { requestAnimationFrame(function () { notice.classList.add('is-open'); }); });
-    };
-    var closeNotice = function () {
-      if (closing || !notice.open) return;
-      closing = true;
-      notice.classList.remove('is-open');
-      setTimeout(function () { notice.close(); closing = false; }, 320);
-    };
-    document.querySelectorAll('[data-access]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        document.querySelector('#notice-title').textContent = button.dataset.access;
-        document.querySelector('#notice-message').textContent =
-          'Esta é uma demonstração da landing page. O acesso e o cadastro no aplicativo ainda não estão conectados.';
-        openNotice();
-      });
-    });
-    notice.querySelectorAll('button').forEach(function (button) { button.addEventListener('click', closeNotice); });
-    notice.addEventListener('cancel', function (event) { event.preventDefault(); closeNotice(); });
-    notice.addEventListener('click', function (event) {
-      if (event.target === notice) {
-        var box = notice.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeNotice();
-      }
-    });
-  }
-
   /* Perguntas frequentes: abre e fecha com altura animada */
   document.querySelectorAll('.accordion details').forEach(function (details) {
     var summary = details.querySelector('summary');

@@ -1,6 +1,6 @@
 # landing
 
-Página de divulgação do Calmind, em HTML e CSS: `index.html`, estilos em `style.css`, imagens e fontes em `assets/`. Abra `index.html` no navegador. Login e cadastro são demonstrativos.
+Página de divulgação do Calmind, em HTML e CSS: `index.html`, estilos em `style.css`, imagens e fontes em `assets/`. Abra `index.html` no navegador. Os botões "Baixe agora" levam ao APK público da última release do GitHub.
 
 ## O que ela pode e o que ela não pode dizer
 
